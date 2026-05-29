@@ -411,7 +411,7 @@ let A = [[1.0, 2.0], [3.0, 4.0]]
 **Cell 2: Basic properties**
 ```kleis
 det(A)        // → -2
-trace(A)      // → 5 (not yet implemented, use 1+4)
+trace(A)      // → 5
 ```
 
 **Cell 3: Eigenvalues**

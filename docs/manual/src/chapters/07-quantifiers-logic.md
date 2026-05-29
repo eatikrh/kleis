@@ -54,12 +54,14 @@ define is_binary(x) = x = 0 ∨ x = 1    // x is 0 or 1
 define true_example = True ∨ False     // True
 ```
 
-### Implication (→ / implies)
+### Implication (→)
 
 ```kleis
 define positive_square(x) = x > 0 → x * x > 0   // If positive, square is positive
 define implication(P, Q) = P → Q                // If P then Q
 ```
+
+Unicode symbols `→`, `⇒`, `⟹` and the ASCII `->` all parse as implication. The internal operation name is `implies`.
 
 ### Negation (¬ / not)
 
@@ -68,11 +70,13 @@ define nonzero(x) = ¬(x = 0)     // x is not zero
 define not_true = ¬True          // False
 ```
 
-### Biconditional (↔ / iff)
+### Biconditional (↔)
 
 ```kleis
 define zero_iff_square_zero(x) = x = 0 ↔ x * x = 0  // x is zero iff x² is zero
 ```
+
+Unicode symbols `↔`, `⟺`, and `⇔` all parse as biconditional. The internal operation name is `iff`.
 
 ## Type Constraints in Quantifiers
 
@@ -204,7 +208,7 @@ axiom add_zero : ∀(x : ℝ). x + 0 = x
 
 // Z3 can find a counterexample for this:
 axiom all_positive : ∀(x : ℝ). x > 0
-// Z3 finds counterexample: x = -1
+// Z3: ✗ Invalid (counterexample: x = 0)
 ```
 
 ## Truth Tables

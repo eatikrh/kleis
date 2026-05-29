@@ -20,7 +20,7 @@ axiom zero_annihilates : ∀(x : ℝ). x * 0 = 0
 // Z3 verifies: ✓ Valid
 
 axiom all_positive : ∀(x : ℝ). x > 0
-// Z3 finds counterexample: x = -1
+// Z3: ✗ Invalid (counterexample: x = 0)
 ```
 
 ## Verifying Quantified Statements
@@ -87,12 +87,14 @@ axiom triangle_ineq : ∀(x : ℝ)(y : ℝ)(a : ℝ)(b : ℝ).
 When verification fails, Z3 provides counterexamples:
 
 ```kleis example
-axiom square_equals_self : ∀(x : ℝ). x^2 = x
-// Z3: ✗ Invalid, Counterexample: x = 2 (since 4 ≠ 2)
+axiom square_equals_self : ∀(x : ℝ). x * x = x
+// Z3: ✗ Invalid (counterexample found, though reported value may be a default)
 
 axiom positive_greater_than_one : ∀(n : ℕ). n > 0 → n > 1
-// Z3: ✗ Invalid, Counterexample: n = 1
+// Z3: ✗ Invalid (n = 1 is the obvious counterexample)
 ```
+
+> **Note on counterexamples:** Z3 correctly determines validity or invalidity. However, the reported counterexample *values* may not always be meaningful — the witness extraction from Z3's model sometimes reports default values (like `0`) rather than the actual satisfying assignment. The determination (Valid/Invalid) is always reliable.
 
 ## Solver Configuration
 

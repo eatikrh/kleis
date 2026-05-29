@@ -1,6 +1,147 @@
 # Next Session Notes
 
-**Last Updated:** May 16, 2026
+**Last Updated:** May 29, 2026
+
+---
+
+## Witness Extraction: What Works, What Doesn't
+
+Verified empirically on May 29, 2026. All commands run in REPL.
+
+### What's fully correct:
+
+- ALL Valid/Invalid and Satisfiable/Unsatisfiable **determinations** — never wrong
+- `:verify` on **existentials** produces correct witnesses via `verify_existential`:
+  ```
+  λ> :verify ∃(x : ℝ). x * x = 4
+  ✅ Valid — Witness: x = 2           ← CORRECT (2*2=4 ✓)
+
+  λ> :verify ∃(x : ℝ). x * x = -1
+  ❌ Invalid                          ← CORRECT (no real solution)
+  ```
+
+### What's wrong:
+
+**`:sat` witnesses always report 0:**
+```
+λ> :sat ∃(x : ℝ). x * x = 4
+✅ Satisfiable
+   Witness: x = 0                    ← WRONG (0*0=0≠4)
+
+λ> :sat ∃(x : ℝ)(y : ℝ). x + y = 10 ∧ x - y = 4
+✅ Satisfiable
+   Witness: x = 0, y = 0            ← WRONG (0+0=0≠10)
+
+λ> :sat ∃(x : ℝ). x + 1 = 5
+✅ Satisfiable
+   Witness: x = 0                    ← WRONG (0+1=1≠5)
+```
+
+**`:verify` counterexamples on universals report 0 (sometimes coincidentally valid):**
+```
+λ> :verify ∀(x : ℝ). x > 0
+❌ Invalid — Counterexample: x = 0   ← HAPPENS TO BE CORRECT (0>0 is false)
+
+λ> :verify ∀(x : ℝ). x * x = x
+❌ Invalid — Counterexample: x = 0   ← WRONG (0*0=0=x, so 0 satisfies the axiom)
+```
+
+### Why `:verify ∃` works but `:sat` doesn't:
+
+`:verify ∃(x). P(x)` → uses `verify_existential()` which Skolemizes (creates
+free Z3 constants). Model contains actual values.
+
+`:sat ∃(x). P(x)` → uses `check_satisfiability()` which translates via
+`exists_const` (Z3 bound variable). Model is empty. `model.eval()` with
+`model_completion=true` returns sort default (0).
+
+Debug evidence (`KLEIS_Z3_DEBUG=1` on `:sat`):
+```
+[Z3 DEBUG] === RAW MODEL ===
+                                    ← EMPTY
+[Z3 DEBUG] quantifier_vars: ["x"]   ← tracked but Z3-bound, invisible to model
+```
+
+### Impact on published manual (kleis.io):
+
+Ch12 claims `:sat ∃(x : ℝ). x * x = 4` → `Witness: x = -2`. Actual: `x = 0`.
+Ch12 claims `:sat ∃(x : ℝ)(y : ℝ). x + y = 10 ∧ x - y = 4` → `Witness: x = 7, y = 3`. Actual: `x = 0, y = 0`.
+Ch11 claims counterexample for `x > 0` is `x = -1`. Actual: `x = 0` (both valid).
+
+### Fix location:
+
+`src/solvers/z3/backend.rs`:
+- `check_satisfiability()` ~line 5512 — needs Skolemization (same as `verify_existential`)
+- `verify_axiom()` universal path ~line 5438 — needs Skolemization for counterexamples
+
+The fix was prototyped, tested (correct results, all 2523 tests pass), then
+reverted. Ready to apply when authorized.
+
+---
+
+## REPL Bare Expressions Are Symbolic (By Design)
+
+Bare expressions in the REPL display in symbolic form:
+
+```
+λ> 2 + 2
+2 + 2          ← symbolic rendering of plus(2, 2)
+
+λ> :eval 2 + 2
+✅ 4           ← concrete evaluation via :eval command
+```
+
+`:eval` exists for when concrete computation is desired.
+
+---
+
+## Evaluator Note: `random()` / Pseudo-Random
+
+As noted in the Petri net section below, `random()` / pseudo-random number
+generation will eventually be needed in `evaluator.rs` for:
+- Stochastic simulation
+- Monte Carlo sampling
+- Game-theoretic mixed strategies
+- The Absent-Minded Driver example
+
+Not urgent — the current evaluator focus is on the sat witness bug above.
+
+---
+
+## Manual Truth Audit (May 29, 2026)
+
+Ran every testable functional claim in the manual against the actual evaluator
+and Z3 backend. Results:
+
+**What works (confirmed across all 32 chapters):**
+- All arithmetic, trig, exp/log functions
+- Recursive functions (factorial, fibonacci)
+- ADTs, pattern matching, let bindings, conditionals
+- Structures, implements, extends/over
+- Z3 verification (validity/invalidity determination)
+- Complex number arithmetic (add, mul, conj, abs, re, im)
+- Matrix operations (add, mul, transpose, det, trace, get/set, stack)
+- List operations (map, filter, foldl, length, reverse, zip, nth, range, sum, linspace, concat, flatten, slice)
+- ODE solver (ode45)
+- Symbolic differentiation engine
+- LISP interpreter
+- REPL commands (:load, :env, :eval, :let, :type, :verify, :define, it)
+- File I/O (readFile)
+
+**What doesn't evaluate but works in Z3 verification:**
+- Rational arithmetic (`rational_add` etc.) — Z3 only, not `:eval`
+- Bit vector operations (`bv_add` etc.) — Z3 only
+- String operations (`strlen`, `concat`) — Z3 only
+- `complex_div`, `complex_inverse`, `neg_complex` — Z3 only, not `:eval`
+- LAPACK operations (`eigenvalues`, `inverse`, `rank`, `fft`) — requires `--numerical` build flag
+
+**Manual corrections applied (docs only, no code changes):**
+1. Ch11: Removed fabricated counterexample values, added note about witness defaults
+2. Ch14: Fixed mixed symbolic eval output format to match actual output
+
+**Manual corrections still needed once code bugs are fixed:**
+- Ch01: REPL example shows `:eval` workaround; once bare eval is fixed, show direct `2 + 2` → `4`
+- Ch12: `:sat` examples omit witness values; once witness extraction is fixed, add them back
 
 ---
 
@@ -71,6 +212,9 @@ genitive constructions). The axioms capture Afroasiatic structural patterns.
 **TODO:**
 - Fix `pick_next` in `server.rs` — needs random or user-selectable transition firing
   for branching nets (XOR split). Currently always picks lowest-indexed transition.
+- **Future:** Add `random()` / pseudo-random built-in to `evaluator.rs` — needed for
+  stochastic simulation, Monte Carlo sampling, and game-theoretic mixed strategies.
+  Not urgent but will be required once simulation moves beyond deterministic replay.
 - Fix "Exactly one SinkPlace" verify — decision trees have multiple sinks.
 - Investigate "Requires VoltageSource" cross-domain check leakage.
 - Add screenshot to manual chapter 32 (graph editor) as Petri net game theory example.

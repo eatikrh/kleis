@@ -325,11 +325,10 @@ Claude tends to generate plausible-sounding documentation without first reading 
 **CRITICAL: Parser changes must align with formal grammar.**
 
 **Grammar files (source of truth):**
-- `docs/grammar/kleis_grammar_v05.ebnf` - EBNF specification
-- `docs/grammar/Kleis_v05.g4` - ANTLR4 grammar
-- `docs/grammar/kleis_grammar_v05.md` - Human-readable explanation
+- `docs/grammar/kleis_grammar_v100.ebnf` - Formal EBNF specification (v1.00)
+- `docs/manual/src/appendix/grammar.md` - Annotated grammar reference with examples
 
-**Process:** Read relevant grammar section → verify change matches spec → if deviation needed, document why → test with grammar examples → update grammar docs if spec changed.
+**Process:** Read relevant grammar section → verify change matches spec → if deviation needed, document why → test with grammar examples → update both grammar files if spec changed.
 
 ---
 

@@ -198,12 +198,12 @@ structure SignedCompare {
 }
 ```
 
-| Unsigned | Signed | Description |
-|----------|--------|-------------|
-| `bvult(x, y)` | `bvslt(x, y)` | Less than |
-| `bvule(x, y)` | `bvsle(x, y)` | Less or equal |
-| `bvugt(x, y)` | `bvsgt(x, y)` | Greater than |
-| `bvuge(x, y)` | `bvsge(x, y)` | Greater or equal |
+| Unsigned | Signed | Description | Z3 Native |
+|----------|--------|-------------|-----------|
+| `bvult(x, y)` | `bvslt(x, y)` | Less than | Yes |
+| `bvule(x, y)` | `bvsle(x, y)` | Less or equal | Yes |
+| `bvugt(x, y)` | `bvsgt(x, y)` | Greater than | Planned |
+| `bvuge(x, y)` | `bvsge(x, y)` | Greater or equal | Planned |
 
 ## Construction and Extraction
 
@@ -310,14 +310,16 @@ structure BitManipulation {
 
 ## Summary
 
-| Category | Operations |
-|----------|------------|
-| **Bitwise** | `bvand`, `bvor`, `bvxor`, `bvnot` |
-| **Arithmetic** | `bvadd`, `bvsub`, `bvmul`, `bvneg`, `bvudiv`, `bvsdiv`, `bvurem` |
-| **Shift** | `bvshl`, `bvlshr`, `bvashr` |
-| **Unsigned compare** | `bvult`, `bvule`, `bvugt`, `bvuge` |
-| **Signed compare** | `bvslt`, `bvsle`, `bvsgt`, `bvsge` |
-| **Construction** | `bvzero`, `bvones`, `bvone`, `extract`, `zext`, `sext` |
+| Category | Operations | Z3 Status |
+|----------|------------|-----------|
+| **Bitwise** | `bvand`, `bvor`, `bvxor`, `bvnot` | Native Z3 |
+| **Arithmetic** | `bvadd`, `bvsub`, `bvmul`, `bvneg`, `bvudiv`, `bvsdiv`, `bvurem` | Native Z3 |
+| **Shift** | `bvshl`, `bvlshr`, `bvashr` | Native Z3 |
+| **Unsigned compare** | `bvult`, `bvule` | Native Z3 |
+| **Signed compare** | `bvslt`, `bvsle` | Native Z3 |
+| **Construction** | `bvzero`, `bvones`, `bvone`, `extract`, `zext`, `sext` | Declared in stdlib; type inference supported |
+
+> **Implementation note:** `bvugt`, `bvuge`, `bvsgt`, `bvsge` are declared in the type system but not yet translated in the Z3 backend — use negated `bvule`/`bvsle` instead. Construction operations (`bvzero`, `bvones`, `bvone`) and extraction/extension (`extract`, `zext`, `sext`) are recognized by the type checker but not yet natively translated to Z3's bitvector sort.
 
 See `stdlib/bitvector.kleis` for the complete axiom set.
 

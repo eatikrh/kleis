@@ -67,14 +67,9 @@ structure Field(F) {
 }
 ```
 
-Elements are constants that satisfy the structure's axioms. You can also write elements without the `element` keyword:
+Elements are constants that satisfy the structure's axioms. They are treated as nullary operations for Z3 identity-element loading.
 
-```kleis
-structure Ring(R) {
-    zero : R    // Same as "element zero : R"
-    one : R
-}
-```
+> **Note:** Bare `zero : R` (without the `element` keyword) parses as a data field, not as an identity element. For Z3 verification to recognize identity elements, always use `element zero : R` or `operation zero : R`.
 
 ### The `axiom` Keyword
 

@@ -43,7 +43,7 @@ $ kleis test examples/math/complex_demo.kleis
 ✅ euler's formula
 ✅ quadratic roots
 
-3/3 examples passed
+✅ 3 examples passed
 ```
 
 Failed assertions show details:
@@ -54,7 +54,7 @@ $ kleis test broken.kleis
 ❌ my test
    Assertion failed: expected Const("20"), got Const("15")
 
-0/1 examples passed (1 failed)
+❌ 0/1 examples passed (1 failed)
 ```
 
 ## Assert Statement
