@@ -1,0 +1,730 @@
+// ============================================================================
+// Tak (4x4): Executable Feedback Law — Connectivity-Based
+// ============================================================================
+//
+// Bellman-derived priority ordering (from tak_bellman.kleis, Lemmas 1-4):
+//   Rule 1: Win (V = +1) — placement OR movement that completes a road
+//   Rule 2: Block (prevent V = -1) — deny opponent's winning placement/movement
+//   Rule 3: Fork (V = +1 in 2 plies) — dual threats
+//   Rule 4: Develop (maximize future V) — advance toward edges
+//
+// CRITICAL: Road detection uses DFS connectivity (not straight-line masks).
+// A road is any connected path of flat stones from one edge to the opposite.
+//
+// Board: 16 cells, 4x4 grid. No capstones. Carry limit = 4.
+// ============================================================================
+// COORDINATE SYSTEM:
+//   cell = file * 4 + rank_idx
+//   Files: a=0, b=1, c=2, d=3  (West → East)
+//   Ranks: 1=0, 2=1, 3=2, 4=3  (South → North)
+//
+//   PTN: a1=0, a2=1, a3=2, a4=3, b1=4, b2=5, ..., d4=15
+//
+//   Board visual:
+//        a    b    c    d
+//   4:   3    7   11   15    ← North edge (rank_idx = 3)
+//   3:   2    6   10   14
+//   2:   1    5    9   13
+//   1:   0    4    8   12    ← South edge (rank_idx = 0)
+//        ↑                ↑
+//      West             East
+//
+// Surface: 0=empty, 1=WhiteFlat, -1=BlackFlat, 2=WhiteWall, -2=BlackWall
+// Directions: 0=North(+1), 1=South(-1), 2=West(-4), 3=East(+4)
+// ============================================================================
+
+// ── Edge predicates (arithmetic, no tables) ──
+
+define is_south_4(c) = if mod(c, 4) = 0 then 1 else 0
+define is_north_4(c) = if mod(c, 4) = 3 then 1 else 0
+define is_west_4(c) = if c < 4 then 1 else 0
+define is_east_4(c) = if c >= 12 then 1 else 0
+
+// ── Adjacency (flat table: 16 cells × 4 neighbors, -1 = no neighbor) ──
+
+define NB = [
+  1, -1, -1,  4,
+  2,  0, -1,  5,
+  3,  1, -1,  6,
+ -1,  2, -1,  7,
+  5, -1,  0,  8,
+  6,  4,  1,  9,
+  7,  5,  2, 10,
+ -1,  6,  3, 11,
+  9, -1,  4, 12,
+ 10,  8,  5, 13,
+ 11,  9,  6, 14,
+ -1, 10,  7, 15,
+ 13, -1,  8, -1,
+ 14, 12,  9, -1,
+ 15, 13, 10, -1,
+ -1, 14, 11, -1
+]
+
+define get_nb(cell, ni) = nth(NB, cell * 4 + ni)
+
+// ── Basic predicates ──
+
+define is_empty_4(surface, cell) = if nth(surface, cell) = 0 then 1 else 0
+
+define is_road_piece(surface, cell, color) =
+  if color = 1 then
+    if nth(surface, cell) = 1 then 1 else 0
+  else
+    if nth(surface, cell) = 0 - 1 then 1 else 0
+
+// Walls block roads for everyone
+define is_wall_4(surface, cell) =
+  if nth(surface, cell) = 2 then 1
+  else if nth(surface, cell) = 0 - 2 then 1
+  else 0
+
+// ── DFS-based connectivity (visited = list of 16 values, 0/1) ──
+
+define set_bit_4(v, idx) =
+  list_map(lambda i . if i = idx then 1 else nth(v, i), range(16))
+
+define dfs4(surface, color, visited, cell, ni) =
+  if ni = 4 then visited
+  else
+    let nb = get_nb(cell, ni) in
+    if nb = 0 - 1 then dfs4(surface, color, visited, cell, ni + 1)
+    else if nth(visited, nb) = 1 then dfs4(surface, color, visited, cell, ni + 1)
+    else if is_road_piece(surface, nb, color) = 0 then dfs4(surface, color, visited, cell, ni + 1)
+    else
+      let v2 = set_bit_4(visited, nb) in
+      let v3 = dfs4(surface, color, v2, nb, 0) in
+      dfs4(surface, color, v3, cell, ni + 1)
+
+define find_component_4(surface, color, start) =
+  if is_road_piece(surface, start, color) = 0 then
+    list_map(lambda i . 0, range(16))
+  else
+    dfs4(surface, color, set_bit_4(list_map(lambda i . 0, range(16)), start), start, 0)
+
+// ── Edge reach of a component ──
+
+define comp_touches_south(comp) =
+  if nth(comp, 0) = 1 then 1
+  else if nth(comp, 4) = 1 then 1
+  else if nth(comp, 8) = 1 then 1
+  else if nth(comp, 12) = 1 then 1
+  else 0
+
+define comp_touches_north(comp) =
+  if nth(comp, 3) = 1 then 1
+  else if nth(comp, 7) = 1 then 1
+  else if nth(comp, 11) = 1 then 1
+  else if nth(comp, 15) = 1 then 1
+  else 0
+
+define comp_touches_west(comp) =
+  if nth(comp, 0) = 1 then 1
+  else if nth(comp, 1) = 1 then 1
+  else if nth(comp, 2) = 1 then 1
+  else if nth(comp, 3) = 1 then 1
+  else 0
+
+define comp_touches_east(comp) =
+  if nth(comp, 12) = 1 then 1
+  else if nth(comp, 13) = 1 then 1
+  else if nth(comp, 14) = 1 then 1
+  else if nth(comp, 15) = 1 then 1
+  else 0
+
+// Road exists if any component spans N↔S or W↔E
+
+define has_road_from(surface, color, start) =
+  let comp = find_component_4(surface, color, start) in
+  if comp_touches_north(comp) = 1 then
+    if comp_touches_south(comp) = 1 then 1
+    else if comp_touches_west(comp) = 1 then
+      if comp_touches_east(comp) = 1 then 1 else 0
+    else 0
+  else if comp_touches_west(comp) = 1 then
+    if comp_touches_east(comp) = 1 then 1 else 0
+  else 0
+
+define check_road_iter(surface, color, idx) =
+  if idx = 16 then 0
+  else if is_road_piece(surface, idx, color) = 1 then
+    if has_road_from(surface, color, idx) = 1 then 1
+    else check_road_iter(surface, color, idx + 1)
+  else check_road_iter(surface, color, idx + 1)
+
+define has_road_4(surface, color) = check_road_iter(surface, color, 0)
+
+// ── Bridge detection (placement that creates a road) ──
+
+define sim_place(surface, color, cell) =
+  list_map(lambda i .
+    if i = cell then (if color = 1 then 1 else 0 - 1)
+    else nth(surface, i), range(16))
+
+define is_bridge_4(surface, color, cell) =
+  if is_empty_4(surface, cell) = 0 then 0
+  else has_road_4(sim_place(surface, color, cell), color)
+
+define find_bridge_iter(surface, color, idx) =
+  if idx = 16 then 0 - 1
+  else if is_bridge_4(surface, color, idx) = 1 then idx
+  else find_bridge_iter(surface, color, idx + 1)
+
+define find_bridge(surface, color) = find_bridge_iter(surface, color, 0)
+
+// ── Movement win: spread that creates a road ──
+// A spread moves 1..min(height, 4) pieces from a controlled stack in one direction.
+// The top piece (ours) always ends up at the furthest cell.
+// For road detection, what matters is: we GAIN control of the target cell(s),
+// and we MAY lose control of the source (if all pieces leave).
+//
+// Simplification: check 1-cell spreads (carry any count, drop all on adjacent cell).
+// This covers the critical case: our piece ends on top of target, we control it.
+// Source retains control if height > carry.
+
+define sim_spread(surface, heights, second, color, src, tgt, carry) =
+  list_map(lambda i .
+    if i = tgt then (if color = 1 then 1 else 0 - 1)
+    else if i = src then
+      if nth(heights, src) > carry then nth(second, src)
+      else 0
+    else nth(surface, i), range(16))
+
+define find_spread_win_dir(surface, heights, second, color, src, ni) =
+  if ni = 4 then 0 - 1
+  else
+    let tgt = get_nb(src, ni) in
+    if tgt = 0 - 1 then find_spread_win_dir(surface, heights, second, color, src, ni + 1)
+    else if is_wall_4(surface, tgt) = 1 then
+      find_spread_win_dir(surface, heights, second, color, src, ni + 1)
+    else
+      let new_s = sim_spread(surface, heights, second, color, src, tgt, 1) in
+      if has_road_4(new_s, color) = 1 then src * 100 + tgt
+      else
+        let h = nth(heights, src) in
+        if h > 1 then
+          let new_s2 = sim_spread(surface, heights, second, color, src, tgt, h) in
+          if has_road_4(new_s2, color) = 1 then src * 100 + tgt
+          else find_spread_win_dir(surface, heights, second, color, src, ni + 1)
+        else find_spread_win_dir(surface, heights, second, color, src, ni + 1)
+
+define find_spread_win_iter(surface, heights, second, color, idx) =
+  if idx = 16 then 0 - 1
+  else if is_road_piece(surface, idx, color) = 1 then
+    let result = find_spread_win_dir(surface, heights, second, color, idx, 0) in
+    if result >= 0 then result
+    else find_spread_win_iter(surface, heights, second, color, idx + 1)
+  else find_spread_win_iter(surface, heights, second, color, idx + 1)
+
+define find_spread_win(surface, heights, second, color) =
+  find_spread_win_iter(surface, heights, second, color, 0)
+
+// ── Block: opponent's bridge (placement block) ──
+
+define find_opp_bridge(surface, color) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  find_bridge_iter(surface, opp, 0)
+
+// T⁻² defense (Z3-derived from KrylovRoadLevel2Defense):
+// wall_necessary(p, c) = 1 iff:
+//   (1) opponent has a road through c (road_after_recapture), AND
+//   (2) ∃ adjacent empty cell e (recapture path exists)
+// Axiom basis: spread_can_land(flat) = 1, spread_can_land(wall) = 0
+// Therefore: wall at c is the unique T⁻²-stable action.
+define wall_necessary(surface, color, cell) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  // Check: if opp controlled cell c, would they have a road?
+  let s_opp_at_c = sim_place(surface, opp, cell) in
+  if has_road_4(s_opp_at_c, opp) = 0 then 0
+  else
+    // Road exists through c. Check: ∃ empty adjacent cell (recapture vector)?
+    has_empty_adj(surface, cell, 0)
+
+define has_empty_adj(surface, cell, ni) =
+  if ni = 4 then 0
+  else
+    let nb = get_nb(cell, ni) in
+    if nb = 0 - 1 then has_empty_adj(surface, cell, ni + 1)
+    else if nth(surface, nb) = 0 then 1
+    else has_empty_adj(surface, cell, ni + 1)
+
+// T⁻² pre-image via spread: if opponent places at cell X and gains a spread
+// win, we must preempt by occupying cell X. This handles the capture mechanic
+// that differentiates Tak from TTT (spreads undo flat blocks).
+
+define opp_gains_spread_win(surface, heights, second, color, cell) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  if is_empty_4(surface, cell) = 0 then 0
+  else
+    let s2 = sim_place(surface, opp, cell) in
+    let h2 = list_map(lambda i .
+      if i = cell then 1 else nth(heights, i), range(16)) in
+    let sec2 = list_map(lambda i .
+      if i = cell then 0 else nth(second, i), range(16)) in
+    if find_spread_win(s2, h2, sec2, opp) >= 0 then 1 else 0
+
+define find_opp_setup_iter(surface, heights, second, color, idx) =
+  if idx = 16 then 0 - 1
+  else if opp_gains_spread_win(surface, heights, second, color, idx) = 1 then idx
+  else find_opp_setup_iter(surface, heights, second, color, idx + 1)
+
+define find_opp_setup(surface, heights, second, color) =
+  find_opp_setup_iter(surface, heights, second, color, 0)
+
+// ============================================================================
+// RULE 3: FORK DETECTION (T⁻² — derived from Bellman pre-image)
+// ============================================================================
+//
+// The operator T⁻¹ applied to road_threat asks:
+//   "What guarantees road_threat survives opponent's single response?"
+//
+// Deduction from game rules:
+//   - Opponent has ONE move (place flat, place wall, or spread)
+//   - One move can neutralize at most ONE bridge threat
+//   - Therefore: TWO bridge threats on DISTINCT paths survive any single response
+//
+// fork_cell(c) = 1 iff placing at c creates ≥ 2 bridge threats on distinct cells.
+// The fork IS the T⁻² pre-image — computed from the operator, not assumed.
+
+define count_bridges_after(surface, color, placed_cell, idx, count) =
+  if idx = 16 then count
+  else if idx = placed_cell then
+    count_bridges_after(surface, color, placed_cell, idx + 1, count)
+  else if is_empty_4(surface, idx) = 0 then
+    count_bridges_after(surface, color, placed_cell, idx + 1, count)
+  else
+    let s2 = sim_place(surface, color, placed_cell) in
+    if is_bridge_4(s2, color, idx) = 1 then
+      count_bridges_after(surface, color, placed_cell, idx + 1, count + 1)
+    else
+      count_bridges_after(surface, color, placed_cell, idx + 1, count)
+
+define is_fork_cell(surface, color, cell) =
+  if is_empty_4(surface, cell) = 0 then 0
+  else
+    let bridges = count_bridges_after(surface, color, cell, 0, 0) in
+    if bridges >= 2 then 1 else 0
+
+define find_fork_iter(surface, color, idx) =
+  if idx = 16 then 0 - 1
+  else if is_fork_cell(surface, color, idx) = 1 then idx
+  else find_fork_iter(surface, color, idx + 1)
+
+define find_fork_4(surface, color) = find_fork_iter(surface, color, 0)
+
+// ============================================================================
+// RULE 4: FORK PREVENTION (Player swap of T⁻²)
+// ============================================================================
+//
+// By player symmetry: opponent's fork is our loss in 3 plies.
+// Prevent by occupying the cell that would give them the fork.
+
+define find_opp_fork_4(surface, color) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  find_fork_iter(surface, opp, 0)
+
+// ── Block: opponent's spread win ──
+
+define find_opp_spread_win(surface, heights, second, color) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  find_spread_win(surface, heights, second, opp)
+
+// Find our piece adjacent to `target` that can recapture it
+define find_recapture(surface, color, target, ni) =
+  if ni = 4 then 0 - 1
+  else
+    let src = get_nb(target, ni) in
+    if src = 0 - 1 then find_recapture(surface, color, target, ni + 1)
+    else if is_road_piece(surface, src, color) = 1 then src * 100 + target
+    else find_recapture(surface, color, target, ni + 1)
+
+define block_opp_spread(surface, heights, second, color) =
+  let opp_move = find_opp_spread_win(surface, heights, second, color) in
+  if opp_move < 0 then 0 - 1
+  else
+    let opp_src = floor(opp_move / 100) in
+    let opp_tgt = mod(opp_move, 100) in
+    if is_empty_4(surface, opp_tgt) = 1 then opp_tgt
+    else if is_empty_4(surface, opp_src) = 1 then opp_src
+    else
+      let recap = find_recapture(surface, color, opp_src, 0) in
+      if recap < 0 then 0 - 1
+      else
+        let recap_src = floor(recap / 100) in
+        let recap_tgt = mod(recap, 100) in
+        let s2 = sim_spread(surface, heights, second, color, recap_src, recap_tgt, 1) in
+        let opp = if color = 1 then 0 - 1 else 1 in
+        if find_bridge_iter(s2, opp, 0) >= 0 then 0 - 1
+        else recap
+
+// ============================================================================
+// RULE 3b: FORK SETUP (T⁻³ — correct ∀-quantified Bellman pre-image)
+// ============================================================================
+//
+// T⁻³(φ_road)(s, p) = 1 iff:
+//   ∃ action c (our move):
+//     ∀ response r (opponent's move):
+//       we can reach fork(p) = 1 on our next turn
+//
+// CRITICAL INSIGHT: The pigeonhole shortcut ("≥2 fork cells → one survives")
+// is INVALID for Tak. The opponent's response may CREATE A BRIDGE rather than
+// block a fork cell. A bridge forces us to react (Rule 2a > Rule 3), consuming
+// the tempo we needed to execute the fork.
+//
+// CORRECT FORMULATION: fork_setup(c) is valid iff for ALL opponent responses r:
+//   EITHER (a) we already have a bridge → win first (Rule 1a), OR
+//   EITHER (b) we have a fork → play it and opponent must block our bridges, OR
+//          (c) we have a fork AND opponent has no bridge → free to execute fork
+
+// Check: after placing at c and opponent responding at r, can we still win?
+// Winning means: we have a bridge (immediate), or we have a fork and opponent
+// doesn't have a bridge (so we can execute the fork on our next turn).
+define fork_survives_response(surface, color, our_cell, opp_cell) =
+  let s2 = sim_place(surface, color, our_cell) in
+  let opp = if color = 1 then 0 - 1 else 1 in
+  let s3 = sim_place(s2, opp, opp_cell) in
+  // (a) We have a bridge → win immediately
+  if find_bridge_iter(s3, color, 0) >= 0 then 1
+  // (b) We have a fork and opponent has no bridge → execute fork freely
+  else if find_fork_iter(s3, color, 0) >= 0 then
+    if find_bridge_iter(s3, opp, 0) < 0 then 1
+    else 0
+  else 0
+
+// Verify ∀ opponent responses: iterate over all empty cells opponent could play
+define fork_setup_survives_all(surface, color, our_cell, opp_idx) =
+  if opp_idx = 16 then 1
+  else if opp_idx = our_cell then
+    fork_setup_survives_all(surface, color, our_cell, opp_idx + 1)
+  else if is_empty_4(surface, opp_idx) = 0 then
+    fork_setup_survives_all(surface, color, our_cell, opp_idx + 1)
+  else
+    if fork_survives_response(surface, color, our_cell, opp_idx) = 1 then
+      fork_setup_survives_all(surface, color, our_cell, opp_idx + 1)
+    else 0
+
+define is_fork_setup_cell(surface, color, cell) =
+  if is_empty_4(surface, cell) = 0 then 0
+  else fork_setup_survives_all(surface, color, cell, 0)
+
+define find_fork_setup_iter(surface, color, idx) =
+  if idx = 16 then 0 - 1
+  else if is_fork_setup_cell(surface, color, idx) = 1 then idx
+  else find_fork_setup_iter(surface, color, idx + 1)
+
+define find_fork_setup_4(surface, color) = find_fork_setup_iter(surface, color, 0)
+
+// Block opponent's fork setup (player swap of T⁻³)
+define find_opp_fork_setup_4(surface, color) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  find_fork_setup_iter(surface, opp, 0)
+
+// ============================================================================
+// RULE 3c: FORK SETUP SETUP (T⁻⁴ — correct ∀-quantified Bellman pre-image)
+// ============================================================================
+//
+// T⁻⁴(φ_road)(s, p) = 1 iff:
+//   ∃ action c (our move):
+//     ∀ response r (opponent's move):
+//       fork_setup(result(s, c, r), p) = 1
+//
+// Same correction as T⁻³: must verify the ∀ quantifier directly.
+// fork_setup survives iff: after (c, r), is_fork_setup_cell exists for us
+// AND opponent doesn't have a bridge forcing reaction.
+
+define fork_setup_setup_survives_response(surface, color, our_cell, opp_cell) =
+  let s2 = sim_place(surface, color, our_cell) in
+  let opp = if color = 1 then 0 - 1 else 1 in
+  let s3 = sim_place(s2, opp, opp_cell) in
+  // (a) We have a bridge → win immediately
+  if find_bridge_iter(s3, color, 0) >= 0 then 1
+  // (b) We have a fork_setup and opponent has no bridge
+  else if find_fork_setup_iter(s3, color, 0) >= 0 then
+    if find_bridge_iter(s3, opp, 0) < 0 then 1
+    else 0
+  else 0
+
+define fork_setup_setup_survives_all(surface, color, our_cell, opp_idx) =
+  if opp_idx = 16 then 1
+  else if opp_idx = our_cell then
+    fork_setup_setup_survives_all(surface, color, our_cell, opp_idx + 1)
+  else if is_empty_4(surface, opp_idx) = 0 then
+    fork_setup_setup_survives_all(surface, color, our_cell, opp_idx + 1)
+  else
+    if fork_setup_setup_survives_response(surface, color, our_cell, opp_idx) = 1 then
+      fork_setup_setup_survives_all(surface, color, our_cell, opp_idx + 1)
+    else 0
+
+define is_fork_setup_setup_cell(surface, color, cell) =
+  if is_empty_4(surface, cell) = 0 then 0
+  else fork_setup_setup_survives_all(surface, color, cell, 0)
+
+define find_fork_setup_setup_iter(surface, color, idx) =
+  if idx = 16 then 0 - 1
+  else if is_fork_setup_setup_cell(surface, color, idx) = 1 then idx
+  else find_fork_setup_setup_iter(surface, color, idx + 1)
+
+define find_fork_setup_setup_4(surface, color) = find_fork_setup_setup_iter(surface, color, 0)
+
+// Block opponent's fork setup setup (player swap of T⁻⁴)
+define find_opp_fork_setup_setup_4(surface, color) =
+  let opp = if color = 1 then 0 - 1 else 1 in
+  find_fork_setup_setup_iter(surface, opp, 0)
+
+// ── Flat count measures (Terminal 2: flat_count_win) ──
+// Derived from second terminal predicate: board full ∧ our_flats > opp_flats.
+// flat_advantage is the Bellman-invariant measure for this terminal.
+
+define count_flats_iter(surface, target, idx, acc) =
+  if idx = 16 then acc
+  else if nth(surface, idx) = target then
+    count_flats_iter(surface, target, idx + 1, acc + 1)
+  else count_flats_iter(surface, target, idx + 1, acc)
+
+define flat_advantage_4(surface, color) =
+  let our_flat = if color = 1 then 1 else 0 - 1 in
+  let opp_flat = if color = 1 then 0 - 1 else 1 in
+  count_flats_iter(surface, our_flat, 0, 0) - count_flats_iter(surface, opp_flat, 0, 0)
+
+define count_empty_4(surface, idx, acc) =
+  if idx = 16 then acc
+  else if nth(surface, idx) = 0 then count_empty_4(surface, idx + 1, acc + 1)
+  else count_empty_4(surface, idx + 1, acc)
+
+// ── Development: Extended Betweenness (from tak_topology.kleis) ──
+// The residual measure when all tactical measures are zero.
+// Betweenness = total roads (minimal + length-5) passing through a cell.
+// Derived from grid topology:
+//   Interior (5,6,9,10): 22
+//   Edge non-corner (1,2,4,7,8,11,13,14): 12
+//   Corner (0,3,12,15): 10
+//
+// This is the EXACT analog of TTT's density measure.
+// Highest betweenness = most road participation = best positional value.
+
+define betweenness(cell) =
+  if cell = 5 then 22
+  else if cell = 6 then 22
+  else if cell = 9 then 22
+  else if cell = 10 then 22
+  else if cell = 0 then 10
+  else if cell = 3 then 10
+  else if cell = 12 then 10
+  else if cell = 15 then 10
+  else 12
+
+define opp_adj_count(surface, color, cell, ni) =
+  if ni = 4 then 0
+  else
+    let nb = get_nb(cell, ni) in
+    if nb < 0 then opp_adj_count(surface, color, cell, ni + 1)
+    else
+      let opp = if color = 1 then 0 - 1 else 1 in
+      if is_road_piece(surface, nb, opp) = 1 then
+        1 + opp_adj_count(surface, color, cell, ni + 1)
+      else opp_adj_count(surface, color, cell, ni + 1)
+
+define our_adj_count(surface, color, cell, ni) =
+  if ni = 4 then 0
+  else
+    let nb = get_nb(cell, ni) in
+    if nb < 0 then our_adj_count(surface, color, cell, ni + 1)
+    else if is_road_piece(surface, nb, color) = 1 then
+      1 + our_adj_count(surface, color, cell, ni + 1)
+    else our_adj_count(surface, color, cell, ni + 1)
+
+// Count opponent pieces in same rank (E-W line)
+define opp_on_rank(surface, color, cell, fi) =
+  if fi = 4 then 0
+  else
+    let rank = mod(cell, 4) in
+    let other = fi * 4 + rank in
+    let opp = if color = 1 then 0 - 1 else 1 in
+    if is_road_piece(surface, other, opp) = 1 then
+      1 + opp_on_rank(surface, color, cell, fi + 1)
+    else opp_on_rank(surface, color, cell, fi + 1)
+
+// Count opponent pieces in same file (N-S line)
+define opp_on_file(surface, color, cell, ri) =
+  if ri = 4 then 0
+  else
+    let file = floor(cell / 4) in
+    let other = file * 4 + ri in
+    let opp = if color = 1 then 0 - 1 else 1 in
+    if is_road_piece(surface, other, opp) = 1 then
+      1 + opp_on_file(surface, color, cell, ri + 1)
+    else opp_on_file(surface, color, cell, ri + 1)
+
+// Development scoring: two-terminal Bellman derivation.
+//   Terminal 1 residual: betweenness (road participation)
+//   Terminal 2 influence: when flat_advantage > 0 and few empty cells remain,
+//     board fill wins for us. Disrupting opponent roads (placing on their lines)
+//     forces the game toward board fill. This bonus is DERIVED: V_flat > 0 means
+//     any outcome except opponent_road_win is acceptable → block their road paths.
+//   When flat_advantage <= 0: must win by road → pure betweenness (maximize our
+//     own road participation, since flat count loss is inevitable on board fill).
+
+define dev_score_4(surface, color, cell) =
+  if is_empty_4(surface, cell) = 0 then 0 - 1
+  else
+    let base = betweenness(cell) in
+    let empty = count_empty_4(surface, 0, 0) in
+    let fa = flat_advantage_4(surface, color) in
+    if fa > 0 then
+      if empty <= 6 then
+        let rank_opp = opp_on_rank(surface, color, cell, 0) in
+        let file_opp = opp_on_file(surface, color, cell, 0) in
+        let disrupt = if rank_opp > file_opp then rank_opp else file_opp in
+        base + disrupt * 8
+      else base
+    else base
+
+define best_dev_iter(surface, color, idx, best_cell, best_score) =
+  if idx = 16 then best_cell
+  else if is_empty_4(surface, idx) = 1 then
+    let score = dev_score_4(surface, color, idx) in
+    if score > best_score then
+      best_dev_iter(surface, color, idx + 1, idx, score)
+    else
+      best_dev_iter(surface, color, idx + 1, best_cell, best_score)
+  else
+    best_dev_iter(surface, color, idx + 1, best_cell, best_score)
+
+define best_dev_4(surface, color) = best_dev_iter(surface, color, 0, 0 - 1, 0 - 1)
+
+// ── First move: place opponent's piece at LOWEST betweenness (corner) ──
+
+define worst_cell_4(surface) =
+  // Swap rule: place opponent's stone at LOWEST betweenness (corner).
+  // Corners have betweenness 10 vs interior 22.
+  if is_empty_4(surface, 0) = 1 then 0
+  else if is_empty_4(surface, 3) = 1 then 3
+  else if is_empty_4(surface, 12) = 1 then 12
+  else 15
+
+// ============================================================================
+// THE FEEDBACK LAW (Z3-derived from two-terminal Krylov iteration)
+// ============================================================================
+//
+// Z3 synthesis result (tak4_two_terminal_krylov.kleis):
+//   Priority 1: road_win (V = +1, terminal)
+//   Priority 2: block_road (prevent V = -1)
+//   Priority 3: fork (T⁻², V = +1 in 2 plies)
+//   Priority 4: block_fork (prevent V = -1 in 3 plies)
+//   Priority 5: fork_setup (T⁻³, V = +1 in 3 plies)
+//   Priority 6: block_fork_setup (prevent V = -1 in 4 plies)
+//   Priority 7: fork_setup_setup (T⁻⁴, V = +1 in 4 plies — deepest road measure)
+//   Priority 8: block_fork_setup_setup (prevent V = -1 in 5 plies)
+//   Priority 9: flat_threat (V = +1 via flat count at board fill)
+//   Priority 10: develop (betweenness residual + flat advantage)
+//
+// Piece type: ALWAYS flat (Z3 proved wall dominance from flat terminal)
+//
+// Output format:
+//   Placement: cell index (0..15)
+//   Spread:    src * 100 + target (decode: src = floor(result/100), tgt = mod(result,100))
+
+define find_last_empty(surface, idx) =
+  if idx = 16 then 0 - 1
+  else if is_empty_4(surface, idx) = 1 then idx
+  else find_last_empty(surface, idx + 1)
+
+define compute_move_4(surface, heights, second, color, half_moves) =
+  // First-move rule (Tak swap)
+  if half_moves < 2 then worst_cell_4(surface)
+  else
+    // Rule 1a: Win by placement (V(s') = +1, terminal road)
+    let bridge = find_bridge(surface, color) in
+    if bridge >= 0 then bridge
+    else
+      // Rule 1b: Win by spread (same: V(s') = +1)
+      let spread_win = find_spread_win(surface, heights, second, color) in
+      if spread_win >= 0 then spread_win
+      else
+        // Rule 2a: Block opponent's placement win (prevent V = -1)
+        // T⁻² piece selection (Z3: wall iff flat is recapturable and road persists)
+        let opp_bridge = find_opp_bridge(surface, color) in
+        if opp_bridge >= 0 then
+          if wall_necessary(surface, color, opp_bridge) = 1 then opp_bridge + 1000
+          else opp_bridge
+        else
+          // Rule 2b: Block opponent's spread win
+          let opp_block = block_opp_spread(surface, heights, second, color) in
+          if opp_block >= 0 then opp_block
+          else
+            // Rule 2c: Block opponent's setup (placement → spread win)
+            let opp_setup = find_opp_setup(surface, heights, second, color) in
+            if opp_setup >= 0 then opp_setup
+            else
+              // Rule 3: Fork — T⁻² pre-image (create dual road threat)
+              let fork_cell = find_fork_4(surface, color) in
+              if fork_cell >= 0 then fork_cell
+              else
+              // Rule 4: Prevent opponent fork — player swap of T⁻²
+              let opp_fork = find_opp_fork_4(surface, color) in
+              if opp_fork >= 0 then opp_fork
+              else
+              // Rule 5: Fork setup — T⁻³ pre-image (create position with ≥2 forks)
+              let fork_setup = find_fork_setup_4(surface, color) in
+              if fork_setup >= 0 then fork_setup
+              else
+              // Rule 6: Prevent opponent fork setup — player swap of T⁻³
+              let opp_fork_setup = find_opp_fork_setup_4(surface, color) in
+              if opp_fork_setup >= 0 then opp_fork_setup
+              else
+              // Rule 7: Fork setup setup — T⁻⁴ (deepest road measure on 4x4)
+              let fss = find_fork_setup_setup_4(surface, color) in
+              if fss >= 0 then fss
+              else
+              // Rule 8: Prevent opponent fork setup setup — player swap of T⁻⁴
+              let opp_fss = find_opp_fork_setup_setup_4(surface, color) in
+              if opp_fss >= 0 then opp_fss
+              else
+                // Rule 9: Flat threat — T⁻¹(flat_count_win)
+                let empty = count_empty_4(surface, 0, 0) in
+                let fa = flat_advantage_4(surface, color) in
+                if empty = 1 then
+                  if fa >= 0 then find_last_empty(surface, 0)
+                  else best_dev_4(surface, color)
+                else
+                // Rule 10: Develop (residual — betweenness + flat advantage)
+                let dev = best_dev_4(surface, color) in
+                if dev >= 0 then dev
+                else 0
+
+// ============================================================================
+// EXAMPLES (structural verification — full pipeline tested via match runner)
+// ============================================================================
+
+example "edge_predicates" {
+    assert(is_south_4(0) = 1)
+    assert(is_south_4(4) = 1)
+    assert(is_south_4(1) = 0)
+    assert(is_north_4(3) = 1)
+    assert(is_north_4(15) = 1)
+    assert(is_west_4(0) = 1)
+    assert(is_west_4(3) = 1)
+    assert(is_west_4(4) = 0)
+    assert(is_east_4(12) = 1)
+    assert(is_east_4(15) = 1)
+}
+
+example "adjacency" {
+    // Cell 5 (b2) has neighbors: N=6(b3), S=4(b1), W=1(a2), E=9(c2)
+    assert(get_nb(5, 0) = 6)
+    assert(get_nb(5, 1) = 4)
+    assert(get_nb(5, 2) = 1)
+    assert(get_nb(5, 3) = 9)
+    // Corner cell 0 (a1): N=1(a2), no S, no W, E=4(b1)
+    assert(get_nb(0, 0) = 1)
+    assert(get_nb(0, 1) = 0 - 1)
+    assert(get_nb(0, 2) = 0 - 1)
+    assert(get_nb(0, 3) = 4)
+}
+
+example "first_move" {
+    let s = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+    let h = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+    let sec = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+    assert(compute_move_4(s, h, sec, 1, 0) = 0)
+}
