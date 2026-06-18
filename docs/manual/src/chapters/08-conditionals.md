@@ -27,8 +27,8 @@ define doubled_abs(x) =
     let result = if x > 0 then x else -x in
     result * 2
 
-// Both branches must have compatible types!
-// if True then 42 else "hello"  // ❌ Type error!
+// Both branches should have compatible types for meaningful results.
+// if True then 42 else "hello"  // evaluates to 42 (unreachable branch ignored)
 ```
 
 ## Nested Conditionals

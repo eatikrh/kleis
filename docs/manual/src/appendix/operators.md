@@ -44,7 +44,7 @@ This appendix covers all operators in the Kleis language. For built-in functions
 
 | Operator | Name | Example | Result |
 |----------|------|---------|--------|
-| `!` | Factorial | `5!` | `120` |
+| `!` | Factorial | `5!` | `120` (requires `import "stdlib/combinatorics.kleis"`) |
 | `ᵀ` or `^T` | Transpose | `Aᵀ` or `A^T` | transposed matrix |
 | `†` or `^†` | Dagger/Adjoint | `A†` or `A^†` | conjugate transpose |
 | `′` | Prime | `f′` | derivative notation |

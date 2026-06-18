@@ -24,7 +24,9 @@ Bit-vectors inherit three fundamental algebraic structures:
 
 ### 1. Vector Space over 𝔽₂
 
-The set BitVec(n) forms a vector space over the two-element field 𝔽₂ = {0, 1}:
+The set BitVec(n) forms a vector space over the two-element field 𝔽₂ = {0, 1}.
+
+> **Note:** All axioms below assume `n > 0`. The degenerate case `BitVec(0)` (a zero-width bitvector) is not meaningful in practice. When verifying with Z3 using fixed widths like `BitVec(8)` or `BitVec(32)`, these axioms are always valid.
 
 ```kleis
 structure VectorSpaceF2 {

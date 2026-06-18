@@ -11,7 +11,7 @@ axiom additive_identity : ∀(x : ℝ). x + 0 = x
 axiom commutative : ∀(x : ℝ)(y : ℝ). x + y = y + x
 ```
 
-ASCII alternative: `forall x . ...`
+ASCII alternative: `forall(x : T). ...`
 
 ## Existential Quantifier (∃)
 
@@ -24,7 +24,7 @@ axiom sqrt2_exists : ∃(y : ℝ). y * y = 2
 axiom distinct_exists : ∃(x : ℝ)(y : ℝ). x ≠ y
 ```
 
-ASCII alternative: `exists x . ...`
+ASCII alternative: `exists(x : T). ...`
 
 ## Combining Quantifiers
 

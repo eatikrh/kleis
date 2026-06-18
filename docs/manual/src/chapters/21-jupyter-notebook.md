@@ -77,17 +77,18 @@ structure Group(G) {
 }
 ```
 
-### Example: Testing Properties
+### Example: Verifying Axioms
 
 ```kleis
 example "group identity" {
-    assert(e * e = e)
+    verify left_identity
+    verify right_identity
 }
 ```
 
 Output:
 ```
-✅ group identity passed
+✅ group identity
 ```
 
 ### Example: Numerical Computation

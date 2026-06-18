@@ -37,7 +37,7 @@ implements Complex(ℝ) {
     operation add(z, w) = builtin_complex_add
     operation mul(z, w) = builtin_complex_mul
     operation conj(z) = builtin_complex_conj
-    operation mag(z) = sqrt(z.re^2 + z.im^2)
+    operation mag(z) = sqrt(re(z)^2 + im(z)^2)
 }
 ```
 

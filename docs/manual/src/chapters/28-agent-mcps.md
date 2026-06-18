@@ -83,7 +83,7 @@ define before_git_push(branch, force) =
 
 define before_file_edit(path) =
     if hasPrefix(path, "src/kleis_parser") then
-        "cargo test parser && cat docs/grammar/kleis_grammar_v99.ebnf"
+        "cargo test parser && cat docs/grammar/kleis_grammar_v100.ebnf"
     else if hasPrefix(path, "src/evaluator") then "cargo test evaluator"
     else "none"
 ```
@@ -101,7 +101,7 @@ The `evaluate` tool accepts universal quantifiers:
 evaluate: check_git_commit("fix: resolve parsing bug")
 -> "allow"
 
-evaluate: check_git_commit("initial commit")
+evaluate: check_git_commit("fix: résumé upload")
 -> "deny"
 
 evaluate: forall(d : String). implies(check_git_commit(d) = "allow", isAscii(d))

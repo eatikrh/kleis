@@ -188,18 +188,11 @@ The nullspace of a kernel is the set of flows it kills:
 
 ```kleis
 structure Nullspace {
-    operation in_null : GreenKernel -> Flow -> Bool
-    axiom null_def : ∀(G : GreenKernel, a : Flow).
-        implies(in_null(G, a), apply_kernel(G, a) = field_zero)
-    axiom null_intro : ∀(G : GreenKernel, a : Flow).
-        implies(apply_kernel(G, a) = field_zero, in_null(G, a))
-    axiom null_closed_add : ∀(G : GreenKernel, a b : Flow).
-        implies(is_admissible(G),
-            implies(and(in_null(G, a), in_null(G, b)),
-                in_null(G, flow_add(a, b))))
-    axiom null_closed_smul : ∀(G : GreenKernel, c : ℂ, a : Flow).
-        implies(is_admissible(G),
-            implies(in_null(G, a), in_null(G, flow_smul(c, a))))
+    operation in_nullspace : GreenKernel -> Flow -> Bool
+    axiom nullspace_intro : ∀(G : GreenKernel, a : Flow).
+        implies(apply_kernel(G, a) = field_zero, in_nullspace(G, a))
+    axiom nullspace_elim : ∀(G : GreenKernel, a : Flow).
+        implies(in_nullspace(G, a), apply_kernel(G, a) = field_zero)
 }
 ```
 
@@ -207,11 +200,11 @@ More derived theorems:
 
 ```
 evaluate: ∀(G : GreenKernel, a b : Flow).
-    implies(and(is_admissible(G), and(in_null(G, a), in_null(G, b))),
+    implies(and(is_admissible(G), and(in_nullspace(G, a), in_nullspace(G, b))),
         equiv(G, a, b))
 → ✅ VERIFIED (nullspace elements are projectively equivalent)
 
-evaluate: ∀(G : GreenKernel). in_null(G, flow_zero)
+evaluate: ∀(G : GreenKernel). in_nullspace(G, flow_zero)
 → ❌ UNKNOWN
 ```
 
@@ -220,7 +213,7 @@ to **admissible** kernels. The correct formulation is:
 
 ```
 evaluate: ∀(G : GreenKernel).
-    implies(is_admissible(G), in_null(G, flow_zero))
+    implies(is_admissible(G), in_nullspace(G, flow_zero))
 → ✅ VERIFIED
 ```
 
@@ -244,7 +237,7 @@ structure KernelComposition {
 ```
 evaluate: ∀(G1 G2 : GreenKernel).
     implies(and(is_admissible(G1), is_admissible(G2)),
-        in_null(compose_kernel(G1, G2), flow_zero))
+        in_nullspace(compose_kernel(G1, G2), flow_zero))
 → ✅ VERIFIED
 ```
 
@@ -506,7 +499,7 @@ did not.
 A language model can talk about admissible kernels all day. It can generate
 plausible-sounding theorems. But it cannot **verify** them. With kleis-theory,
 every claim the agent makes passes through Z3. When the agent proposed
-`in_null(G, flow_zero)` without the admissibility precondition, Z3 said no.
+`in_nullspace(G, flow_zero)` without the admissibility precondition, Z3 said no.
 The agent had to correct its reasoning.
 
 ### From a Traditional Proof Assistant
@@ -588,10 +581,10 @@ From the axioms of admissible kernels, Z3 derived:
 | 1 | `equiv(G, a, a)` — reflexivity | ✅ Verified |
 | 2 | `equiv(G, a, b) → equiv(G, b, a)` — symmetry | ✅ Verified |
 | 3 | `equiv(G, a, b) ∧ equiv(G, b, c) → equiv(G, a, c)` — transitivity | ✅ Verified |
-| 4 | `in_null(G, a) ∧ in_null(G, b) → equiv(G, a, b)` — null equivalence | ✅ Verified |
-| 5 | `is_admissible(G) → in_null(G, flow_zero)` — zero in nullspace | ✅ Verified |
+| 4 | `in_nullspace(G, a) ∧ in_nullspace(G, b) → equiv(G, a, b)` — null equivalence | ✅ Verified |
+| 5 | `is_admissible(G) → in_nullspace(G, flow_zero)` — zero in nullspace | ✅ Verified |
 | 6 | Composed admissible kernels preserve nullspace of zero | ✅ Verified |
-| 7 | `in_null(G, flow_zero)` without admissibility precondition | ❌ Unknown |
+| 7 | `in_nullspace(G, flow_zero)` without admissibility precondition | ❌ Unknown |
 
 The "Unknown" in row 7 is not a bug — it's Z3 correctly identifying that the
 axioms don't support the claim as stated. This kind of feedback is what makes

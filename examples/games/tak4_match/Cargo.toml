@@ -6,8 +6,19 @@ description = "F₄ Feedback Law vs Tiltak MCTS — 4x4 Tak"
 
 [workspace]
 
+[[bin]]
+name = "tak4_match"
+path = "src/main.rs"
+
+[[bin]]
+name = "selfplay"
+path = "src/selfplay.rs"
+
 [dependencies]
 tiltak = { path = "/Users/eatik_1/git/cee/tiltak" }
 board-game-traits = "0.4.0"
 pgn-traits = "0.5.0"
 rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+half = "2.7.1"

@@ -55,6 +55,7 @@ examples/documents/output/
 # Build artifacts
 .wrangler/
 _site/
+examples/games/tak4_match/target/
 
 # Personal scripts
 scripts/backup-icloud.sh

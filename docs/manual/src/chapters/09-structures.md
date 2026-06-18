@@ -77,7 +77,7 @@ The `axiom` keyword declares a property that must hold:
 
 ```kleis
 structure Group(G) {
-    element e : M
+    element e : G
     operation mul : G × G → G
     operation inv : G → G
     
@@ -87,7 +87,7 @@ structure Group(G) {
 }
 ```
 
-Axioms are verified by Z3 when you use `implements` blocks or run `kleis verify`.
+Axioms are verified by Z3 when you use `implements` blocks with `kleis test` (via `example`/`assert` blocks) or the `:verify` command in the REPL.
 
 ## Example: Complex Numbers
 

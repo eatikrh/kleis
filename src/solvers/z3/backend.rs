@@ -2115,7 +2115,7 @@ impl<'r> Z3Backend<'r> {
         {
             let t0 = std::time::Instant::now();
             let z3_axiom =
-                self.translate_quantifier_as_forall(quantifier, variables, where_clause, body)?;
+                self.translate_quantifier_as_forall(quantifier, variables, where_clause, body, name)?;
             let translate_ms = t0.elapsed().as_millis();
 
             let t1 = std::time::Instant::now();
@@ -2159,12 +2159,14 @@ impl<'r> Z3Backend<'r> {
     /// Translate a quantified expression to a proper Z3 forall
     ///
     /// This creates an actual Z3 forall constraint, not just the body.
+    /// The `qid` parameter names the quantifier for Z3's profiling/debug output.
     fn translate_quantifier_as_forall(
         &mut self,
         quantifier: &QuantifierKind,
         variables: &[QuantifiedVar],
         where_clause: &Option<Box<Expression>>,
         body: &Expression,
+        qid: &str,
     ) -> Result<Bool, String> {
         // Create Z3 bound variables
         let mut bound_vars: Vec<Dynamic> = Vec::new();
@@ -2206,10 +2208,16 @@ impl<'r> Z3Backend<'r> {
                         Dynamic::fresh_const(&var.name, &Sort::bitvector(64))
                     }
 
-                    // Set types
-                    "Set" | "IntSet" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int())),
-                    "RealSet" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::real())),
-                    "BoolSet" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::bool())),
+                    // Set types (bare and parameterized)
+                    "Set" | "IntSet" | "Set(ℤ)" | "Set(Int)" | "Set(ℕ)" | "Set(Nat)" | "Set(Z)" | "Set(N)" => {
+                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int()))
+                    }
+                    "RealSet" | "Set(ℝ)" | "Set(Real)" | "Set(R)" | "Set(Scalar)" => {
+                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::real()))
+                    }
+                    "BoolSet" | "Set(Bool)" | "Set(𝔹)" => {
+                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::bool()))
+                    }
 
                     // String type
                     "String" | "Str" => z3::ast::String::fresh_const(&var.name).into(),
@@ -2262,15 +2270,21 @@ impl<'r> Z3Backend<'r> {
             body_bool
         };
 
-        // Create Z3 forall/exists
+        // Create Z3 forall/exists with quantifier ID for debug profiling
         let bound_refs: Vec<&dyn Ast> = bound_vars.iter().map(|v| v as &dyn Ast).collect();
 
-        let result = match quantifier {
-            QuantifierKind::ForAll => z3::ast::forall_const(&bound_refs, &[], &formula),
-            QuantifierKind::Exists => z3::ast::exists_const(&bound_refs, &[], &formula),
-        };
+        let is_forall = matches!(quantifier, QuantifierKind::ForAll);
+        let result = z3::ast::quantifier_const(
+            is_forall,
+            0,
+            qid,
+            qid,
+            &bound_refs,
+            &[],
+            &[],
+            &formula,
+        );
 
-        // Convert back to Bool (forall_const returns Bool)
         Ok(result)
     }
 
@@ -4780,10 +4794,16 @@ impl<'r> Z3Backend<'r> {
                         Dynamic::fresh_const(&var.name, &Sort::bitvector(64))
                     }
 
-                    // Set types
-                    "Set" | "IntSet" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int())),
-                    "RealSet" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::real())),
-                    "BoolSet" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::bool())),
+                    // Set types (bare and parameterized)
+                    "Set" | "IntSet" | "Set(ℤ)" | "Set(Int)" | "Set(ℕ)" | "Set(Nat)" | "Set(Z)" | "Set(N)" => {
+                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int()))
+                    }
+                    "RealSet" | "Set(ℝ)" | "Set(Real)" | "Set(R)" | "Set(Scalar)" => {
+                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::real()))
+                    }
+                    "BoolSet" | "Set(Bool)" | "Set(𝔹)" => {
+                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::bool()))
+                    }
 
                     // String type
                     "String" | "Str" => z3::ast::String::fresh_const(&var.name).into(),
@@ -4840,13 +4860,21 @@ impl<'r> Z3Backend<'r> {
                 .ok_or_else(|| "Quantifier body must be boolean".to_string())?
         };
 
-        // Create proper Z3 forall/exists with bound variables
+        // Create proper Z3 forall/exists with bound variables and quantifier ID
         let bound_refs: Vec<&dyn Ast> = bound_vars.iter().map(|v| v as &dyn Ast).collect();
 
-        let result = match quantifier {
-            QuantifierKind::ForAll => z3::ast::forall_const(&bound_refs, &[], &body_z3),
-            QuantifierKind::Exists => z3::ast::exists_const(&bound_refs, &[], &body_z3),
-        };
+        let is_forall = matches!(quantifier, QuantifierKind::ForAll);
+        let qid = format!("q_{}", self.quantifier_vars.len());
+        let result = z3::ast::quantifier_const(
+            is_forall,
+            0,
+            &qid as &str,
+            &qid as &str,
+            &bound_refs,
+            &[],
+            &[],
+            &body_z3,
+        );
 
         Ok(result)
     }

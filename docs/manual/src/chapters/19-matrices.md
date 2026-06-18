@@ -325,6 +325,8 @@ multiply(Matrix(2, 2, [...]), Matrix(3, 2, [...]))
 ✅ [complex(0, 1), complex(0, -1)]
 ```
 
+> **Note:** `eigenvalues` and other LAPACK-based operations require the `numerical` feature. Build with `./scripts/build-kleis.sh --numerical` or the REPL will return the expression unevaluated.
+
 Typed identity is a structure element (no top-level operation). Use a type annotation
 to pick the dimension:
 

@@ -54,11 +54,11 @@ import "stdlib/templates/arxiv_paper.kleis"
 
 // Define your paper
 define my_paper = arxiv_paper(
-    "My Amazing Research",                    // title
-    ["Alice Smith", "Bob Jones"],             // authors
-    ["MIT", "Stanford"],                      // affiliations
-    "We present groundbreaking results...",   // abstract
-    ["machine learning", "verification"],     // keywords
+    "My Amazing Research",
+    [Author("Alice Smith", "1"), Author("Bob Jones", "2")],
+    [Affiliation(1, "MIT", "Cambridge, MA"), Affiliation(2, "Stanford", "Stanford, CA")],
+    "We present groundbreaking results...",
+    "machine learning, verification",
     [
         ArxivSection("Introduction", "We begin by..."),
         ArxivEquation("eq:main", "$ f(x) = x^2 + 1 $"),
