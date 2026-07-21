@@ -1,0 +1,353 @@
+// ============================================================================
+// Tak 4x4: Full Transition Semantics
+// ============================================================================
+//
+// Canonical state-transition kernel for Full Tak on a 4x4 board.
+// This file is the SEMANTIC AUTHORITY for game rules.
+//
+// Layers:
+//   1. Material State (stack, depth, reserve, to_move, ply_count)
+//   2. Action Encoding (placement + spread)
+//   3. Complete LegalMove (opening swap, normal placement, spread)
+//   4. Complete After (successor state for both action types)
+//
+// Conventions:
+//   Cell layout: COLUMN-MAJOR, cell = file*4 + rank
+//     file: a=0..d=3, rank: 1=0..4=3
+//     West edge: cells 0-3, East edge: cells 12-15
+//     South edge: cells {0,4,8,12}, North edge: cells {3,7,11,15}
+//
+//   Stack orientation: stack(c, 0) = top piece, stack(c, depth(c)-1) = bottom
+//   Piece codes: 1=WhiteFlat, 2=BlackFlat, 3=WhiteWall, 4=BlackWall, 0=empty
+//   Direction: 0=North(+1), 1=South(-1), 2=East(+4), 3=West(-4)
+//   Players: 1=White, 2=Black
+//
+//   4x4 Tak: 15 ordinary stones per player, 0 capstones.
+//   Single reserve pool (flats + walls combined).
+//
+// ============================================================================
+
+structure Tak4FullSemantics {
+
+    // ========================================================================
+    // LAYER 1: MATERIAL STATE
+    // ========================================================================
+
+    operation stack : ℤ × ℤ → ℤ
+    operation depth : ℤ → ℤ
+    operation reserve : ℤ → ℤ
+    operation to_move : ℤ → ℤ
+    operation ply_count : ℤ → ℤ
+
+    // ---- Material Validity Axioms ----
+
+    // Pieces above the depth are zero
+    axiom stack_above_depth : ∀(c : ℤ). ∀(i : ℤ).
+        (c ≥ 0 ∧ c < 16 ∧ i ≥ 0 ∧ i < 30 ∧ i ≥ depth(c)) →
+        stack(c, i) = 0
+
+    // Pieces below the depth are valid piece codes
+    axiom stack_valid_code : ∀(c : ℤ). ∀(i : ℤ).
+        (c ≥ 0 ∧ c < 16 ∧ i ≥ 0 ∧ i < depth(c)) →
+        (stack(c, i) = 1 ∨ stack(c, i) = 2 ∨ stack(c, i) = 3 ∨ stack(c, i) = 4)
+
+    // Depth bounds
+    axiom depth_bounds : ∀(c : ℤ).
+        (c ≥ 0 ∧ c < 16) →
+        (depth(c) ≥ 0 ∧ depth(c) ≤ 30)
+
+    // Reserve bounds
+    axiom reserve_bounds : ∀(p : ℤ).
+        (p ≥ 1 ∧ p ≤ 2) →
+        (reserve(p) ≥ 0 ∧ reserve(p) ≤ 15)
+
+    // Valid to_move
+    axiom to_move_valid : to_move(0) = 1 ∨ to_move(0) = 2
+
+    // Valid ply_count
+    axiom ply_count_valid : ply_count(0) ≥ 0
+
+    // Global material invariant: all material on board + both reserves = 30
+    axiom material_invariant :
+        depth(0) + depth(1) + depth(2) + depth(3) +
+        depth(4) + depth(5) + depth(6) + depth(7) +
+        depth(8) + depth(9) + depth(10) + depth(11) +
+        depth(12) + depth(13) + depth(14) + depth(15) +
+        reserve(1) + reserve(2) = 30
+
+    // ---- Derived: surface ----
+
+    operation surface : ℤ → ℤ
+    axiom surface_def : ∀(c : ℤ).
+        (c ≥ 0 ∧ c < 16) →
+        surface(c) = (if depth(c) > 0 then stack(c, 0) else 0)
+
+    // --- Ownership and piece classification ---
+
+    operation owner : ℤ → ℤ
+    axiom owner_1 : owner(1) = 1    // WhiteFlat → White
+    axiom owner_2 : owner(2) = 2    // BlackFlat → Black
+    axiom owner_3 : owner(3) = 1    // WhiteWall → White
+    axiom owner_4 : owner(4) = 2    // BlackWall → Black
+
+    operation is_flat : ℤ → Bool
+    axiom is_flat_def : ∀(v : ℤ). is_flat(v) = (v = 1 ∨ v = 2)
+
+    operation is_wall : ℤ → Bool
+    axiom is_wall_def : ∀(v : ℤ). is_wall(v) = (v = 3 ∨ v = 4)
+
+    operation is_road : ℤ → Bool
+    axiom is_road_def : ∀(v : ℤ). is_road(v) = (v = 1 ∨ v = 2)
+
+    // --- Neighbor table ---
+    // neighbor(cell, dir) = adjacent cell, or -1 if off-board
+    // dir: 0=North(+1), 1=South(-1), 2=East(+4), 3=West(-4)
+
+    operation neighbor : ℤ × ℤ → ℤ
+
+    axiom nb_0u : neighbor(0, 0) = 1     axiom nb_0d : neighbor(0, 1) = -1
+    axiom nb_0r : neighbor(0, 2) = 4     axiom nb_0l : neighbor(0, 3) = -1
+    axiom nb_1u : neighbor(1, 0) = 2     axiom nb_1d : neighbor(1, 1) = 0
+    axiom nb_1r : neighbor(1, 2) = 5     axiom nb_1l : neighbor(1, 3) = -1
+    axiom nb_2u : neighbor(2, 0) = 3     axiom nb_2d : neighbor(2, 1) = 1
+    axiom nb_2r : neighbor(2, 2) = 6     axiom nb_2l : neighbor(2, 3) = -1
+    axiom nb_3u : neighbor(3, 0) = -1    axiom nb_3d : neighbor(3, 1) = 2
+    axiom nb_3r : neighbor(3, 2) = 7     axiom nb_3l : neighbor(3, 3) = -1
+    axiom nb_4u : neighbor(4, 0) = 5     axiom nb_4d : neighbor(4, 1) = -1
+    axiom nb_4r : neighbor(4, 2) = 8     axiom nb_4l : neighbor(4, 3) = 0
+    axiom nb_5u : neighbor(5, 0) = 6     axiom nb_5d : neighbor(5, 1) = 4
+    axiom nb_5r : neighbor(5, 2) = 9     axiom nb_5l : neighbor(5, 3) = 1
+    axiom nb_6u : neighbor(6, 0) = 7     axiom nb_6d : neighbor(6, 1) = 5
+    axiom nb_6r : neighbor(6, 2) = 10    axiom nb_6l : neighbor(6, 3) = 2
+    axiom nb_7u : neighbor(7, 0) = -1    axiom nb_7d : neighbor(7, 1) = 6
+    axiom nb_7r : neighbor(7, 2) = 11    axiom nb_7l : neighbor(7, 3) = 3
+    axiom nb_8u : neighbor(8, 0) = 9     axiom nb_8d : neighbor(8, 1) = -1
+    axiom nb_8r : neighbor(8, 2) = 12    axiom nb_8l : neighbor(8, 3) = 4
+    axiom nb_9u : neighbor(9, 0) = 10    axiom nb_9d : neighbor(9, 1) = 8
+    axiom nb_9r : neighbor(9, 2) = 13    axiom nb_9l : neighbor(9, 3) = 5
+    axiom nb_au : neighbor(10, 0) = 11   axiom nb_ad : neighbor(10, 1) = 9
+    axiom nb_ar : neighbor(10, 2) = 14   axiom nb_al : neighbor(10, 3) = 6
+    axiom nb_bu : neighbor(11, 0) = -1   axiom nb_bd : neighbor(11, 1) = 10
+    axiom nb_br : neighbor(11, 2) = 15   axiom nb_bl : neighbor(11, 3) = 7
+    axiom nb_cu : neighbor(12, 0) = 13   axiom nb_cd : neighbor(12, 1) = -1
+    axiom nb_cr : neighbor(12, 2) = -1   axiom nb_cl : neighbor(12, 3) = 8
+    axiom nb_du : neighbor(13, 0) = 14   axiom nb_dd : neighbor(13, 1) = 12
+    axiom nb_dr : neighbor(13, 2) = -1   axiom nb_dl : neighbor(13, 3) = 9
+    axiom nb_eu : neighbor(14, 0) = 15   axiom nb_ed : neighbor(14, 1) = 13
+    axiom nb_er : neighbor(14, 2) = -1   axiom nb_el : neighbor(14, 3) = 10
+    axiom nb_fu : neighbor(15, 0) = -1   axiom nb_fd : neighbor(15, 1) = 14
+    axiom nb_fr : neighbor(15, 2) = -1   axiom nb_fl : neighbor(15, 3) = 11
+
+    // --- Path cells (unrolled for 4x4 carry limit = 4) ---
+    // path1(src, dir) = first destination cell
+    // path2(src, dir) = second destination cell (or -1)
+    // etc.
+
+    operation path1 : ℤ × ℤ → ℤ
+    operation path2 : ℤ × ℤ → ℤ
+    operation path3 : ℤ × ℤ → ℤ
+    operation path4 : ℤ × ℤ → ℤ
+
+    axiom path1_def : ∀(src : ℤ). ∀(dir : ℤ).
+        path1(src, dir) = neighbor(src, dir)
+    axiom path2_def : ∀(src : ℤ). ∀(dir : ℤ).
+        path2(src, dir) = neighbor(neighbor(src, dir), dir)
+    axiom path3_def : ∀(src : ℤ). ∀(dir : ℤ).
+        path3(src, dir) = neighbor(neighbor(neighbor(src, dir), dir), dir)
+    axiom path4_def : ∀(src : ℤ). ∀(dir : ℤ).
+        path4(src, dir) = neighbor(neighbor(neighbor(neighbor(src, dir), dir), dir), dir)
+
+    // ========================================================================
+    // LAYER 3: LEGAL MOVE PREDICATES
+    // ========================================================================
+
+    // --- Legal Placement ---
+    // legal_placement(cell, piece) holds when placing piece at cell is legal
+    // in the current state.
+
+    operation legal_placement : ℤ × ℤ → Bool
+
+    axiom lp_def : ∀(cell : ℤ). ∀(piece : ℤ).
+        legal_placement(cell, piece) = (
+            cell ≥ 0 ∧ cell < 16 ∧
+            depth(cell) = 0 ∧
+            (piece ≥ 1 ∧ piece ≤ 4) ∧
+            (
+                // Opening rule (ply 0 or 1): must place opponent flat, opponent must have reserve
+                (ply_count(0) < 2 ∧
+                    is_flat(piece) ∧
+                    owner(piece) ≠ to_move(0) ∧
+                    reserve(3 - to_move(0)) > 0)
+                ∨
+                // Normal play (ply >= 2): own piece, have reserve
+                (ply_count(0) ≥ 2 ∧
+                    owner(piece) = to_move(0) ∧
+                    reserve(to_move(0)) > 0)
+            )
+        )
+
+    // --- Legal Spread ---
+    // legal_spread(src, dir, k, d1, d2, d3, d4)
+    // src: source cell, dir: direction, k: pickup count
+    // d1..d4: drops at each step (d1+d2+d3+d4 = k, prefix-contiguous)
+
+    operation legal_spread : ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ → Bool
+
+    axiom ls_def : ∀(src : ℤ). ∀(dir : ℤ). ∀(k : ℤ).
+        ∀(d1 : ℤ). ∀(d2 : ℤ). ∀(d3 : ℤ). ∀(d4 : ℤ).
+        legal_spread(src, dir, k, d1, d2, d3, d4) = (
+            // Not during opening
+            ply_count(0) ≥ 2 ∧
+            // Valid cell and direction
+            src ≥ 0 ∧ src < 16 ∧ dir ≥ 0 ∧ dir ≤ 3 ∧
+            // Player owns the top piece (flats AND walls)
+            depth(src) > 0 ∧
+            owner(surface(src)) = to_move(0) ∧
+            // Pickup bounds: 1 <= k <= min(4, depth(src))
+            k ≥ 1 ∧ k ≤ 4 ∧ k ≤ depth(src) ∧
+            // Drops partition: d1+d2+d3+d4 = k, each >= 0, d1 >= 1
+            d1 ≥ 1 ∧ d2 ≥ 0 ∧ d3 ≥ 0 ∧ d4 ≥ 0 ∧
+            d1 + d2 + d3 + d4 = k ∧
+            // Prefix continuity: if d_{j}=0 then d_{j+1}=0
+            (d2 = 0 → (d3 = 0 ∧ d4 = 0)) ∧
+            (d3 = 0 → d4 = 0) ∧
+            // Path validity: each active destination must be on-board
+            path1(src, dir) ≥ 0 ∧
+            (d2 > 0 → path2(src, dir) ≥ 0) ∧
+            (d3 > 0 → path3(src, dir) ≥ 0) ∧
+            (d4 > 0 → path4(src, dir) ≥ 0) ∧
+            // No deposit onto walls (check surface of each destination)
+            ¬is_wall(surface(path1(src, dir))) ∧
+            (d2 > 0 → ¬is_wall(surface(path2(src, dir)))) ∧
+            (d3 > 0 → ¬is_wall(surface(path3(src, dir)))) ∧
+            (d4 > 0 → ¬is_wall(surface(path4(src, dir))))
+        )
+
+    // ========================================================================
+    // LAYER 4: AFTER — SUCCESSOR STATE
+    // ========================================================================
+    //
+    // After-Placement: ap_depth(c, target, piece), ap_stack(c, i, target, piece)
+    // After-Spread: as_depth(c, src, dir, k, d1, d2, d3, d4),
+    //               as_stack(c, i, src, dir, k, d1, d2, d3, d4)
+    //
+    // These compute what depth(c) and stack(c,i) become after the action.
+    // Reserve, ply, to_move updates are handled separately.
+
+    // --- After Placement ---
+
+    operation ap_depth : ℤ × ℤ × ℤ → ℤ
+    axiom ap_depth_def : ∀(c : ℤ). ∀(target : ℤ). ∀(piece : ℤ).
+        (c ≥ 0 ∧ c < 16 ∧ target ≥ 0 ∧ target < 16) →
+        ap_depth(c, target, piece) = (if c = target then 1 else depth(c))
+
+    operation ap_stack : ℤ × ℤ × ℤ × ℤ → ℤ
+    axiom ap_stack_def : ∀(c : ℤ). ∀(i : ℤ). ∀(target : ℤ). ∀(piece : ℤ).
+        (c ≥ 0 ∧ c < 16 ∧ i ≥ 0 ∧ i < 30) →
+        ap_stack(c, i, target, piece) = (
+            if c = target ∧ i = 0 then piece
+            else if c = target then 0
+            else stack(c, i)
+        )
+
+    operation ap_reserve : ℤ × ℤ → ℤ
+    axiom ap_reserve_def : ∀(p : ℤ). ∀(piece : ℤ).
+        (p ≥ 1 ∧ p ≤ 2) →
+        ap_reserve(p, piece) = (if p = owner(piece) then reserve(p) - 1 else reserve(p))
+
+    // After placement: ply increments, to_move flips
+    operation ap_ply : ℤ → ℤ
+    axiom ap_ply_def : ap_ply(0) = ply_count(0) + 1
+
+    operation ap_to_move : ℤ → ℤ
+    axiom ap_to_move_def : ap_to_move(0) = 3 - to_move(0)
+
+    // --- After Spread ---
+    // The core formula: stack'(dest_j, m) = stack(src, k - D_{j-1} - 1 - m)
+    // where D_j = d1 + ... + d_j, D_0 = 0.
+
+    operation as_depth : ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ → ℤ
+
+    axiom as_depth_def : ∀(c : ℤ). ∀(src : ℤ). ∀(dir : ℤ). ∀(k : ℤ).
+        ∀(d1 : ℤ). ∀(d2 : ℤ). ∀(d3 : ℤ). ∀(d4 : ℤ).
+        (c ≥ 0 ∧ c < 16 ∧ src ≥ 0 ∧ src < 16) →
+        as_depth(c, src, dir, k, d1, d2, d3, d4) = (
+            if c = src then
+                depth(src) - k
+            else if c = path1(src, dir) then
+                depth(c) + d1
+            else if c = path2(src, dir) ∧ d2 > 0 then
+                depth(c) + d2
+            else if c = path3(src, dir) ∧ d3 > 0 then
+                depth(c) + d3
+            else if c = path4(src, dir) ∧ d4 > 0 then
+                depth(c) + d4
+            else
+                depth(c)
+        )
+
+    operation as_stack : ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ → ℤ
+
+    axiom as_stack_def : ∀(c : ℤ). ∀(i : ℤ). ∀(src : ℤ). ∀(dir : ℤ). ∀(k : ℤ).
+        ∀(d1 : ℤ). ∀(d2 : ℤ). ∀(d3 : ℤ). ∀(d4 : ℤ).
+        (c ≥ 0 ∧ c < 16 ∧ i ≥ 0 ∧ i < 30 ∧ src ≥ 0 ∧ src < 16) →
+        as_stack(c, i, src, dir, k, d1, d2, d3, d4) = (
+            if c = src then
+                // Source: top k removed, remaining shifted up
+                stack(src, i + k)
+            else if c = path1(src, dir) then
+                // Destination 1: receives d1 pieces on top
+                // D_1 = d1. Deposited block: src indices [k-d1 .. k-1]
+                // dest1(m) = stack(src, k - d1 + m) for m in [0, d1-1]
+                if i < d1 then stack(src, k - d1 + i)
+                else stack(c, i - d1)
+            else if c = path2(src, dir) ∧ d2 > 0 then
+                // Destination 2: receives d2 pieces on top
+                // D_2 = d1+d2. Deposited block: src indices [k-d1-d2 .. k-d1-1]
+                // dest2(m) = stack(src, k - d1 - d2 + m) for m in [0, d2-1]
+                if i < d2 then stack(src, k - d1 - d2 + i)
+                else stack(c, i - d2)
+            else if c = path3(src, dir) ∧ d3 > 0 then
+                // Destination 3: receives d3 pieces on top
+                // D_3 = d1+d2+d3. Deposited block: src indices [k-d1-d2-d3 .. k-d1-d2-1]
+                // dest3(m) = stack(src, k - d1 - d2 - d3 + m) for m in [0, d3-1]
+                if i < d3 then stack(src, k - d1 - d2 - d3 + i)
+                else stack(c, i - d3)
+            else if c = path4(src, dir) ∧ d4 > 0 then
+                // Destination 4: receives d4 pieces on top
+                // D_4 = k. Deposited block: src indices [0 .. d4-1]
+                // dest4(m) = stack(src, k - d1 - d2 - d3 - d4 + m) = stack(src, m)
+                if i < d4 then stack(src, k - d1 - d2 - d3 - d4 + i)
+                else stack(c, i - d4)
+            else
+                // Unaffected cell
+                stack(c, i)
+        )
+
+    // Spread does not change reserves
+    // After spread: ply increments, to_move flips (same as placement)
+
+    // ========================================================================
+    // FLAT COUNT (for terminal semantics, reused from legacy)
+    // ========================================================================
+
+    operation flat_count : ℤ → ℤ
+    axiom fc_w : flat_count(1) =
+        (if surface(0) = 1 then 1 else 0) + (if surface(1) = 1 then 1 else 0) +
+        (if surface(2) = 1 then 1 else 0) + (if surface(3) = 1 then 1 else 0) +
+        (if surface(4) = 1 then 1 else 0) + (if surface(5) = 1 then 1 else 0) +
+        (if surface(6) = 1 then 1 else 0) + (if surface(7) = 1 then 1 else 0) +
+        (if surface(8) = 1 then 1 else 0) + (if surface(9) = 1 then 1 else 0) +
+        (if surface(10) = 1 then 1 else 0) + (if surface(11) = 1 then 1 else 0) +
+        (if surface(12) = 1 then 1 else 0) + (if surface(13) = 1 then 1 else 0) +
+        (if surface(14) = 1 then 1 else 0) + (if surface(15) = 1 then 1 else 0)
+    axiom fc_b : flat_count(2) =
+        (if surface(0) = 2 then 1 else 0) + (if surface(1) = 2 then 1 else 0) +
+        (if surface(2) = 2 then 1 else 0) + (if surface(3) = 2 then 1 else 0) +
+        (if surface(4) = 2 then 1 else 0) + (if surface(5) = 2 then 1 else 0) +
+        (if surface(6) = 2 then 1 else 0) + (if surface(7) = 2 then 1 else 0) +
+        (if surface(8) = 2 then 1 else 0) + (if surface(9) = 2 then 1 else 0) +
+        (if surface(10) = 2 then 1 else 0) + (if surface(11) = 2 then 1 else 0) +
+        (if surface(12) = 2 then 1 else 0) + (if surface(13) = 2 then 1 else 0) +
+        (if surface(14) = 2 then 1 else 0) + (if surface(15) = 2 then 1 else 0)
+}
