@@ -10,8 +10,9 @@
 // established by dual verification (41k-state regression + SMT machine proof).
 //
 // The executable appendix is the examples/games/ directory:
-//   tak4_bv.kleis                — Game theory (structure + K-levels + residual)
-//   generate_klevels.py          — Mechanical T⁻¹ iterator (generates K2-K11)
+//   tak4_full_semantics.kleis    — Canonical semantics (transition kernel + K1_exact)
+//   tak4_legacy_bv.kleis         — Legacy compiled K-levels (historical, pre-canonical)
+//   generate_klevels.py          — Mechanical T⁻¹ iterator (generates K2-K11, legacy)
 //   tak4_match/src/main.rs       — Match runner: Z3 feedback law vs Tiltak MCTS
 //
 // Compile:
@@ -1312,6 +1313,40 @@ Gate 8 demonstrates that $K_1^\"exact\"$ correctly identifies winning states thr
 
 *Methodological pivot: encoding as obstacle.* The project's development encountered two pivots that are methodologically instructive. The first (reported in the rewrite algebra sections) was the failure of AE-VAL functional Skolemization for $K_2$, leading to the semantic oracle and rewrite classification approach. The second was the apparent impossibility of compositional Bellman evaluation in the theorem language. Exact Bellman composition initially appeared blocked because the universally axiomatized road predicate returned 'inconclusive' from the SMT solver. The obstacle was identified as an interaction between universally quantified operation axioms and model-based quantifier instantiation (MBQI) — not a limitation of the Bellman mathematics or the road connectivity encoding. Recasting the canonical predicates as `define`-based state views restored compositional Bellman evaluation without changing the semantics, extending the language, or introducing external code generation. This is a general methodological lesson for formal game analysis: predicates intended for _evaluation_ (instantiation with concrete successor expressions) should be expressed as syntactically-expanded definitions rather than axiomatized operations, regardless of the predicate's complexity.")
 
+define subsec_executable_synthesis = ArxivSubsection("Executable Strategy Synthesis: From Predicate to Certified Action",
+"The eight-gate validation of $K_1^\"exact\"$ (preceding subsection) establishes that the predicate is _satisfiable_ on positions with forced wins. A stronger result is required for a playable controller: the existential witness encoded in the SMT model must be _extractable_ as a concrete action, _executable_ through the canonical transition relation, and _independently revalidatable_ as terminal.
+
+*End-to-end controller audit.* Five tests validate the complete executable loop:
+
+#table(
+  columns: (auto, auto, auto, auto),
+  inset: 6pt,
+  align: left,
+  stroke: 0.5pt,
+  table.header(
+    [*Test*], [*Scenario*], [*Result*], [*Extracted witness*],
+  ),
+  [1], [Placement road win], [Pass], [target=12, piece=1],
+  [2], [Spread road win], [Pass], [src=2, dir=0, k=1, d$_1$=1],
+  [3], [Flat-count win], [Pass], [target=15, piece=3],
+  [4], [Opponent immediate-win detection], [Pass], [target=12, piece=2 (Black road)],
+  [5], [Canonical successor replay], [Pass], [After + TerminalWin confirmed],
+)
+
+Test 5 is decisive: the extracted action is fed to the _same_ canonical `After` function used to define $K_1^\"exact\"$, and `TerminalWin` is independently verified on the resulting successor. This closes the semantic loop — the predicate, the witness, the transition, and the terminal check all operate within a single formal theory.
+
+*Solver correctness results.* Three semantic defects in the Z3 translation layer were discovered and corrected during the audit:
+
++ *Existential witness visibility.* Nested existential quantifiers within $K_1^\"exact\"$ (inside the placement/spread disjunction) were translated as Z3 bound variables, making their values invisible in the satisfying model. Fix: _positive-polarity Skolemization_ — existentials at positive polarity are replaced with fresh free constants during satisfiability checking, exposing witness values without changing satisfiability.
+
++ *Polarity-aware Skolemization.* The flat-count branch of `terminal_win_view` contains negated existentials ($not \"has_road_view\"(dots)$). Naive Skolemization under negation is unsound: $not exists x: P(x)$ must yield $forall x: not P(x)$, not $not P(c)$. Fix: a polarity counter (`negation_depth`) disables Skolemization for existentials at odd negation depth.
+
++ *Existential where-clause semantics.* The quantifier translation rendered $exists x \"where\" C(x). P(x)$ as $exists x: C(x) arrow.r.double P(x)$ (implication). The correct semantics is $exists x: C(x) and P(x)$ (conjunction). The universal form $forall x \"where\" C(x). P(x) equiv forall x: C(x) arrow.r.double P(x)$ was already correct. This fix applies to the entire Kleis implementation, not only Tak.
+
+*Semantic rejection of impossible states.* During testing, states violating the material invariant ($sum_(c=0)^(15) \"depth\"(c) + \"reserve\"(1) + \"reserve\"(2) = 30$) were correctly _disproved_ by Z3 — the canonical kernel rejects states outside the game semantics, not merely states without winning moves. This is a validation of the axiomatization: the theory is not merely a move generator but a semantic specification that enforces structural consistency.
+
+*Methodological significance.* The result distinguishes _executable strategy synthesis_ from _predicate verification_. Predicate verification establishes that winning states exist within a logical theory. Executable synthesis additionally requires: (i) witness extraction from the SMT model, (ii) execution of the extracted action through the canonical transition, and (iii) independent revalidation. The define-based state-view architecture supports all three because the views are syntactic — the same expressions that Z3 reasons about are the same expressions the evaluator can instantiate concretely.")
+
 define subsec_saturation_program = ArxivSubsection("The Saturation Proof Program",
 "*Definition (Saturation level).* $N = min{n : K_(n+1) = emptyset}$, i.e., the first level at which no new states enter the attractor.
 
@@ -1583,9 +1618,10 @@ define appendix_source = ArxivAppendix("A", "Executable Source Code",
 + `tak4_match/src/validate_engine.rs` — Differential validator: bidirectional legality, exhaustive successor checking, 17 targeted adversarial scenarios.
 
 *Compiled controller:*
-+ `tak4_bv.kleis` — Compiled game theory: Tak4Board structure (road connectivity axioms, K-level helper operations with defining axioms, residual measure) plus top-level K1-K11 defines (2360 lines, mechanically generated)
-+ `generate_klevels.py` — The T⁻¹ operator: generates road_check defines, helper operation declarations, helper axiom definitions, and top-level K-level defines (321 lines)
-+ `tak4_match/src/main.rs` — Match runner: Rust client communicating with kleis theory-mcp, encoding board states, evaluating K-levels in priority order, and translating Z3 witnesses to game moves (564 lines)
++ `tak4_full_semantics.kleis` — Canonical game semantics: transition kernel, terminal predicates, define-based state views, and K1_exact (the first exact Bellman pre-image via syntactic composition)
++ `tak4_legacy_bv.kleis` — Legacy compiled K-levels (historical, pre-canonical): Tak4Board structure (road connectivity axioms, K-level helper operations with defining axioms, residual measure) plus top-level K1-K11 defines (2360 lines, mechanically generated)
++ `generate_klevels.py` — The T⁻¹ operator (legacy): generates road_check defines, helper operation declarations, helper axiom definitions, and top-level K-level defines (321 lines)
++ `tak4_match/src/main.rs` — Match runner: Rust client communicating with kleis theory-mcp, encoding board states, evaluating K1_exact in priority order, and translating Z3 witnesses to game moves
 
 To reproduce:
 ```
@@ -1684,7 +1720,7 @@ define all_elements = [
     sec_saturation_failure, subsec_saturation_statement, subsec_saturation_counterexample, subsec_saturation_straight_road, subsec_saturation_mechanism,
     sec_commitment_disablement, subsec_disablement_theorem, subsec_commitment_hypergraph,
     sec_level_compiler, subsec_recursive_type, subsec_compiler_theorem, subsec_interpretation, subsec_realization,
-    sec_foundation, subsec_architecture, subsec_transport_verification, subsec_canonical_recurrence, subsec_k1_exact_composition, subsec_saturation_program, subsec_discovery_methodology, subsec_controller_objective,
+    sec_foundation, subsec_architecture, subsec_transport_verification, subsec_canonical_recurrence, subsec_k1_exact_composition, subsec_executable_synthesis, subsec_saturation_program, subsec_discovery_methodology, subsec_controller_objective,
     sec_road_transport, subsec_rcf, subsec_disablement, subsec_d1_validation, subsec_transport_architecture,
     sec_conclusion,
     ref_companion, ref_bloem, ref_bansal, ref_mbqi, ref_z3, ref_bellman, ref_bertsekas, ref_tak, ref_kleis, ref_aeval, ref_espresso,

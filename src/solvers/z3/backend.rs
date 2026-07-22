@@ -174,6 +174,19 @@ pub struct Z3Backend<'r> {
     /// and populated during the `kleis_to_z3` translation pass.
     quantifier_vars: Vec<(String, Dynamic)>,
 
+    /// When true, `translate_quantifier` skolemizes inner existentials
+    /// (replaces ∃ with free constants) instead of creating Z3 bound variables.
+    /// This is set during `verify_existential` so that nested ∃ (e.g., from
+    /// define expansion) produce model-visible constants for witness extraction.
+    /// Disabled when entering a ∀ body to preserve correct Skolem semantics.
+    skolemize_exists: bool,
+
+    /// Tracks nesting depth of negation operators during translation.
+    /// Skolemization only applies at positive polarity (even depth).
+    /// Existentials under odd negation depth must remain as proper Z3 bound
+    /// variables to preserve `¬(∃x. P(x)) ≡ ∀x. ¬P(x)` semantics.
+    negation_depth: u32,
+
     /// Set to true when Z3 reports `memout`. Once set, all subsequent
     /// verify/check calls return Unknown immediately without calling into Z3,
     /// preventing panics from null pointer returns on exhausted allocators.
@@ -420,6 +433,7 @@ impl<'r> Z3Backend<'r> {
 
             z3::set_global_param("smt.qi.profile", "true");
             z3::set_global_param("smt.qi.profile_freq", "500");
+            z3::set_global_param("smt.mbqi.trace", "true");
             z3::set_global_param("trace", "true");
         }
 
@@ -488,6 +502,8 @@ impl<'r> Z3Backend<'r> {
             warnings: Vec::new(),
             inferred_types: None,
             quantifier_vars: Vec::new(),
+            skolemize_exists: false,
+            negation_depth: 0,
             memout: false,
         };
 
@@ -2520,6 +2536,37 @@ impl<'r> Z3Backend<'r> {
                         self.try_expand_sum_over(&args[0], &args[1], &args[2], vars)?
                 {
                     return Ok(expanded);
+                }
+
+                // Polarity-aware negation: track depth for skolemization correctness.
+                // ∃x inside ¬(...) must remain a proper Z3 quantifier, not skolemized.
+                if (name == "not" || name == "logical_not" || name == "¬")
+                    && args.len() == 1
+                    && self.skolemize_exists
+                {
+                    self.negation_depth += 1;
+                    let inner = self.kleis_to_z3(&args[0], vars)?;
+                    self.negation_depth -= 1;
+                    let inner_bool = inner
+                        .as_bool()
+                        .ok_or_else(|| "not requires boolean argument".to_string())?;
+                    return Ok(inner_bool.not().into());
+                }
+
+                // Polarity-aware implication: antecedent is at negative polarity.
+                // A → B ≡ ¬A ∨ B, so ∃ inside A should not be skolemized.
+                if name == "implies" && args.len() == 2 && self.skolemize_exists {
+                    self.negation_depth += 1;
+                    let lhs = self.kleis_to_z3(&args[0], vars)?;
+                    self.negation_depth -= 1;
+                    let rhs = self.kleis_to_z3(&args[1], vars)?;
+                    let lhs_bool = lhs
+                        .as_bool()
+                        .ok_or_else(|| "implies requires boolean arguments".to_string())?;
+                    let rhs_bool = rhs
+                        .as_bool()
+                        .ok_or_else(|| "implies requires boolean arguments".to_string())?;
+                    return Ok(lhs_bool.implies(&rhs_bool).into());
                 }
 
                 // Standard path: translate arguments first
@@ -4840,6 +4887,14 @@ impl<'r> Z3Backend<'r> {
         }
 
         // Translate body (with optional where clause)
+        // If we're inside a ∀ and skolemize_exists was true, disable it for the body
+        // to preserve correct Skolem semantics (∃ under ∀ must remain bound).
+        let is_forall = matches!(quantifier, QuantifierKind::ForAll);
+        let saved_skolemize = self.skolemize_exists;
+        if is_forall {
+            self.skolemize_exists = false;
+        }
+
         let body_z3 = if let Some(condition) = where_clause {
             let condition_z3 = self.kleis_to_z3(condition, &new_vars)?;
             let condition_bool = condition_z3
@@ -4851,8 +4906,13 @@ impl<'r> Z3Backend<'r> {
                 .as_bool()
                 .ok_or_else(|| "Quantifier body must be boolean".to_string())?;
 
-            // where_clause ⟹ body
-            condition_bool.implies(&body_bool)
+            if is_forall {
+                // where_clause ⟹ body
+                condition_bool.implies(&body_bool)
+            } else {
+                // For existential with where: where_clause ∧ body
+                Bool::and(&[&condition_bool, &body_bool])
+            }
         } else {
             let body_dyn = self.kleis_to_z3(body, &new_vars)?;
             body_dyn
@@ -4860,10 +4920,19 @@ impl<'r> Z3Backend<'r> {
                 .ok_or_else(|| "Quantifier body must be boolean".to_string())?
         };
 
-        // Create proper Z3 forall/exists with bound variables and quantifier ID
+        self.skolemize_exists = saved_skolemize;
+
+        // Skolemization path: when skolemize_exists is active and this is an ∃
+        // at positive polarity, return the body directly (variables are already
+        // free constants in the model). At negative polarity (under ¬), keep
+        // proper Z3 bound variables to preserve ¬(∃x.P) ≡ ∀x.¬P semantics.
+        if saved_skolemize && !is_forall && self.negation_depth % 2 == 0 {
+            return Ok(body_z3);
+        }
+
+        // Standard path: create proper Z3 forall/exists with bound variables
         let bound_refs: Vec<&dyn Ast> = bound_vars.iter().map(|v| v as &dyn Ast).collect();
 
-        let is_forall = matches!(quantifier, QuantifierKind::ForAll);
         let qid = format!("q_{}", self.quantifier_vars.len());
         let result = z3::ast::quantifier_const(
             is_forall,
@@ -5337,7 +5406,11 @@ impl<'r> Z3Backend<'r> {
             var_map.insert(var.name.clone(), z3_var);
         }
 
-        // Translate the innermost body with ALL free variables
+        // Translate the innermost body with ALL free variables.
+        // Enable skolemization so inner ∃ (from define expansion) also use
+        // free constants rather than Z3 bound variables — required for witness extraction.
+        let saved_skolemize = self.skolemize_exists;
+        self.skolemize_exists = true;
         let body_z3 = self.kleis_to_z3(innermost_body, &var_map)?;
         let body_bool = body_z3
             .as_bool()
@@ -5352,6 +5425,7 @@ impl<'r> Z3Backend<'r> {
                 .ok_or_else(|| "Where clause must be boolean".to_string())?;
             conjuncts.push(wc_bool);
         }
+        self.skolemize_exists = saved_skolemize;
         conjuncts.push(body_bool);
         let conjunct_refs: Vec<&Bool> = conjuncts.iter().collect();
         let formula = Bool::and(&conjunct_refs);
@@ -5366,6 +5440,14 @@ impl<'r> Z3Backend<'r> {
             .unwrap_or(5000);
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
+
+        let use_mbqi = std::env::var("KLEIS_Z3_MBQI").unwrap_or_default() == "1";
+        if use_mbqi {
+            let mut params = z3::Params::new();
+            params.set_bool("mbqi", true);
+            params.set_u32("timeout", timeout_ms);
+            self.solver.set_params(&params);
+        }
 
         if z3_debug {
             eprintln!(
@@ -5486,6 +5568,14 @@ impl<'r> SolverBackend for Z3Backend<'r> {
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
 
+        let use_mbqi = std::env::var("KLEIS_Z3_MBQI").unwrap_or_default() == "1";
+        if use_mbqi {
+            let mut params = z3::Params::new();
+            params.set_bool("mbqi", true);
+            params.set_u32("timeout", timeout_ms);
+            self.solver.set_params(&params);
+        }
+
         if z3_debug {
             eprintln!(
                 "   [Z3 DEBUG] verify_axiom: calling solver.check() ({}ms watchdog)...",
@@ -5584,6 +5674,15 @@ impl<'r> SolverBackend for Z3Backend<'r> {
             .unwrap_or(5000);
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
+
+        let use_mbqi = std::env::var("KLEIS_Z3_MBQI").unwrap_or_default() == "1";
+        if use_mbqi {
+            let mut params = z3::Params::new();
+            params.set_bool("mbqi", true);
+            params.set_u32("timeout", timeout_ms);
+            self.solver.set_params(&params);
+        }
+
         if z3_debug {
             eprintln!(
                 "   [Z3 DEBUG] check_satisfiability: solver.check() with {}ms watchdog...",
