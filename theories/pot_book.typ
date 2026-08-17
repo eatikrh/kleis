@@ -3272,7 +3272,7 @@ The old man was telling someone to go help.
 
 He was telling him.
 
-He didn't think about it. He walked to the end of the quay, knelt at the edge, and as the bow swung past he caught the painter — wet hemp, rough, familiar in his palm in a way that surprised him. Instead of pulling the bow in — which the wind would have resisted — he let out slack, walked the line aft along the quay, and used it as a spring. The boat pivoted on its stern line. The wind, which had been an obstacle, now pressed the hull against the wall.
+He didn't think about it. He walked to the end of the quay, knelt at the edge, and as the bow swung past he caught the painter — wet hemp, rough, familiar in his palm in a way that surprised him. With control of the bow, he reached for the stern line and eased it. He didn't release it — he just gave it enough slack for the geometry to change. The boat pivoted. The wind, which had been an obstacle, now pressed the hull against the wall.
 
 The younger man looked up, surprised, and made the bow line fast.
 
