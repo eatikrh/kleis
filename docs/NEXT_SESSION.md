@@ -1,6 +1,2975 @@
-# Next Session: K2_exact Construction (Phase 3)
+# Next Session
 
-## Current State (2026-07-21)
+## SESSION STATUS (2026-09-02 evening)
+
+### Stationary Action Paper — PUBLISHED
+
+**Paper:** `docs/papers/pot_action_from_projection_paper.kleis` (PDF published to kleis.io)
+**Theory companions:**
+- `theories/pot_action_from_projection.kleis` (18 Z3 results)
+- `theories/pot_projection_self_adjointness.kleis` (18 Z3 results)
+
+The scalar self-adjointness theorem is proved, the paper is published,
+and all broken links on `papers.html` are fixed (3 were missing, now resolved).
+
+### Fermionic Clifford Forcing — 2D CHAIN COMPLETE
+
+**Main file:** `theories/pot_fermionic_clifford_forcing.kleis` (6/6 examples pass)
+**Supporting files:**
+- `theories/pot_f0_boost_classification.kleis` (8/8 examples pass — F-0a)
+- `theories/pot_f0b_intertwining.kleis` (3/3 examples pass — F-0b_trace)
+- `theories/pot_f0b_nat_intertwining.kleis` (10/10 examples pass — F-0b_nat)
+
+**Result:** The admissible spinorial kernel structure forces Cl(1,1) in 2D.
+No Clifford algebra is assumed anywhere in the derivation chain.
+
+**The complete chain:**
+
+  Green-kernel naturality (F-0b_nat, 8 Z3 claims)
+  → trace covector (F-0b_trace, 3 Z3 claims)
+  → (V*)^{CO₊(1,1)} = {0} (F-0a, 8 Z3 claims)
+  → tr(A^μ) = 0
+  → A(ξ)² = q(ξ)I (Cayley-Hamilton, analytic)
+  → {A^μ, A^ν} = 2η^{μν}I (coefficient matching)
+  → Cl(1,1)
+
+**F-0b_nat proof (the last piece that closed today):**
+
+  Step 1 (algebraic): Both sides: (g·D)(g·G±) = (g·G±)(g·D) = Id.  [Z3-VERIFIED]
+  Step 2 (geometric): Conformal transforms preserve causal support.  [Z3-VERIFIED]
+  Step 3 (analytic): Uniqueness of Green operators (Bär 2015).  [CITED]
+
+The cited ingredient (Step 3) is a standard theorem for Green-hyperbolic
+operators on globally hyperbolic spacetimes.  Everything else is Z3-checked.
+
+**Total Z3 verification count for the 2D program:** 27 claims across 4 files.
+
+**Research map:**
+
+  F-0 (CLOSED, 2D) → F-1 (PROVED, 2D) → F-1W (OPEN, 4D)
+
+**Remaining open problem:**
+
+1. **F-1W — Extension to 4D (genuinely separate from F-0):**
+   In 4D, CH is degree-4, so the 2D trick doesn't close.  The correct
+   target uses Weyl/chiral structure:
+
+   A(ξ) = ((0, B(ξ)), (C(ξ), 0))  with  BC = CB = q(ξ)I₂
+
+   Two sub-problems: (1) kernel forces chiral block structure,
+   (2) paired factorization follows from causal/determinant properties.
+   Neither is established; chirality may itself need to be derived.
+
+2. **Paper scope:** The 2D result is now a clean theorem:
+   "Kernel forces Clifford in 2D."  If F-1W closes, this becomes a
+   full paper ("kernel forces Clifford").  If not, the honest status is
+   "Clifford forced in the 2D Lorentzian model; 4D requires additional
+   structure (chiral block decomposition)."
+
+**WARNING:** Do NOT quantify over Scalar (ℝ) in theory MCP with many
+bilinearity axioms loaded — Z3 explodes (2.1GB log, 6GB memory).
+Also: the operation name `extract` collides with a Kleis internal;
+use `op_extract` instead.
+
+**Context:** The research direction emerged from a ChatGPT/Gemini exchange.
+ChatGPT correctly identified the key question as "does the kernel force
+Clifford?" not "can we derive the Dirac action?".  The methodology is the
+same as the scalar paper: ask what the kernel forces, not what structure
+would make the result work.
+
+---
+
+## SESSION STATUS (2026-08-30 post-midnight)
+
+### ITCM Convergence Strip — Mass-Spectrum Constraint on α — ACTIVE
+
+**File:** `theories/pot_itcm_alpha_strip.kleis` (26/26 examples pass)
+
+**What we found:**
+
+1. **Three-lepton locality bound:** Including e, μ, τ thresholds tightens
+   the locality bound from α < 0.055 (single lepton) to α < 0.020
+   (three leptons). Headroom drops from 7.5× to 2.8×.
+
+2. **Convergence with increasing leptons:** Adding hypothetical geometric-
+   spaced leptons (R = m_τ/m_μ ≈ 16.8), the bound converges to a finite
+   limit. The analytic formula for the limit is:
+
+   **α_limit = 6π ln(R) / L²**
+
+   where R = m_τ/m_μ (inter-generation mass ratio) and L = ln(Λ²/m_e²).
+   With observed values: **1/α_limit = 139.0** (vs measured 1/α = 137.0).
+
+3. **The formula is purely dimensionless** — it depends only on mass ratios,
+   never on absolute masses. This is required since α is unitless.
+
+**The hypothesis (to investigate next session):**
+
+The lepton mass ratios are determined by the intersection of TWO analytic
+conditions:
+
+- **Condition 1 (Koide):** (1 + x + y) / (1 + √x + √y)² = 2/3, where
+  x = m_μ/m_e, y = m_τ/m_e. Equivalently: the sum of geometric means of
+  mass pairs equals 1/4 of the total mass:
+  (√(m₁m₂) + √(m₁m₃) + √(m₂m₃)) / (m₁ + m₂ + m₃) = 1/4
+
+- **Condition 2 (Riesz convergence):** A second constraint from the
+  convergence of a series or integral transform in the Riesz sector
+  structure — to be formulated explicitly.
+
+Two equations, two unknowns (x, y). The solution gives the mass spectrum.
+The mass spectrum gives α via the convergence-strip formula.
+
+**The test:** Write down the Riesz convergence condition as an explicit
+equation in (x, y), intersect with the Koide curve, and check whether
+the intersection lands at (207, 3477).
+
+**Gemini notes:** `/Users/eatik_1/Downloads/Koide_Relation_and_Riesz_Kernels.md`
+— Explores the Koide relation on a log-mass axis with Riesz kernels as a
+force-balance mechanism. Key result: treating √m_i as charges on a 1D
+log-mass line, the force balance F_{e→μ} = F_{τ→μ} under a Riesz kernel
+|y_i - y_j|^{-(s+1)} gives a confining exponent **s ≈ -7.41** (potential
+V ~ r^7.4). **CAVEAT:** Gemini's use of "Riesz kernel" may differ from
+ours. In this project, Riesz continuation means the analytic continuation
+of the Feynman integral via the exponent s in r^(2s-n), connected to
+the ITCM/₂F₁ representation. Gemini uses Riesz kernel as a classical
+potential I_α(x,y) = 1/|x-y|^{n-α} on the log-mass axis — a different
+(though possibly related) object. Verify whether the two uses connect
+before building on the force-balance result.
+
+**Key conceptual points from the discussion:**
+
+- The locality bound mechanism is structural (integral transform convergence).
+  The numbers are empirical — until the mass ratios can be derived.
+- POT suggests masses are residues of the projection Q (just as gravitational
+  potential tells you the mass of a point source — the residue IS the mass).
+- Repeated poles in the Riesz sectors produce logarithmic corrections, which
+  is WHY the running is logarithmic and WHY the formula has ln(R).
+- The Koide formula reformulated with geometric means
+  (√(m_i m_j) terms) is more physically transparent than the √m form.
+- On a log-mass axis (y_i = ln m_i), geometric means become midpoints,
+  and Koide constrains the exponential distances between midpoints.
+
+**What NOT to do:**
+
+- Don't invoke random matrix theory — the question is simpler: can mass
+  ratios be analytic?
+- Don't conflate the convergence limit (aspirational, needs ~15 leptons)
+  with the physical result (3 leptons, α < 0.020).
+- Don't claim α = 1/139 is a "prediction" — it's a relationship between
+  empirical quantities unless the mass ratios are derived.
+
+**Open question — stability of the force balance:**
+The Gemini force balance gives a confining exponent s ≈ -7.41 (stable equilibrium,
+V'' > 0). But the physical electromagnetic coupling is repulsive (s > 0), which
+would make the mass configuration an UNSTABLE equilibrium (V'' < 0). Two
+possibilities: (a) the potential fixing the masses is non-electromagnetic
+(family gauge, Yukawa), or (b) α measures the instability rate (Lyapunov
+exponent) of the mass spectrum under QED perturbation, with Koide serving
+as a topological constraint that stabilizes it. Both are speculative.
+
+---
+
+## SESSION STATUS (2026-08-29 late night)
+
+### Subdivergence Bridge Experiment — COMPLETE (11/11)
+
+**File:** `theories/pot_subdivergence_bridge.kleis`
+
+**The question:** Does a genuine subdivergence destroy the primitive Bridge
+hypothesis? And does local subgraph preparation restore it?
+
+**Model:** Multiplicative two-loop schematic G(ε,ρ) = A(ε) · B(ε,ρ), where
+A = subgraph (ω_γ=0 bubble, constant pole L_A) and B = outer graph
+(ω_{G/γ}=2, J6(ε,ρ)/ε with ρ-dependent pole 1+ρ/6).
+
+**Results (all verified):**
+
+| Test | Result |
+|------|--------|
+| SD-1a | G_{-2} = L_A(1+ρ/6) is Q₂-null (double pole is local) |
+| SD-1b | G_{-1} = −L_A F₆(ρ) + F_A(1+ρ/6) is NOT Q₂-null (OBSTRUCTION) |
+| SD-2  | Subgraph γ satisfies primitive locality (Res γ ∈ ker Q₀) |
+| SD-3  | R̄G = F_A · B: subtraction removes double pole |
+| SD-4a | Res(R̄G) = F_A(1+ρ/6) is Q₂-null |
+| SD-4b | Z3: ∀c,ρ. Q₂(c·(1+ρ/6)) = 0 |
+| SD-4c | Bridge for R̄G: Q₂(R̄G_ε) → Q₂(FP R̄G) ✓ |
+| ADV-1 | Without subtraction: Q₂(G_ε) ∝ 1/ε → DIVERGES |
+| ADV-2 | With subtraction: Q₂(R̄G_ε) → finite |
+
+**The dramatic contrast:**
+- Q₂(G_ε) = -21, -214, -2140 at ε = 0.01, 0.001, 0.0001 (diverges)
+- Q₂(R̄G_ε) = -0.106, -0.107, -0.107 (converges to target -0.107)
+
+**Key discovery:** The forest operation restores the hypotheses of the
+primitive Bridge theorem, not its conclusion. The chain is:
+
+  subgraph preparation → overall local singularity → Q-nullity → Bridge Lemma
+
+The forest is NOT "BPHZ equals Q" or "the forest IS the projection."
+It is: "subgraph subtraction removes the nonlocal corruption of the
+singular part, so the primitive theorem's input is restored."
+
+**Mechanism of failure:** The subgraph pole L_A (constant, Q₀-null)
+multiplies the outer finite part F₆(ρ) (nonlocal), injecting nonlocal
+content into G_{-1}. Q₀-nullity of the subgraph does not compose to
+Q₂-nullity of the full graph. This is why the forest MUST appear.
+
+### Primitive One-Loop Locality Theorem — COMPLETE (26/26)
+
+**File:** `theories/pot_primitive_oneloop_locality.kleis`
+
+**Part A — Scalar theorem (17 examples):**
+Hypotheses: (H1) m = ω_UV/2, (H2) w = w(x), (H3) deg_p Δ ≤ 2.
+Conclusion: Res G ∈ P^local_{≤ω_UV}.
+Verified m = 0,1,2,3 with two weights. Z3: Q_{2m} kills degree-m (m=1,2,3).
+Adversarial: each hypothesis necessary.
+
+**Part B — Polynomial-numerator extension (9 examples):**
+Conservation law: r + 2m = N + d - 2A = ω_UV (Z3-verified algebraic identity).
+The -2j and +2j cancel: loop/external momentum split is irrelevant.
+Each monomial independently satisfies deg(residue) = ω_UV.
+
+Instances: (d=4,N=2,A=2) two j-values both degree 2; (d=4,N=4,A=3) j=0
+convergent, j=1,2 both degree 2; (d=6,N=0,A=2) recovers scalar P2-B.
+
+Adversarial: j > N/2 → invalid; ω_UV < 0 → no pole; non-polynomial
+numerator → theorem fails. Z3-verified: convergent graphs have no valid j.
+
+**Key insight:** r + 2m = ω_UV is a bookkeeping identity, not a dynamical
+accident. The total allowed local degree is conserved regardless of how
+numerator momentum distributes between loop and external directions.
+
+### Physical omega_UV=2 tests — FROZEN (13/13 examples pass)
+
+**File:** `theories/pot_bridge_omega2_test.kleis`
+
+**Test P2-A: phi^4 tadpole (d=4, omega_UV=2)**
+- Gamma(-1+eps) mechanism produces pole proportional to m^2/eps
+- Pole scales as m^2 (verified at m^2 = 1, 4, 9)
+- No external momentum: entire tadpole is a counterterm direction
+- Q_2 kills everything (trivial Bridge Identity: 0 = 0)
+
+**Test P2-B: phi^3_6 bubble (d=6, omega_UV=2)**
+- Pole = (1+rho/6)/eps: LOCAL POLYNOMIAL, degree 1 in rho
+- Q_2 kills the pole exactly (Z3-verified for all linear polynomials)
+- Q_2 does NOT kill the finite part F_6(rho) = int Delta ln Delta dx
+- Bridge Identity: lim Q_2(A(eps)) = Q_2(FP A) != 0 — VERIFIED
+- Adversarial: Q_0 fails on this pole (wrong projection for omega_UV=2)
+
+**This crosses the omega_UV=0 barrier:**
+- Before: 3 physical examples at omega_UV=0 + abstract omega_UV>0 mechanism
+- After: physical verification on BOTH sides of omega_UV=0
+- The chain critical-homogeneity -> local-polynomial-singularity -> ker Q
+  works at omega_UV=2 with momentum-dependent poles and observables
+
+### Bridge Identity theorem — FROZEN (38/38 examples pass)
+
+**File:** `theories/pot_bridge_identity.kleis`
+
+**Central result:** The Bridge Identity
+
+    Q(FP G) = lim_{epsilon→0} Q(G_epsilon)
+
+is proved as an abstract theorem with three independently verified physical
+instances (phi^4 bubble, d=6 triangle, QED-A).
+
+**Proof chain (all Z3-verified):**
+
+1. Theorem 0 (Laurent Bridge Lemma — pure algebra):
+   Sing G in ker Q  ==>  Q(FP G) = lim Q(G_eps)
+   Verified for simple, double, and triple poles (T0-1 through T0-3).
+   Adversarial: without hypothesis, Q(G_eps) diverges (T0-4).
+
+2. Theorem 1 (Primitive Logarithmic Parametric):
+   primitive + omega=0 + scalarized + w=w(x)
+   ==>  Res G = int_D w(x) dx  (kinematically constant)
+   ==>  Res G in P^local_0
+   Verified for bubble (w=1), triangle (w=1 on S_2), QED (w=x(1-x)).
+
+3. Three instances of Bridge Identity verified at epsilon = 0.001:
+   - phi^4 bubble:   error 1.3e-5
+   - d=6 triangle:   error 5.5e-8
+   - QED-A:          error 1.5e-5
+
+4. Attack 2.1 (kinematic weight):
+   - polynomial w(x,rho): pole = local polynomial (safe)
+   - nonlocal w(x,rho):   pole = nonlocal (escapes P^local)
+   - QFT Feynman parametrization always produces polynomial w
+
+5. Attack 2.2 (omega > 0):
+   - Gamma(-m+eps) Delta^{m-eps} mechanism
+   - Pole = ((-1)^m / m!) * int Delta^m dx / eps
+   - int Delta^m dx = polynomial of degree m in rho (degree 2m in q)
+   - Verified for omega = 0 (constant), omega = 2 (linear), omega = 4 (quadratic)
+
+6. Attack 2.3 (projection theorem):
+   - P^local_{<=omega} in ker Q_omega (INCLUSION, not equality)
+   - Q_0 kills constants, Q_2 kills {c0 + c1*rho}, Q_4 kills {c0+c1*rho+c2*rho^2}
+   - Adversarial: Q_2 does NOT kill rho^2 (correct sharpness)
+   - Epistemic: inclusion suffices; equality is a bonus
+
+**The projected observable family has a removable singularity even when
+its representative Laurent family does not.**
+
+### What the theorem does NOT cover (epistemic boundary):
+
+- Subdivergent (multiloop) graphs: multiple pole orders G_{-N}/eps^N
+  need BPHZ/forest structure. The abstract Bridge Lemma handles this
+  (proved for N=1,2,3), but proving G_{-j} in ker Q recursively
+  through subgraphs is a separate theorem.
+
+- The equality ker Q_omega = P^local_{<=omega}: we only need the
+  inclusion for the Bridge Identity. Equality is harder and may fail
+  for physical Q operators with additional symmetry constraints.
+
+### Epistemic status table (updated after subdivergence experiment):
+
+| Result         | Status                                                     |
+|----------------|------------------------------------------------------------|
+| Theorem 0      | General algebra (Laurent Bridge Lemma)                     |
+| Theorem 1      | Derived for primitive ω_UV=0                               |
+| P2-A           | Physical ω_UV=2, mass-local pole (φ⁴ tadpole)             |
+| P2-B           | Physical ω_UV=2, momentum-polynomial pole (φ³₆ bubble)    |
+| Scalar theorem | Class result: m=0,1,2,3 verified, adversarial hypotheses  |
+| Numerator ext. | r+2m = ω_UV conservation law (Z3 algebraic identity)      |
+| Attack 2.3     | P^local_{≤ω_UV} ⊆ ker Q verified for Q₀,Q₂,Q₄,Q₆       |
+| **Subdivergence** | **Forest restores primitive hypotheses (11/11)**        |
+
+**Primitive one-loop sector: ESTABLISHED under stated hypotheses.**
+**Single-subdivergence sector: forest preparation verified for one subgraph.**
+
+Total verified examples across four theory files: 88
+  pot_bridge_identity.kleis:          38
+  pot_bridge_omega2_test.kleis:       13
+  pot_primitive_oneloop_locality.kleis: 26
+  pot_subdivergence_bridge.kleis:     11
+
+The chain:
+  power counting → r+2m ≤ ω_UV
+  critical Gamma pole → only m≥0 terms contribute to Res
+  deg_p Δ ≤ 2 → deg_p(Res G) ≤ ω_UV
+  → Sing G ∈ P^local_{≤ω_UV}
+  → P^local ⊆ ker Q (projection-nullity)
+  → Q(FP G) = lim Q(G_ε) (Bridge Identity)
+
+Three logically independent layers: locality (analytic/QFT), Q-nullity
+(projection), removable singularity (Laurent algebra). None defined into another.
+
+### Next target: Decide scope after subdivergence success
+
+The single-subdivergence experiment confirmed both answers:
+1. YES — subdivergence destroys the primitive Bridge hypothesis
+2. YES — local subgraph preparation restores it
+
+**Natural next candidates (in increasing difficulty):**
+
+A. **Two disjoint subdivergences:** G with γ₁, γ₂ disjoint.
+   R̄G = G − (T₁γ₁)(G/γ₁) − (T₂γ₂)(G/γ₂) + (T₁γ₁)(T₂γ₂)(G/γ₁γ₂)
+   Tests whether the forest sum over {γ₁}, {γ₂}, {γ₁,γ₂} is needed.
+
+B. **Nested subdivergences:** G ⊃ γ₁ ⊃ γ₂.
+   Tests whether the ordering of subtractions matters.
+
+C. **Paper writing:** Formalize the full theorem chain
+   (Theorem 0 + Primitive locality + Subdivergence preparation)
+   as a POT renormalization paper.
+
+D. **Different direction entirely:** The subdivergence result shows
+   the K-Q architecture naturally derives the forest structure.
+   This may be the right stopping point for formalization and
+   the right starting point for a paper.
+Then test whether primitive theorem + recursive local subtraction → Bridge.
+
+This identifies precisely what BPHZ contributes to the K-Q picture.
+
+**Do NOT attempt a grand multiloop theorem.** Start with one concrete
+two-loop graph where treating the amplitude as primitive demonstrably
+gives the wrong architecture.
+
+### Level C: Causal-Lift Investigation — COMPLETE AND FROZEN
+
+**File:** `theories/riesz_causal_lift.kleis` — FROZEN, do not edit.
+**34/34 examples pass** (C0: 7, C1.1: 7, C1.2: 12, C1.3: 8).
+
+**Central result:** Under the established static Riesz-ITCM bridge, causal
+orientation Gamma_pm is erased before the ITCM representation:
+
+    Q_static(R^+_alpha) = Q_static(R^-_alpha).
+
+**Reduction chain:**
+
+    Gamma_pm -> J^pm -> (t,r) --[omega=0]--> r --[H_nu]--> x in R_+ (ITCM)
+
+**Key findings:**
+- The pm datum is support (1_{J^pm}), not density exponent (C1.2a)
+- Spatial radialization preserves pm as sgn(t) with disjoint supports (C1.2b)
+- Lorentzian spatial radialization gives F_t x H_nu, not H_nu alone (C1.3b)
+- The static projection omega = 0 erases pm (C1.3c)
+- K_< and K_> are inner/outer radial representations, not causal orientations
+
+**Correction propagated to POT Renormalization paper:**
+
+`examples/ontology/revised/pot_renormalization_paper.kleis` — surgical edits:
+- "forward/reflected channels" -> "inner/outer radial channels"
+- "lightcone y = x" -> "diagonal singular locus y = x"
+- "two causal regions" -> "two radial regions"
+- "forward propagation" / "backward propagation" removed from partial-fraction discussion
+- Provenance note added citing the causal-lift analysis
+
+Mathematical content (ITCM factorization, Euler factorization, c - a - b = -1 - 2s)
+is completely unaffected.
+
+**Three-way factorization established:**
+
+    alpha, s      <-->  homogeneity / analytic continuation
+    Gamma_pm      <-->  causal orientation (independent)
+    y lessgtr x   <-->  radial analytic channels across the diagonal
+
+These are three independent structures, not three descriptions of the same binary.
+
+### Next target: Critical-homogeneity / ker Q theorem
+
+The central claim to test:
+
+    Sing_{alpha = alpha_c} K_alpha  subseteq  ker Q  ?
+
+If established, the bubble, triangle, and QED-A calculations become instances
+of a general mechanism rather than three suggestive examples. The statement is:
+
+    K_epsilon = L/epsilon + K_nonlocal + O(epsilon),    L in ker Q,
+
+so that
+
+    lim_{epsilon->0} Q K_epsilon = Q K_nonlocal.
+
+This would make "removing infinities" the wrong description. The singular part
+occurs in a direction the observable map does not distinguish.
+
+### Previous session context (C0, C1.1 details preserved below)
+
+**File:** `theories/riesz_causal_lift.kleis`
+
+**What C0 established (Z3-verified):**
+
+1. Euclidean coincidence x=y *projects to* the radial diagonal r=ρ
+   (many-to-one: loses angular data)
+2. Lorentzian null Q(x-y)=0 is NOT equivalent to x=y
+   (genuine counterexamples, not accidental equalities)
+3. Pre-reduction, the two loci impose different numbers of conditions
+   (n conditions vs. 1 quadratic condition)
+
+**What C0 did NOT establish (deferred to C1):**
+
+4. Q=0 --[Fourier/Hankel radial reduction]--> r=ρ  (the C1 question)
+5. Γ_± --[reduction]--> ρ≶r  (the branch-counting question)
+
+**Structural discoveries:**
+
+- Three-way ambiguity of ρ: abstract ITCM variable, Euclidean radial
+  modulus (Level A), or momentum ratio p²/m² (QFT application).
+  Connected by Hankel transform but NOT the same variable.
+- Fourier-duality obstruction: tube construction lives in momentum space,
+  ITCM output r=|x⃗| is position-space. π_rad must cross Fourier
+  boundary, cannot be a simple coordinate projection.
+- Pre-reduction inequivalence does NOT rule out C_+ (a many-to-one
+  projection can change codimension). C1 is needed.
+
+**Preliminary verdict:** Evidence favors C_× (independent binary structures).
+
+### C1 RESTART POINT
+
+**C1.1 — ITCM Variable Typing: RESOLVED (7 new examples, 14/14 total)**
+
+The CHECK BEFORE ENCODING flag from C0 is resolved. Key findings:
+
+C1.1a — x, y ∈ R_+ in Sitnik-Jebabli Theorem 5 are BOTH Hankel-domain
+  variables on the same abstract half-line. No mixed regime.
+
+C1.1b — The two ITCM pieces are inner/outer radial channels K_< and K_>,
+  defined by y < x and y > x. Renamed from "forward/reflected" to avoid
+  smuggling in unearned causal semantics.
+
+C1.1c — The ITCM theorem contains no tube direction, no Γ_±, no
+  retarded/advanced label. The two-piece structure has a COMPLETE internal
+  explanation: same half-line → two radial orderings → ₂F₁ convergence.
+
+C1.1d — ρ_{φ⁴} = p²/m² is a kinematic PARAMETER (fixed per observable),
+  NOT the ITCM integration variable y. Notation collision, not mixed integral.
+
+The Renormalization paper's "y = x is the lightcone" is now formally
+identified as the Level C claim under test. The theorem itself only gives:
+  y = x = diagonal singular locus of the Hankel-domain kernel.
+
+**C1.2 — Causal Datum Survival Through Spatial Radialization: COMPLETE (12 new examples, 26/26 total)**
+
+C1.2 tracked the causal ± datum through the reduction chain and established:
+
+C1.2a — The ± in R^±_α is SUPPORT (indicator 1_{J^±}), not a different
+  interior density. The density exponent (α−n)/2 is the same for both.
+  Source: Corollary 5.2, riesz_analytic_geometry_paper.kleis.
+
+C1.2b — Spatial radialization preserves ± as sgn(t). The supports of
+  R^+_rad (t ≥ r > 0) and R^−_rad (t ≤ −r, r > 0) are DISJOINT in t.
+  Time reversal: R^−(t,r) = R^+(−t,r). Angular integration does not
+  restrict to a subset of S^{n−2} — for fixed (t,r), the entire sphere
+  is either inside J^± or not (γ = t²−r² is rotation-invariant).
+
+C1.2c — Domain mismatch: R^±_rad naturally lives on (t,r) ∈ ℝ × ℝ_+
+  (dimension 2), but ITCM operates on x ∈ ℝ_+ (dimension 1).
+  Something beyond spatial radialization must occur.
+
+C1.2d — The full Lorentzian quadratic in radial variables:
+  γ(x−y) = (t−τ)² − r² − ρ² + 2rρ cos θ
+  Natural variables: (t, τ, r, ρ, θ). Spatial angular integration
+  eliminates θ but NOT t−τ. At r = ρ, θ = 0: γ = (t−τ)², showing
+  why r = ρ is NOT the characteristic set.
+
+C1.2e — The question mark has moved: the unknown operation is
+  (t, r) → x ∈ ℝ_+, collapsing a signed two-variable Lorentzian
+  domain to the unsigned one-variable ITCM half-line.
+
+C1.2f — Updated outcome tree:
+  - C_erase RULED OUT at spatial-radialization stage (disjoint t-supports)
+  - C_erase REMAINS POSSIBLE in the (t,r) → ℝ_+ step
+  - The distinction between "spatial radialization" and "full reduction
+    to ITCM half-line" is the heart of Level C
+
+**C1.3 — The Half-Line Reduction: COMPLETE (8 new examples, 34/34 total)**
+
+C1.3 identified the Stage 2 map and resolved the causal fate of ±:
+
+C1.3a — Domain type mismatch refined: R^±_α has a SIGNED first argument
+  (t ∈ ℝ), while K_ITCM has UNSIGNED arguments (x, y ∈ ℝ_+). Not merely
+  "2D vs 1D" — the ITCM kernel also has two arguments, but both unsigned.
+
+C1.3b — THE DECISIVE OBSERVATION: Lorentzian spatial radialization of
+  the Fourier transform gives F_t ⊗ H_{(n−3)/2}, NOT H_ν alone. The
+  temporal Fourier variable ω survives. Result: 2 transform variables
+  (ω, k), not 1. The Lorentzian symbol P(ω, k²) = ω² − k² is still
+  a function of both variables — nothing naturally collapses it.
+
+C1.3c — THE STATIC REDUCTION ω = 0:
+  - P(0, k²) = −k², which is (up to a k-independent constant) the
+    Euclidean Riesz multiplier (k²)^{−λ}.
+  - From C1.2b time reversal: R̂^−(ω,r) = R̂^+(−ω,r) (frequency reversal).
+  - At ω = 0: R̂^+(0,r) = R̂^−(0,r). Causal orientation ERASED.
+  - The erasure is specific to ω = 0 (the unique fixed point of ω ↔ −ω).
+
+THE COMPLETE CHAIN:
+
+    Γ_± → J^± → (t,r) ──[ω=0]──> r ──[H_ν]──> x ∈ ℝ_+
+                           ↑                        ↑
+                      ± still visible         ITCM half-line
+                              ↑
+                         ± ERASED here
+
+### Level C Verdict: C_erase (late) — at the static projection step
+
+The ± datum SURVIVES spatial radialization (C1.2b) but is ERASED by the
+static projection ω = 0 (C1.3c). This gives a clean factorization:
+
+  (A) The ITCM is the STATIC SHADOW of the causal Riesz family.
+      K_< and K_> are two analytic representations of a radial operator
+      across its diagonal, NOT two causal orientations.
+
+  (B) Causal orientation (Γ_±) is an independent layer that lives in
+      the Lorentzian Fourier domain and is erased by the static
+      projection that produces the ITCM.
+
+  (C) Levels A and B are completely unaffected. What is corrected is
+      only the old paper's causal interpretation:
+        y < x ↔ "forward"    →  y < x = inner radial channel
+        y > x ↔ "reflected"  →  y > x = outer radial channel
+      No causal semantics attach to the ITCM ordering.
+
+### Implication for Renormalization
+
+The analytic continuation / complex-power structure (Levels A+B) explains
+renormalization. Causal orientation (Γ_±) independently supplies
+retarded/advanced propagator structure. These factor:
+
+    Renormalization = analytic continuation of operator family
+    Causality       = tube-domain orientation (independent)
+
+### Still Open
+
+  24. Whether Q = 0 maps to y = x under the full chain
+  25. Formal identification of BGP normalization with Q-projection
+
+---
+
+## SESSION STATUS (2026-08-27 evening)
+
+### Riesz–ITCM Bridge: LEVELS A AND B VERIFIED (11/11 examples)
+
+**File:** `theories/riesz_itcm_bridge.kleis` — FROZEN, do not edit.
+
+**Discovery:** The ITCM hypergeometric kernel used in the POT Renormalization
+paper (`pot_renormalization_paper.kleis`, §9.4) is not an independent
+mathematical structure. It is the radial representation of the Riesz
+complex-power operator.
+
+**Level A (established, Z3-verified):**
+
+The equal-order ITCM kernel H_ν(-t²)^s H_ν with ν = n/2 - 1 is, after
+unitary radial conjugation g(ρ) = ρ^{(n-1)/2} f(ρ), the n-dimensional
+Riesz complex-power kernel |x-y|^{-n-2s}.
+
+Specifically:
+- Hypergeometric parameters (a,b;c) match exactly:
+  (a,b;c)_Riesz = ((n+2s)/2, s+1; n/2) = (a,b;c)_ITCM
+- Radial power-law exponents match after conjugation
+- Gamma normalization: C_R(n,s)|S^{n-1}| = C_ITCM up to branch factor (-1)^s
+
+**Level B (established, Z3-verified):**
+
+The spectral deformation δ = μ - ν introduces:
+  a_δ = (n+2s)/2 + δ/2,  b_δ = s+1 + δ/2,  c_δ = n/2 + δ
+
+Key structural result: the Euler singular exponent c-a-b = -1-2s is
+INDEPENDENT of δ. The deformation changes only the regular hypergeometric
+factor, not the universal singularity:
+
+  (1-z)^{-1-2s} × ₂F₁(A_δ, B_δ; C_δ; z)
+  ↑ universal      ↑ interaction-specific
+
+This is exactly what the Renormalization paper's Euler factorization displays.
+
+**Level C (open, genuinely hard — attack ADVERSARIALLY):**
+
+Does the radial singularity at ρ=r lift to Lorentzian lightcone structure
+via the Γ_± tube-domain boundary values from the Analytic Geometry paper?
+
+### Level C0: Causal-Lift Compatibility Test
+
+Attack adversarially, not constructively. Try to DISPROVE the old
+Renormalization paper's "lightcone" language first.
+
+**The core suspicion:** The Renormalization paper may have conflated two
+independent binary structures:
+  - Γ_+, Γ_-  → future/past tube orientation (causal)
+  - ρ < r, ρ > r  → radial ordering across the diagonal (geometric)
+
+These are different kinds of data unless a nontrivial transform identifies
+them. Retarded vs advanced is an orientation in TIME; r ≶ ρ is an ordering
+of two positive RADIAL variables.
+
+**Three possible outcomes:**
+
+  C_+   : ITCM regions really are radial images of the two tube classes.
+           The "lightcone" language survives.
+
+  C_×   : Causal sign and radial ordering are independent. There are FOUR
+           reduced branches: (ρ<r,+), (ρ<r,-), (ρ>r,+), (ρ>r,-).
+           Each causal branch contains both radial regions. The old paper's
+           "forward/reflected = retarded/advanced" must be corrected.
+           Levels A and B become cleaner (never depended on this).
+
+  C_-   : No natural causal lift exists. "Lightcone" language must be
+           withdrawn entirely.
+
+**Expected outcome (before calculation): C_× rather than C_+.**
+
+**Attack sequence:**
+
+1. TYPE THE VARIABLES. Write down exactly what r, ρ mean in ITCM, and what
+   x, ξ, η mean in the causal Riesz construction. Define the proposed
+   reduction map π_rad : R_α^± → K_rad^±(r,ρ). If no natural map sends
+   the Lorentzian characteristic locus Q=0 to ρ=r, the claim already fails.
+
+2. RADIALLY REDUCE THE ACTUAL TUBE BOUNDARY VALUES, not the unsigned kernel:
+     bv_{Γ_±} P(ξ+iη)^{-λ}
+   Keep the ± prescription all the way through angular integration.
+   Target: does the result have the form
+     (1 - z ± i0)^{-1-2s} ₂F₁(...; z),  z = ρ²/r²  ?
+
+3. COUNT THE BRANCHES. If both causal orientations cross both radial
+   orderings, the answer is four objects, not two. Then radial ordering
+   and retarded/advanced orientation are independent.
+
+4. COMPARE DISCONTINUITIES. Around z=1, calculate Disc(1-z)^{-1-2s} and
+   compare with R_α^+ - R_α^-. A real Level-C bridge should match not
+   only location but branch prescription, phase, support, and
+   time-reversal action.
+
+5. ONLY THEN ask whether ρ=r deserves the word "lightcone."
+   Currently proved: ρ=r = radial coincidence singularity.
+   To promote: ρ=r = reduced image of Q=0 requires an explicit causal
+   reduction map. That is the theorem to seek.
+
+If C_+ : the chain is:
+  P ∈ Hyp(ϑ) → P^{-λ} → Γ_± → R_α^± → radial reduction → H_ν(-t²)^s H_μ → ₂F₁
+
+If C_× : Levels A and B stand, Renormalization paper needs wording fix.
+If C_- : same, plus deeper architectural question about ITCM.
+
+### Preliminary C_× support (2026-08-27 evening, not yet Z3-verified)
+
+Structural argument (needs Kleis/Z3 formalization before treating as proved):
+
+The Lorentzian forward cone Γ_+ is self-dual, so ⟨x, v(ξ)⟩ has sign
+determined by BOTH x's causal sector (V_±) AND tube orientation (Γ_±).
+This gives 2 × 2 = 4 analytic branches:
+
+  (Γ_-, V_+)  retarded future   Im⟨x,ζ⟩ < 0  (decaying)
+  (Γ_-, V_-)  retarded past     Im⟨x,ζ⟩ > 0  (growing)
+  (Γ_+, V_+)  advanced future   Im⟨x,ζ⟩ > 0  (growing)
+  (Γ_+, V_-)  advanced past     Im⟨x,ζ⟩ < 0  (decaying)
+
+Physical support (supp R^+ ⊆ J_+, supp R^- ⊆ J_-) kills the two
+growing branches, leaving 2 physical branches. But radial ordering
+(ρ ≶ r) is independent of this causal structure.
+
+Conclusion (preliminary): ITCM integration regions are geometric radial
+orderings WITHIN each causal branch, not BETWEEN them. The Renormalization
+paper's "forward/reflected = retarded/advanced" is structurally wrong.
+Levels A and B are unaffected and cleaner.
+
+STATUS: Plausible structural argument, consistent with the Analytic
+Geometry paper's formulas. NOT yet Z3-verified. Next session should
+encode in a companion Kleis file (riesz_causal_lift.kleis) and verify.
+
+**Architecture (the main insight of this session):**
+
+                    complex-power operator
+                            ↓
+                    Riesz homogeneous kernel
+                   ↙                      ↘
+              δ=0                          δ≠0
+         radial Riesz              spectrally deformed Riesz
+              ‖                            ‖
+        H_ν t^{2s} H_ν             H_ν t^{2s} H_μ
+                                           ↓
+                                   ₂F₁ QED/ITCM kernel
+
+**What NOT to do:**
+- Do not edit riesz_itcm_bridge.kleis (frozen)
+- Do not claim ρ=r is a Lorentzian lightcone (Level C open)
+- Do not retroactively edit the Renormalization paper's "lightcone" wording
+  until Level C is resolved — it is now a falsifiable mathematical claim
+- Do not conflate the analytic Gamma normalization (CAS check) with the
+  Z3-verified algebraic identities — the file explicitly separates these
+
+### Conceptual Position After This Session
+
+The session revealed that several mathematical constructions that entered the
+project from different directions are meeting without being forced to meet:
+
+                    complex powers / characteristic polynomial
+                                    ↓
+                          Riesz-type analytic family
+                         ↙                        ↘
+               causal/tube structure         radial/spectral structure
+                         ↓                            ↓
+            POT characteristic geometry      ITCM ₂F₁ kernels
+                         ↓                            ↓
+              gravity/static sectors       perturbative QFT observables
+
+The procedural QFT vocabulary now has structural counterparts:
+
+  iε prescription        ↔  tube boundary value
+  propagator             ↔  complex-power production kernel
+  log divergence         ↔  critical-homogeneity resonance
+  subtraction ambiguity  ↔  ker(Q) direction
+  ₂F₁ renorm kernel     ↔  radial Riesz kernel + spectral deformation δ
+
+Some arrows are established (Levels A, B). Some are verified only in
+particular cases (one-loop: bubble, triangle, QED-A). Some remain
+conjectural (Level C, multiloop, ω>0).
+
+This is NOT a GUT in the traditional SU(5)/SO(10) sense. It is potentially
+more foundational: a common operator architecture underlying QFT and
+gravitational geometry, inside which gauge unification might eventually sit.
+
+The ambitious possibility:
+
+  one analytic production structure → { causal structure,
+                                        quantum amplitudes,
+                                        observable quotients,
+                                        projected spacetime geometry }
+
+We are not entitled to put an equals sign there. But we now have enough
+exact identities that putting a question mark over the arrows is
+scientifically meaningful.
+
+### Papers Published to kleis.io (this session)
+
+Four papers deployed to https://kleis.io/papers (Production, --branch=main):
+- Analytic Geometry of the Causal Riesz Hierarchy (+ theory: pot_riesz_bgp_sectors.kleis)
+- Riesz Sector Hierarchy: Critical Exponents (+ theory: pot_riesz_sector_signs.kleis)
+- Riesz Homogeneity, Logarithmic Resonance, K–Q One-Loop (+ 3 theory files)
+- Physical Implications of the Causal Riesz Hierarchy
+
+Cross-references added to both Analytic Geometry and Sector Hierarchy papers
+pointing to the one-loop paper [Atik2026g].
+
+**Deploy lesson learned:** Always use `--branch=main` with wrangler pages deploy.
+Without it, Cloudflare deploys to Preview (not Production), and kleis.io won't
+update. The deploy script has been fixed. Skills updated.
+
+---
+
+## SESSION STATUS (2026-08-26 late night)
+
+### Riesz–φ⁴ Bridge: VERIFIED (22/22 examples)
+
+The sharpest test passed. File: `theories/pot_riesz_phi4_bridge.kleis`
+
+**What was computed:**
+
+Take the φ⁴ bubble with two propagators combined via Feynman
+parametrization. Introduce a complex Riesz exponent α/2 for the
+combined denominator [xA + (1−x)B]^{−α/2}. The 4D loop integral is:
+
+    I(α, ρ) = Γ(α/2−2) / [16π² Γ(α/2)] · ∫₀¹ Δ(x)^{2−α/2} dx
+
+where Δ(x) = m²(1 + ρ x(1−x)).
+
+Key structural identity (exact, from Gamma recurrence):
+
+    Γ(α/2−2) / Γ(α/2) = 1 / [(α/2−2)(α/2−1)]
+
+At α = 4+2ε:  ratio = 1/[ε(1+ε)].  The pole 1/ε is explicit.
+
+**The bridge identity (numerically verified at ρ = 1, 4, 10):**
+
+    ∫₀¹ [1 − (1+ρx(1−x))^{−ε}] / ε dx  →  F(ρ) = ∫₀¹ ln(1+ρx(1−x)) dx
+
+as ε → 0. The Riesz α-derivative at the critical exponent produces
+EXACTLY the φ⁴ paper's convergent integral. Errors < 0.0005.
+
+**The finite-part structure:**
+
+    I(4+2ε, ρ) = 1/(16π²) · [1/ε − 1 − ln m² − F(ρ) + O(ε)]
+
+    Pole (1/ε):         ρ-independent, UNIVERSAL → ker(Q)
+    Constants (−1−ln m²): ρ-independent → ker(Q)
+    F(ρ):               ρ-dependent → im(Q) = observable
+
+After Q-projection:
+
+    Q[ FP_{α=4} K(α) ] = (Q ∘ K)_{φ⁴}    ← VERIFIED
+
+**What this means:**
+
+    Riesz analytic continuation ↔ one-loop renormalization ↔ K–Q projection
+
+are three descriptions of one mechanism. The Riesz pole at α=4 plays
+the identical structural role as the dimensional regularization pole.
+The convergent φ⁴ integral F(ρ) IS the finite part of the Riesz
+continuation at the critical exponent.
+
+**H1 (tangent) and H2 (critical exponent) confirmed as equivalent:**
+
+The bubble combines two α=2 propagators into α=4 (H2: critical exponent).
+The logarithm is the α-derivative at resonance (H1: tangent direction).
+H1 is the local differential description of H2.
+
+**β-function:** dF/dρ|_{ρ=0} = 1/6 → β = 3λ²/(16π²). Verified.
+
+**Gamma function:** Lanczos approximation (g=7, N=9) verified against
+tabulated values at Γ(1.10), Γ(1.25), Γ(1.50), Γ(1.75), Γ(1.46)
+to 4+ decimal places. Gamma ratio Γ(ε)/Γ(2+ε) = 1/[ε(1+ε)] confirmed.
+
+**Analytic proof note written:**
+
+`docs/papers/riesz_phi4_bridge_proof.kleis` → `.pdf` (6 pages)
+
+Four sections:
+1. The analytic-continuation theorem (general d, variable α)
+2. The φ⁴ bubble: resonance condition α_tot = d, bridge identity, β-function
+3. The K–Q structure: pole in ker(Q), bridge FP_{α=d} = Q∘K
+4. Conjectures and tests: counterterm ↔ Q-null, multi-loop, QED
+
+Clearly separates what is standard (analytic regularization, Laurent expansion)
+from what is new (resonance condition in Riesz coordinates, ker(Q) identification,
+bridge identity).
+
+**Next steps:**
+
+- Test Conjecture 1: verify MS-bar / on-shell / momentum-subtraction schemes
+  for B₀ differ by ρ-independent constants only
+- Test Conjecture 3: QED vacuum polarization bridge
+- Investigate whether the structural parallel BGP normalization ↔ Q-projection
+  can be made into a theorem (currently a verified structural analogy)
+
+---
+
+## SESSION STATUS (2026-08-26 evening)
+
+### Frozen Papers
+
+Two papers and one research note are complete and frozen:
+
+1. **Analytic geometry paper** (Atik 2026e):
+   `docs/papers/riesz_analytic_geometry_paper.kleis` → `.pdf`
+   Central chain: γ_C=0 → b_γ(s)=(s+1)(s+2) → {2,0,−2,…} → R±_α=Φ±_{α/2}(Q) → [σ±*].
+   Six adversarial audit passes completed. Mathematics frozen.
+   50 Z3-verified checks in `theories/pot_riesz_bgp_sectors.kleis`.
+
+2. **Hierarchy paper** (Atik 2026f):
+   `docs/papers/riesz_sector_hierarchy_paper.kleis` → `.pdf`
+   Static gravitational phenomenology: 1/r, ln r, r, r² ln r.
+   Frozen except for future citation updates.
+
+3. **Physical implications research note**:
+   `docs/papers/riesz_physical_implications_note.kleis` → `.pdf`
+   Seven physical implications classified by strength (established / made precise / inference).
+   Key epistemic boundary: "The analytic hierarchy fixes the candidate sector structure;
+   the physical theory must determine sector participation and amplitudes."
+
+### Next Active Calculation: QED–Riesz Comparison
+
+The research note ends with the decomposition K_phys⁺ = Σ_α A_α K_α⁺
+and asks what determines both sector participation and amplitudes.
+
+Reading the existing QED papers clarified an important structural point.
+
+**Feynman ≠ retarded/advanced.** The bare QED photon propagator is
+1/(q² + i0) (Feynman prescription). The causal Riesz distributions R_2±
+are retarded/advanced: R̂_2±(q) ~ 1/(q² ± i0 q⁰). They share the same
+massless quadratic form and inverse first power, but D_F ≠ R_2±.
+
+**The natural enlarged parameter space is (α, μ², boundary prescription):**
+
+    Φ_{α,μ}^B(q) = (q² − μ²)^{−α/2}_B
+
+where B ∈ {Feynman, retarded, advanced, ...}. Then:
+
+    Massless causal Riesz:   (α, μ²) = (α, 0),      B = R/A
+    Bare QED photon:         (α, μ²) = (2, 0),      B = F
+    Källén–Lehmann dressing: α = 2, μ² continuous,   B = F
+
+**Key observation: QED logarithms as α-derivatives.**
+
+    ∂/∂α (q²)^{−α/2} = −½ log(q²) · (q²)^{−α/2}
+
+At α = 2:
+
+    ∂_α (q²)^{−α/2}|_{α=2}  ∝  log(q²) / q²
+
+QED one-loop vacuum polarization generates log(−q²/m²)/q² terms. These
+look like the tangent direction of the Riesz family at α = 2, not like
+additional discrete sectors R_3, R_4, ...
+
+**Three testable possibilities:**
+
+    A. QED dressing moves only in mass spectral space (Källén–Lehmann);
+       Riesz homogeneity is irrelevant to QED.
+
+    B. QED dressing also probes derivatives in Riesz homogeneity space;
+       the logarithmic one-loop correction IS ∂_α R_α|_{α=2}.
+
+    C. A genuinely mixed (α, μ²) representation is required;
+       neither axis alone suffices.
+
+**The active research problem:**
+
+Determine the relation among the Riesz homogeneity parameter α, the
+Källén–Lehmann spectral mass μ², and causal/Feynman boundary prescriptions.
+In particular, test whether the logarithmic one-loop QED dressing is
+naturally represented by ∂_α R_α|_{α=2} rather than by additional
+discrete Riesz sectors.
+
+**Do NOT try to "decompose QED into Riesz sectors."** That was the wrong
+question. The right question uses the QED work already done, respects the
+Feynman/retarded distinction established in the analytic geometry paper,
+and may tell us what motion through Riesz-sector space means physically.
+
+### The φ⁴ Logarithm Connection
+
+The φ⁴ one-loop paper (pot_phi4_oneloop_paper.kleis) puts the logarithm
+at center stage. Its observable bubble content is:
+
+    F(ρ) = ∫₀¹ ln(1 + ρ x(1−x)) dx
+
+Observable differences are logarithms of ratios, and the β-function comes
+from differentiating this expression.
+
+The Riesz identity is:
+
+    ∂/∂α P^{−α/2} = −½ log(P) · P^{−α/2}
+
+At α = 2:
+
+    ∂_α P^{−α/2}|_{α=2} = −½ log(P) / P
+
+**Two competing hypotheses:**
+
+**H1 — Tangent hypothesis:**
+Loop logarithms correspond to derivatives in homogeneity space,
+∂_α Φ_{α,μ}^B. The one-loop logarithm IS the tangent direction to the
+Riesz family at α = 2.
+
+**H2 — Critical-exponent hypothesis:**
+Feynman parametrization combines several α = 2 propagators into a higher
+Riesz power, and the logarithm appears because the resulting power meets
+a dimension-dependent critical exponent during loop integration:
+
+    A⁻¹B⁻¹ → ∫₀¹ D(x)⁻² dx    (α=4 combined power)
+           → log D(x)           (4D critical continuation)
+
+H1 and H2 may not be mutually exclusive. In analytic regularization,
+logarithms at a critical exponent are precisely what derivatives with
+respect to the exponent produce. H1 may be the local differential
+description of H2.
+
+**The K-Q / BGP normalization question (CONSERVATIVE):**
+
+The φ⁴ paper establishes: Q∘K admits convergent representatives;
+divergences arise from factoring through ker(Q).
+
+The Riesz paper establishes: γ^s is meromorphic; R_α± is normalized
+to an entire family (BGP removes the poles).
+
+These are structurally parallel, but we have NOT proven:
+
+    BGP normalization = Q-projection
+
+The research question is:
+
+    Is the passage from meromorphic complex powers to normalized
+    Riesz distributions a concrete analytic model of the same
+    quotient mechanism represented abstractly by Q?
+
+If yes:
+    meromorphic representative → admissible/normalized representative
+maps onto
+    K → Q∘K
+
+**Concrete experimental path:**
+
+The φ⁴ paper gives an explicit target:
+
+    F(ρ) = ∫₀¹ ln(1 + ρ x(1−x)) dx
+
+Try to derive this exact logarithmic integrand from an α-dependent
+massive complex power Φ_{α,μ}^F, differentiate/continue at the
+appropriate critical exponent, and compare constants and branch
+prescriptions.
+
+If it works exactly, we have a genuine bridge:
+
+    Riesz analytic continuation ↔ one-loop logarithms ↔ K-Q convergent observables
+
+**IMPORTANT**: The bubble combines two α=2 propagators via Feynman
+parametrization into a combined power α=4 before loop integration.
+The logarithm may appear because α=4 is the dimensional critical
+exponent in n=4 (the base case R_4± = (1/8π)·1_{J±}, where the
+Riesz distribution becomes a constant). This is the resonant case
+pλ−n ∈ ℤ≥0 in Berest's eq. 3.8, which acquires a logarithmic term.
+
+### The Sharpest Test
+
+Take the φ⁴ bubble with TWO propagators combined via Feynman
+parametrization. Introduce a complex exponent α/2 for the combined
+denominator [xA + (1−x)B]^{−α/2}. Perform the 4D loop integral
+in the convergence region. Analytically continue to the critical
+exponent α_c = 4 (where pλ = n in Berest's language). Extract the
+finite part at α = α_c.
+
+Then compare, coefficient by coefficient, with the convergent Q∘K
+expression already computed and Z3-verified in the φ⁴ paper:
+
+    F(ρ) = ∫₀¹ ln(1 + ρ x(1−x)) dx
+
+If
+
+    FP_{α=α_c} K(α) = (Q∘K)_{φ⁴}
+
+with correct logarithm, constants, momentum dependence, and i0
+prescription, then:
+
+    Riesz analytic continuation ↔ one-loop renormalization ↔ K-Q projection
+
+are three descriptions of one mechanism.
+
+If NOT, then the structural parallel is merely formal and we learn
+exactly where it breaks.
+
+**Either outcome is a result.**
+
+### The deeper question (DO NOT ASSUME — TEST)
+
+Could what QFT calls "renormalization" sometimes be the projected
+manifestation of analytic continuation of the kernel?
+
+If yes, the sequence divergence → regularize → renormalize would be
+an artifact of choosing a singular intermediate factorization. The
+underlying object K(α) would be well-defined as a distribution-valued
+analytic family, while the singularity appears only when we insist on
+representing it through an intermediate integral that ceases to exist
+classically at the parameter of interest.
+
+This would close the circle with the φ⁴ paper's central claim:
+
+    "divergence in the factorization ≠ divergence of the physical map"
+
+and give it a precise Riesz-family translation:
+
+    meromorphic γ^s  (divergent intermediates)
+    BGP-normalized R_α±  (entire / convergent Q∘K representative)
+
+**Source papers to read first:**
+- pot_phi4_oneloop_paper.kleis (K, Q, F(ρ), β-function, convergent representatives)
+- pot_qed_vacuum_polarization_paper.kleis (K, Q, Π(ρ), Ward identity)
+- pot_electrodynamics_paper.kleis (K_em = d, admissibility)
+- riesz_analytic_geometry_paper.kleis (tube prescriptions, §5–6, resonance in §5)
+
+### The α=2 Research Question
+
+The analytic geometry paper establishes that α=2 is simultaneously:
+- The Huygens/Green sector with light-cone support (causal property)
+- The sector whose static shadow is the Newtonian 1/r potential
+
+This is a sharp research question, NOT a result:
+
+    Does physical admissibility preferentially select the Huygens sector?
+
+If yes, Newtonian gravity's apparent privileged position would not come from
+a privileged length scale. It would come from a privileged analytic/causal
+sector — one that happens to have the cleanest propagation property in 4D.
+
+This is experimentally much more interesting than looking for an arbitrarily
+chosen "Planck-scale R₁" effect.
+
+### Key Insight from Adversarial Audit
+
+The six audit passes did not progressively weaken the central result. They
+progressively removed claims that were broader than necessary:
+
+    strong central theorem + narrow auxiliary claims + explicit unresolved topology
+
+The one genuinely open mathematical question is cycle distinctness
+(Open Question 6.6): are [σ+*(x)] ≠ [σ-*(x)] in relative homology?
+
+---
+
+## POT Methodological Foundations: The Kernel-First Route (2026-08-26)
+
+### The Three Routes to Fundamental Physics
+
+Most approaches to fundamental physics begin with an enormous commitment
+at the first line:
+
+**Route 1 — Lagrangian-first:**
+
+    S = ∫ L_everything d⁴x
+
+Choose fields, symmetry group, coupling constants, vacuum, compactification,
+quantization. You have already decided what kind of mathematical object the
+universe fundamentally is before deriving very much about it.
+
+**Route 2 — State-first:**
+
+    Ψ[universe]
+
+Ask for the equation governing the state of everything. Same enormous
+commitment, different object.
+
+**Route 3 — POT (kernel-first):**
+
+    K_i : f ↦ K_i f
+
+Start with operators/kernels and ask what conditions they must satisfy if
+they are to represent mutually compatible physical processes. Then examine
+their intrinsic structures:
+
+    supp(K_i),  WF(K_i),  C_i,  Σ_i, ...
+
+and ask what can be reconstructed from them.
+
+### The Reversal
+
+The remarkable possibility is that quite a lot comes out before specifying
+"the universe":
+
+- If admissibility gives a characteristic quadric with Witt index one,
+  you haven't *postulated* a Lorentzian spacetime — Lorentzian causal
+  structure has appeared as a compatibility/admissibility consequence.
+
+- If several physical kernel families satisfy Σ_{K₁} = Σ_{K₂} = ···
+  in the appropriate sense, then a common conformal geometry can emerge
+  without first declaring (M, g) to be the arena in which all of them live.
+
+This reverses an enormous amount of conventional reasoning:
+
+    ┌─────────────────────────────────────────────────────────────┐
+    │  physics → compatibility → causal/conformal geometry  (POT) │
+    └─────────────────────────────────────────────────────────────┘
+
+rather than
+
+    ┌─────────────────────────────────────────────────────────────┐
+    │  spacetime → fields → physics              (conventional)   │
+    └─────────────────────────────────────────────────────────────┘
+
+### Euclid's Zeroth Postulate
+
+**"Nothing falls off the universe."**
+
+Before asking whether parallel lines meet, what angles do, or what metric
+exists, Euclid assumed that the objects participating in his constructions
+remain in one coherent domain. He never adds:
+
+- "Draw a line through two points — *provided the line does not disappear
+  halfway through.*"
+- "Extend a segment indefinitely — *provided continuation remains admissible.*"
+- "Intersect constructions — *provided neither object has wandered into a
+  different universe.*"
+
+It's so primitive that it doesn't look like an assumption.
+
+In the operator setting, this becomes mathematically serious. If different
+physical kernels are to describe phenomena in one world, their projections
+cannot independently generate mutually incompatible arenas:
+
+    K₁ → (M₁, [g₁]),   K₂ → (M₂, [g₂]),   K₃ → (M₃, [g₃])
+
+with no coherence relation. You need:
+
+    Their admissible projections participate in one common structure.
+
+Otherwise "QED happens here" and "gravity happens here" don't even have
+a well-defined common "here."
+
+This is deeper than demanding that equations be covariant under the same
+coordinate transformations. Covariance already assumes you've supplied the
+common arena. The zeroth postulate asks what *permits* there to be a common
+arena in the first place.
+
+**Two equivalent colloquial formulations:**
+
+1. Nothing falls off the universe.
+2. Everything that interacts must agree on where "the universe" is.
+
+Euclid didn't write it because for geometric constructions it was beneath
+notice. Physics may have gotten far enough into its own foundations that
+the thing too obvious for Euclid to mention becomes precisely the thing
+that needs formalization.
+
+### Connection to the Riesz Hierarchy
+
+The Riesz-sector work becomes less speculative in this framing. We aren't
+proposing a "wavefunction of the universe" and asking what happens at
+10⁻³⁵ m. We're noticing that an admissible causal operator family possesses
+a hierarchy R_α⁺ whose different members have different homogeneities while
+sharing causal/conformal structure, and asking:
+
+> What physical manifestations would the rest of that hierarchy have if the
+> sectors already suggested by accessible observations are real?
+
+That's a comparatively restrained question — it's a question *within* the
+framework, not an additional hypothesis.
+
+### Where This Belongs
+
+This is foundational to the entire POT program. It belongs in:
+- The book (Chapter 10 "The Verifier's Landscape" or the conclusion)
+- Possibly a standalone methodological essay
+- The introduction of any paper that needs to explain why POT exists
+
+It does NOT belong inside any single technical paper (Riesz hierarchy,
+lensing, galactic interaction, etc.) — those papers derive consequences
+within the framework. This is about why the framework itself is structured
+the way it is.
+
+---
+
+## ACTIVE RESEARCH: Riesz Sector Sign Structure and Cosmological Expansion (2026-08-25)
+
+### The Observation
+
+The adjacent Riesz sector hierarchy has a natural physical gradient:
+
+| Sector | Potential | Force | Physical character |
+|--------|-----------|-------|--------------------|
+| R₂⁺ | 1/r | 1/r² | Strongly clumping (stellar/solar system) |
+| R₃⁺ | ln(r/r₀) | 1/r | Coherent extended structure (galaxies) |
+| R₄⁺ | r | constant | Confining if attractive; dispersive if repulsive |
+| R₅⁺ | r² | ∝ r | Strongly confining if attractive; strongly dispersive if repulsive |
+
+If the higher sectors (R₄⁺, R₅⁺, ...) enter with *repulsive* sign, the
+hierarchy naturally produces:
+- Gravitational clumping at short range (R₂⁺ attractive)
+- Coherent galactic structure at intermediate range (R₃⁺ attractive)
+- Accelerating cosmological expansion at large range (R₄⁺/R₅⁺ repulsive)
+
+This would explain the coexistence of gravitational attraction and cosmic
+acceleration *from the same hierarchy*, without a separate cosmological
+constant Λ. Dark energy would be the effective description of a Riesz
+sector transition.
+
+### Connection to GI-14d
+
+The finite-domain constraint (GI-14d from `pot_galactic_interaction_paper`)
+already established that the isolated attractive C·ln(r/r₀) interaction
+cannot extend unchanged to arbitrarily large separation. We noted that
+naive attractive higher sectors (R₄⁺ ~ r, R₅⁺ ~ r²) would *worsen*
+the confinement problem. This is now the positive statement: the higher
+sectors *must* have repulsive sign (or cancellation) if finite-energy
+asymptotic scattering states exist. That's a sign constraint derived
+from the theory itself.
+
+### Research Questions
+
+1. **Sign determination**: Can the sign of each sector's coupling be
+   derived from the foundational POT kernel structure, or is it a
+   free parameter at each scale?
+2. **Effective cosmological constant**: If R₄⁺ enters repulsively with
+   coupling γ₄, does the constant-force regime reproduce Λ_eff ∝ γ₄?
+   What does the observed H₀ constrain?
+3. **Transition scales**: Where does R₃⁺ hand off to R₄⁺? Is this the
+   boundary between galaxy clusters and the Hubble flow?
+4. **Relation to conformal gravity**: Mannheim's CG has the same radial
+   forms (1/r, r, r²) but *skips* ln(r). Why? Is the missing R₃⁺ in
+   CG related to the fourth-order vs second-order operator difference?
+
+### Mathematical Structure (established 2026-08-25)
+
+**Riesz distribution signs are analytically determined:**
+
+The static reduction of R_α⁺ in 3 spatial dimensions involves
+Γ((3-α)/2). The Gamma function at negative half-integers alternates:
+
+    R₂⁺|_static ∝ +1/r      (Γ(1/2) = +√π)
+    R₄⁺|_static = -r/(8π)   (Γ(-1/2) = -2√π)
+    R₆⁺|_static ∝ +r³       (Γ(-3/2) = +4√π/3)
+    R₈⁺|_static ∝ -r⁵       (Γ(-5/2) = -8√π/15)
+
+These signs are mathematical facts (Gamma function), not physical choices.
+
+**The physical sign of each sector is:**
+
+    physical term = C_α × R_α⁺|_static
+
+where C_α is the coupling coefficient from the operator/projection
+structure. The known couplings are C₁ = -4π, C₂ = -2π² (both negative,
+from the adjacent Riesz paper). C₃ is UNKNOWN.
+
+**Cannot determine C₃ from C₁, C₂ alone.** Two Riesz coefficients do
+not determine a unique operator. Infinitely many Fourier multipliers
+m(|ξ|) can share the first two terms of an asymptotic expansion.
+Need either: (a) a structural principle restricting the operator class,
+or (b) empirical constraints from data.
+
+### Sharpened Research Program: Truncated Sector Effective Theory
+
+**Do not try to complete the hierarchy from theory alone.** Instead,
+treat the Riesz hierarchy as a truncated effective theory:
+
+    K_N(r) = Σ_{α≤N} C_α R_α⁺(r)
+
+where the truncation level N may depend on the physical regime
+(scale, redshift, density).
+
+**Central hypothesis: the Hubble tension is a sector boundary.**
+
+Standard cosmology assumes one universal H₀. POT says: if the
+gravitational kernel has scale-dependent sector content, then H₀
+is not a single number. It's an effective slope that depends on
+which sectors your observation weights:
+
+    H_eff[O] = H[ Σ_α  W_{O,α} · C_α · R_α⁺ ]
+
+where W_{O,α} is the observational weighting function for measurement
+technique O on sector α.
+
+Cepheids weight local/galactic scales (R₂⁺ + R₃⁺ dominant).
+CMB weights entire causal history (R₂⁺ + R₃⁺ + R₄⁺ all contributing).
+They SHOULD disagree if sectors contribute differently.
+
+**Falsifiable prediction:** The scatter in H₀ measurements should
+organize by the physical scale/redshift kernel of each technique,
+not by experimental systematics. BAO, lensing time delays, standard
+sirens, TRGB, masers, cosmic chronometers — each should cluster
+according to sector sensitivity.
+
+**The test:**
+1. Fit truncated K_N to successively larger-scale datasets
+2. Ask whether adding R₃⁺, then R₄⁺, produces statistically discrete
+   improvements
+3. Check whether the preferred truncation changes with scale/redshift
+4. If so: sector boundaries detected empirically
+5. The sign of C₃ comes out of the fit, not from theory
+
+**Consequence:** The apparent disagreement between CMB and Cepheids
+may not mean "someone measured H₀ incorrectly." It may mean:
+
+    There is no single-sector H₀ for both experiments to measure.
+
+### Verified Results (2026-08-25)
+
+File: `theories/pot_riesz_sector_signs.kleis` (21 Z3-verified propositions)
+
+**Level 1 — Sector dynamics (mathematically derived):**
+
+- RS-2: Repulsive R₄⁺ (D > 0) restores finite-energy escape (reverses GI-14d)
+- RS-3: Circular orbit equation becomes cubic (up to 3 orbits)
+- RS-4: Stability criterion: a/r² + 2C/r > 3D defines critical radius
+- RS-5: Force hierarchy with corrected potential signs:
+    U(r) = -A/r + B·ln(r) - D·r - F₅·r²
+    (U₅ = -F₅r² so that F = -dU/dr = +2F₅r, repulsive)
+- RS-8: Energy-integral derivation of H²_eff:
+    H²_eff(r) = 2F₅ + 2D/r - 2B·ln(r)/r² + 2A/r³ + 2E/r²
+    Asymptotic: H²_eff ≈ H∞² + 2D/r + O(ln r / r²), H∞ = √(2F₅)
+    H_eff approaches H∞ from ABOVE (D > 0 ⟹ H_eff > H∞ at finite r)
+
+**Corrections applied (2026-08-25):**
+
+1. Sign of U₅ fixed (was +F₅r², now -F₅r²)
+2. H∞ derived from ODE growing mode (not circular orbits)
+3. Shift-of-origin: r̈ = D + 2F₅r → x = r + r₄₅, ẍ = 2F₅x
+4. Energy integral gives the 2D/r correction (factor of 2 vs naive fit)
+5. "from below" → "from above" in RS-6
+
+**Fitted transition scales (one free parameter D):**
+
+    r₂₃ = A/B ≈ 8.9 kpc   (Newton → galactic)
+    r₃₄ = B/D ≈ 1.07 Mpc   (galactic → constant force)
+    r₄₅ = D/(2F₅) ≈ 9.9 Mpc   (constant force → Hubble)
+
+χ²/dof = 1.09 with 13 measurements and 1 free parameter (D).
+
+**D-independent invariant:**
+
+    r₃₄ · r₄₅ = B/(2F₅) = (v_flat / H∞)²
+
+This eliminates D entirely. The geometric mean of the two transition
+radii is fixed by the galactic velocity scale and asymptotic Hubble rate:
+
+    √(r₃₄ · r₄₅) = v_flat / H∞ ≈ 220/67.6 ≈ 3.3 Mpc
+
+D only determines how this fixed product is divided between the two
+boundaries. This is the cleanest invariant from the calculation.
+
+**Solar system constraint (RS-10, Z3-verified):**
+
+The sector coefficients (B, D, F₅) are NOT universal constants like G.
+They belong to specific projected systems. Define the anomaly ratio:
+
+    ε_SS = B☉ · r / (G·M☉)
+
+Ephemeris precision requires ε_SS < ε_obs, giving B☉ < ε_obs · GM☉/r.
+Naive BTFR extrapolation (B ∝ √M) gives B☉^BTFR ~ 1.5 × 10⁵ m²/s².
+An illustrative ε_obs ~ 10⁻⁶ at 1 AU gives B☉ < ~890 m²/s².
+Therefore B[ρ] ≠ b₀√M universally. BTFR is emergent within the
+galactic class, not a universal charge law.
+
+The proper formulation: B[ρ] = B_gal(M) · C[ρ], where C is the
+coherence functional with C[ρ_galaxy] ~ 1 and C[ρ_compact] << 1.
+
+The transition scale becomes source-dependent:
+
+    r₂₃[ρ] = GM / (B_gal · C[ρ])
+
+As C → 0, r₂₃ → ∞: sector truncation emerges continuously.
+No discrete rule needed. The projection determines the sector.
+
+The full chain:
+
+    projection/coherence → sector coefficient → transition scale → observed regime
+
+
+### Two Levels of the Hypothesis
+
+**Level 1: Sector dynamics** (derived, Z3-verified)
+
+    H²_eff(r) = H∞² + 2D/r + O(r⁻² ln r)
+
+This is a genuine dynamical consequence of the truncated sector potential.
+The 1/r correction to H² in the intermediate regime comes specifically
+from the R₄⁺ constant-force sector.
+
+**Level 2: Observational projection** (not yet derived)
+
+A real H₀ measurement is not H_eff(r_i) at some effective distance.
+It is a projection functional:
+
+    H_i^inferred = P_i[K]
+
+where P_i depends on the measurement technique. If the kernel is
+K = C₂R₂⁺ + C₃R₃⁺ + C₄R₄⁺ + C₅R₅⁺, then schematically:
+
+    H_i^inferred = Σ_α W_{iα} · H_α
+
+where W_{iα} depends on the observational technique.
+
+The Hubble tension is then not simply H(r₁) ≠ H(r₂) but potentially:
+
+    P_SH0ES[K] ≠ P_CMB[K]
+
+because different techniques have different sector sensitivity W_{iα}.
+
+This explains why techniques sampling similar distance regimes (e.g.,
+megamasers, JAGB, SBF, Cepheids all at z < 0.05) return different H₀
+values: they have different W_{iα}, not just different effective distances.
+
+**EPISTEMOLOGICAL STATUS of the low-z scatter:** The spread among
+techniques at the same redshift (67.8 to 73.9 at z ~ 0.02-0.04) is
+*consistent with* the possibility that different observational kernels
+weight the sectors differently. It is NOT established as a POT projection
+signal. That spread also contains real calibration systematics, different
+sample volumes, peculiar-velocity corrections, anchors, distance-ladder
+choices, and population effects.
+
+**Falsification structure:**
+
+- A, B, F₅ are fixed independently (solar system, rotation curves, CMB)
+- D is fitted once from the Hubble tension
+- W_{iα} must be DERIVED from how each experiment observes the universe,
+  not fitted independently — otherwise enough free parameters to explain
+  anything
+
+### Graph Tooling
+
+The Hubble sector fit plots were generated with:
+
+- **Python 3** with **numpy** + **matplotlib** (+ scipy.optimize for χ² fit)
+- Log-scale x-axis (distance in Mpc), linear y-axis (H₀ in km/s/Mpc)
+- Data points colored by category (local/intermediate/early universe)
+- Residual panel below the main plot
+
+**TODO: Investigate lilaq** — Kleis has lilaq diagram support. Can these
+plots be recreated as lilaq diagrams directly from the Kleis theory file?
+This would keep the visualization within the Kleis ecosystem rather than
+relying on external Python scripts. Key questions:
+- Does lilaq support log-scale axes?
+- Can lilaq do error bars?
+- Can lilaq overlay model curves on scatter data?
+
+### Observational Status (2026-08-25)
+
+**Do not write RS-12 observational propositions yet.** Record the data
+here and wait for satellite/lensing results before formalizing.
+
+**Evidence hierarchy:**
+
+1. SPARC → current upper bound permits POT
+2. Gaia MW → requires baryonic subtraction before testing D
+3. Satellites/lensing → potential direct test of D (not yet collected)
+
+**SPARC (consistent, not confirmed):**
+
+- 2026 paper (New Astronomy): "No evidence for Keplerian taper of
+  far-out galactic rotation in the SPARC galaxy database"
+  Tests for v ∝ 1/√r decline; finds none. But POT predicts -0.1 km/s/kpc,
+  far below SPARC sensitivity.
+- Dhiman & Sharma (2026, RAA): Yukawa interaction scale Lg > 688-801 kpc
+  at 95% CL from 59 SPARC galaxies' outer logarithmic slopes.
+  POT's r₃₄ ≈ 1070 kpc is ABOVE this bound → currently allowed.
+
+**Milky Way (requires baryonic subtraction):**
+
+Gaia DR3 shows declining rotation curve (multiple independent analyses):
+- Eilers+19: slope -1.7 ± 0.1 km/s/kpc over 5-25 kpc
+- Jiao+23: ~30 km/s decrease between 19.5 and 26.5 kpc
+- Ou+24: v_c from ~230 (5 kpc) to ~173 (27.3 kpc)
+- A 2026 review (arXiv:2608.10189) surveys the state of the art
+
+WARNING: The raw MW slope includes baryonic structure decline (A/r term).
+The proper POT test quantity is the RESIDUAL after baryonic subtraction:
+
+    d/dr [v²_c - v²_bar] ≈ -D
+
+NOT the raw dv/dr. The POT prediction is:
+
+    d/dr (v²_c - v²_bar) ≈ -D ≈ -45.1 (km/s)²/kpc
+
+This D is FIXED from the Hubble analysis. Do NOT refit D to galaxy data.
+If independently measured outer-galaxy dynamics gives approximately this
+number, then a coefficient extracted from Hubble-scale discrepancy has
+predicted a galactic-scale residual. If it doesn't, then D itself may be
+projection/source-dependent (like B). Either result is informative.
+
+**Weak lensing (50-1000 kpc) — KEY DATASET:**
+
+Mistele, McGaugh, Lelli et al. (2024, ApJL):
+"Indefinitely Flat Circular Velocities and the Baryonic Tully-Fisher
+Relation from Weak Lensing"
+
+Using KiDS DR4, they measure circular velocities from stacked weak
+lensing out to ~1 Mpc around isolated galaxies. Results are reliable
+to 300 kpc (conservative) or ~1 Mpc (with stricter isolation).
+
+Measured V_flat (weighted average, 50-300 kpc range):
+
+    LTG bin 1: log M_b = 10.08, V_flat = 137.4 ± 11.9 km/s
+    LTG bin 2: log M_b = 10.66, V_flat = 180.1 ± 13.6 km/s
+    LTG bin 3: log M_b = 10.95, V_flat = 200.5 ± 11.9 km/s
+    LTG bin 4: log M_b = 11.23, V_flat = 236.1 ± 15.9 km/s
+
+Key findings:
+- "No clear hint of a decline out to 1 Mpc"
+- Circular velocities remain flat well beyond virial radii
+- NFW halos predict decline; data doesn't show it
+- Same BTFR as kinematic data — same V_flat at 300 kpc as at 30 kpc
+- Both LTGs and ETGs show this behavior
+
+CRITICAL COMPARISON WITH POT:
+
+POT (RS-11) predicts v²_c ≈ B(1 - r/r₃₄), r₃₄ ≈ 1070 kpc.
+
+At 300 kpc: v/v_flat = √(1 - 300/1070) = √(0.72) = 0.849 → ~15% decline
+At 1000 kpc: v/v_flat = √(1 - 1000/1070) = √(0.065) = 0.255 → ~74% decline
+
+The Mistele et al. data show NO decline at 300 kpc. The 300 kpc
+data are robust and reliable. This appears to be in tension with
+the universal r₃₄ from the Hubble fit.
+
+BEFORE CONCLUDING D_galaxy ≠ D_cosmological:
+
+The orbital formula v²_c = A/r + B - Dr describes a massive test
+particle. Mistele et al. are NOT measuring orbital velocities at
+300 kpc. They measure weak shear, deproject into a gravitational
+potential, and express it as an equivalent circular velocity.
+
+POT must calculate the LENSING PROJECTION of
+
+    K = -A/r + B·ln(r) - D·r - F₅·r²
+
+before comparing with their inferred V_c. This is the same
+kernel → projection → observable chain we keep encountering.
+
+Keep D = 45.1 (km/s)²/kpc fixed. Do NOT make it source-dependent
+yet. Instead ask: what shear/convergence profile does an R₄⁺ ~ -r
+kernel actually produce? Then run Mistele's deprojection procedure
+conceptually in reverse to determine what "equivalent circular
+velocity" they would infer from a POT R₃⁺ + R₄⁺ field.
+
+The R₃⁺ sector alone gives a₃ ∝ 1/r → v²_c = B (exactly flat).
+Before concluding that R₄⁺ has failed at 300 kpc, we need to
+determine whether the weak-lensing observable is seeing R₃, or
+R₃ + R₄, or some projection that differs from the massive-particle
+expression.
+
+**THIS IS THE NEXT MATHEMATICAL PROBLEM:** Derive weak gravitational
+lensing for an R₃⁺ + R₄⁺ POT kernel. Mistele et al. have handed
+us an experiment extending from 50 to 300+ kpc where POT predicts
+the sector mixture changes substantially.
+
+Reference: Mistele, McGaugh, Lelli, Schombert, Li, ApJL 969 L3 (2024)
+
+**Grand Rotation Curves (satellites, 30-500 kpc):**
+
+Sofue (2015) constructs "Grand Rotation Curves" for MW and M31 by
+combining disk RC + satellite galaxy/globular cluster kinematics:
+- Beyond ~30 kpc: rotation velocity declines smoothly
+- Slope milder than Keplerian (NOT ∝ r⁻¹/²)
+- NFW model provides good fit out to ~400 kpc
+- MW virial mass estimates: 0.8-1.5 × 10¹² M☉ within 200-300 kpc
+
+**Numerical correction note:** The slope dv/dr from the point-mass
+formula A/r² was incorrectly quoted as -1.4 km/s/kpc. The correct
+calculation at r = 20 kpc with A = 4.3 × 10⁵ kpc·(km/s)² gives
+A/r² = 1075 (km/s)²/kpc, and with v_c ~ 200 km/s:
+dv/dr|_A ≈ -1075/400 ≈ -2.7 km/s/kpc. But even this point-mass
+calculation is inappropriate — the actual baryonic contribution
+requires bulge + disk + gas decomposition, not a point-mass A/r.
+
+### Next Steps
+
+1. **Derive weak lensing for R₃⁺ + R₄⁺ kernel**: THE priority problem.
+   Calculate what shear/convergence profile the POT kernel
+   K = -A/r + B·ln(r) - D·r produces. Then determine what "equivalent
+   circular velocity" the Mistele et al. deprojection would infer.
+   This is a specific, calculable projection — not a free W_{iα}.
+   Use D = 45.1 (km/s)²/kpc (fixed from Hubble). 300 kpc is the
+   serious test; 1 Mpc is presently suggestive.
+2. **Derive C[ρ] — the coherence functional**: What determines when a
+   new sector becomes admissible and what fixes its coefficient?
+   Must explain C[ρ_compact] << 1 (solar system) and C[ρ_galaxy] ~ 1.
+3. **Derive W_{iα} from measurement procedures**: For each H₀ technique,
+   determine the observational projection functional.
+4. **Fourier multiplier analysis**: Express K₂ and K₃ in Fourier space,
+   examine the multiplier structure m(|ξ|) = a|ξ|⁻² + b|ξ|⁻³ + ...
+5. **Conformal gravity comparison**: Mannheim's CG has 1/r, r, r² with
+   known signs. Map to Riesz sectors. Why is ln(r) missing?
+
+### Key Files
+
+| File | Role |
+|------|------|
+| `theories/pot_riesz_sector_signs.kleis` | Four-sector dynamics + constraints (26 Z3-verified) |
+| `theories/pot_galactic_interaction.kleis` | GI-14d (finite-domain constraint) |
+| `docs/papers/pot_galactic_interaction_paper.kleis` | Multi-center dynamics paper |
+| `docs/papers/adjacent_riesz_gravity_paper.kleis` | Riesz family derivation |
+
+### Status
+
+**Active research.** Three levels identified:
+- Level 1 (sector dynamics): derived and Z3-verified (26 propositions)
+- Level 2 (observational projection W_{iα}): open problem
+- Level 3 (coherence functional C[ρ]): central open problem — what
+  determines sector admissibility for a given source configuration?
+
+The solar system constraint (RS-10) establishes that BTFR cannot be a
+universal charge law and that C[ρ_compact] << 1. The D-independent
+invariant √(r₃₄ · r₄₅) = v_flat/H∞ ≈ 3.3 Mpc is the cleanest
+quantitative result. The conceptual result is:
+
+    sector boundaries belong to projected systems, not to absolute distance.
+
+---
+
+## FUTURE PAPER: Conformal Inversion, UV/IR Pairing, and Dynamical Riesz Sectors
+
+### Origin
+
+From a conversation about celestial navigation and the pre-Socratic instinct
+to ask whether different phenomena are manifestations of one physis. The Riesz
+hierarchy was recognized as extending naturally in both directions: toward
+larger scales (R₃⁺, R₄⁺, R₅⁺ — galactic, intergalactic, cosmological) and
+toward smaller scales (α < 2 — increasingly UV-weighted).
+
+Captured in: `~/Downloads/navigation_riesz_conversation.pdf`
+
+### Conformal Inversion — THREE DISTINCT OPERATIONS (2026-08-26)
+
+**CRITICAL CORRECTION (2026-08-26, conformal audit):** The phrase
+"conformal pairing" was underspecified. There are THREE distinct
+operations, each giving a different pairing. The original α ↔ 8−α
+claim was NOT a distributional conformal transformation law — it is
+only the transformation of the interior kernel's power.
+
+**Static (Euclidean d=3) pure inversion — CONFIRMED but limited:**
+
+In three static spatial dimensions, Iα(r) ~ r^(α−3). Pure inversion
+r → L²/r sends r^(α−3) → r^(3−α) = r^{(6−α)−3}, giving:
+
+    α ↔ 6 − α   (Euclidean d=3, pairing formula 2d−α)
+
+- 2 ↔ 4  (Newtonian 1/r ↔ linear r)
+- 1 ↔ 5  (r⁻² ↔ r² ln r at critical)
+- 3 ↔ 3  (logarithmic sector is self-dual midpoint)
+
+**Full Lorentzian (n=4) — THREE operations with different pairings:**
+
+    ┌────────────────────────┬──────────────────┬──────────┬──────────────────────┐
+    │ Operation              │ Pairing          │ Midpoint │ What it computes      │
+    ├────────────────────────┼──────────────────┼──────────┼──────────────────────┤
+    │ KernelInversion        │ α ↦ 8−α = 2n−α  │ α = 4    │ Pointwise transform  │
+    │ (kernel power only,    │                  │          │ of γ^{(α-4)/2} on    │
+    │  NO Jacobian)          │                  │          │ cone interior I±(0). │
+    │                        │                  │          │ NOT a distributional  │
+    │                        │                  │          │ identity.             │
+    ├────────────────────────┼──────────────────┼──────────┼──────────────────────┤
+    │ DistributionPullback   │ α ↦ −α           │ α = 0    │ Full pullback I*R±(α)│
+    │ (including Jacobian    │ R+ ↔ R−          │ (δ₀)    │ as distribution      │
+    │  |det DI| = γ^{-4})   │                  │          │ acting on test fns.  │
+    │                        │                  │          │ Flips ± orientation. │
+    ├────────────────────────┼──────────────────┼──────────┼──────────────────────┤
+    │ ConformalShadow        │ α ↦ 4−α = n−α   │ α = 2    │ CFT shadow: R±(α)    │
+    │ (representation-       │                  │(Newton!) │ has scaling dim       │
+    │  theoretic, SO(2,4))   │                  │          │ Δ = n−α, shadow has  │
+    │                        │                  │          │ Δ' = α → α' = n−Δ'. │
+    └────────────────────────┴──────────────────┴──────────┴──────────────────────┘
+
+**Derivation of DistributionPullback (α ↦ −α):**
+
+R±(α) is a distribution: it acts on test functions via integration.
+Under conformal inversion I(x) = x/⟨x,x⟩, the pullback I*R+(α) is
+computed by substituting y = I(x) in ∫ R+(α)(x) φ(I(x)) d⁴x:
+
+    kernel:   γ(I(y))^{(α-4)/2} = γ(y)^{-(α-4)/2}
+    Jacobian: |det DI(y)| = γ(y)^{-n} = γ(y)^{-4}
+    product:  γ(y)^{(4-α)/2 − 4} = γ(y)^{(-4-α)/2}
+
+Matching to R−(β)(y) = C(β,4) γ^{(β-4)/2}: (β−4)/2 = (−4−α)/2 → β = −α.
+
+The Jacobian contributes exactly γ^{-4}, shifting the exponent by −4
+relative to the kernel-only calculation. That is the entire difference
+between α ↦ 8−α and α ↦ −α.
+
+The inversion also maps I+(0) → I−(0) (flips causal orientation):
+since ⟨x,x⟩ < 0 for timelike x (BGP convention), I(x)⁰ = x⁰/⟨x,x⟩
+reverses the sign of the time component.
+
+**Derivation of ConformalShadow (α ↦ 4−α):**
+
+R±(α) scales as R±(α)(λx) = λ^{α-4} R±(α)(x), so its scaling dimension
+is Δ = −(α−4) = 4−α (in the convention φ(λx) = λ^{−Δ} φ(x)).
+In CFT, the shadow representation has dimension Δ' = n − Δ = α.
+The Riesz parameter of the shadow is α' = n − Δ' = n − α = 4 − α.
+
+**Why KernelInversion is NOT a conformal transformation law:**
+
+The calculation γ^{(α-4)/2} → γ^{(4-α)/2} is the pointwise
+substitution of I(x) into the smooth function on I±(0). It does not
+define a transformation of the distribution R±(α) because:
+(a) distributions act on test functions; the measure factor is required;
+(b) the result, compared to R±(8−α), has the wrong action on φ.
+Omitting the Jacobian is equivalent to comparing two different
+mathematical objects (a function vs a density).
+
+**STATUS:** The "conformal pairing" is now known to be underspecified.
+None of the three operations has been established as the correct UV/IR
+pairing for POT. The next question is:
+
+    Which conformal action is appropriate to a causal integral operator?
+
+This is determined by how the operator acts on its input/output fields:
+a conformally covariant integral operator K: φ → Kφ transforms with
+weights on both the kernel and the fields. The answer is NOT determined
+by any of the three pairings alone.
+
+**The ConformalPair predicate in Kleis carries ZERO axioms until this
+is resolved. The machinery killed the first attractive conjecture
+before we built physics on it.**
+
+### Riesz–Picard–Lefschetz Bridge (2026-08-26)
+
+**Connection to existing work:** The Picard–Lefschetz paper (Volume XII,
+`docs/papers/pot_picard_lefschetz_kq_paper.kleis`,
+https://kleis.io/docs/papers/pot_picard_lefschetz_kq_paper.pdf)
+treats the path integral as a kernel K decomposed into Lefschetz
+thimbles K_σ, with Stokes jumps changing the decomposition while
+leaving Q∘K invariant. The Riesz problem has the same architecture.
+
+**EPISTEMIC BOUNDARY — read this before anything else:**
+
+    ┌─────────────────────────────────────────────────────────────────┐
+    │ ESTABLISHED / VERIFIED (50 Kleis checks + literature):         │
+    │                                                                 │
+    │   BGP sector anatomy (33 checks)                               │
+    │     → Bernstein–Sato: b_γ(s) = (s+1)(s+2) (9 checks)         │
+    │       → Vanishing cycle: A₁, μ=1, T=id (5 checks)            │
+    │         → Tube realization: R±(α) = Φ_{α/2}±(Q) (3 checks)   │
+    │           → Petrovsky cycles: T± = σ±* (Berest eq. 3.16–3.23) │
+    │             → [σ+*] ↔ [σ−*] under time reversal               │
+    │                                                                 │
+    │   The Riesz sector ladder's exceptional structure is the       │
+    │   analytic shadow of the singularity geometry of the           │
+    │   complexified causal quadric. Its two causal branches are     │
+    │   distinct Petrovsky relative-cycle classes in the projective  │
+    │   complement of the characteristic variety, exchanged by       │
+    │   time reversal.                                               │
+    │                                                                 │
+    │   FULL CHAIN COMPLETE.  This is a paper-level result.          │
+    └─────────────────────────────────────────────────────────────────┘
+
+**Methodological note:** This progression was not planned. We began by
+asking whether microscopic Riesz sectors (α < 2) might exist, followed
+the mathematics rather than forcing phenomenology, and unexpectedly
+landed on the singularity/cycle structure already present in the POT
+program. The conformal-pairing question (α ↔ 8−α) was killed by the
+distributional audit; the Bernstein–Sato route emerged as a replacement
+and turned out to connect directly to Volume XII.
+
+**CONCEPTUAL CORRECTION — conformal, not metric (2026-08-26):**
+
+We have not left the conformal realm. The entire chain
+
+    γ_C = 0 → b_γ(s) → R±(α) → T± → [σ±*]
+
+requires NO choice of physical length scale.
+
+The central object is the characteristic quadric γ = 0. A null cone
+determines a conformal Lorentzian structure, not a particular metric:
+if g → Ω²g, then g⁻¹(ξ,ξ) = 0 defines the same cone. The geometry
+feeding the whole construction is fundamentally conformal.
+
+This is especially visible in the final step: projectivization.
+Berest works in CP³ \ Ξ*_C, which explicitly discards overall scaling
+(ξ ~ λξ). We study directions of characteristics and their topology,
+not metric lengths.
+
+What we abandoned was not conformal structure, but the temptation to
+confuse conformal structure with a particular conformal inversion
+(α ↔ 8−α or α ↔ −α). Those were possible consequences of
+particular conformal actions — not what made the construction
+conformal in the first place.
+
+The parameter α controls homogeneity (scale covariance):
+
+    R±(α)(λx) = λ^{α−4} R±(α)(x)
+
+This is scale covariance, NOT scale selection. There is no statement
+α = 1 ⟺ 10⁻³⁰ m, no conversion α → L. That would require
+additional physical information.
+
+Therefore, the original "microscopic sector" framing is premature:
+
+    PREMATURE:  large distances → R₃,R₄,...  small distances → R₁,R₀,...
+
+    CORRECT:    an ordered hierarchy of homogeneities
+                ..., R_{-1}, R₀, R₁, R₂, R₃, R₄, ...
+                with mathematically distinguished transitions:
+                  α = 3: Lorentzian integrability boundary
+                  α = 2: Huygens/Green sector
+                  α = 1: last classical static potential
+                  α = 0: δ₀
+
+Only after a separate scale-selection mechanism do these become
+statements about Ångströms, femtometers, AU, or kiloparsecs.
+
+The deeper hierarchy is:
+
+    ┌─────────────────────────────────────────────────────────────────┐
+    │ projective characteristic geometry + homogeneity               │
+    │                  + causal orientation + analytic continuation   │
+    │                                                                 │
+    │                       No ruler.                                │
+    └─────────────────────────────────────────────────────────────────┘
+
+This is actually BETTER than the microscopic-sector framing. POT
+does not say "here are special laws for different sizes." It says:
+
+    HERE IS ONE CONFORMAL CAUSAL HIERARCHY.
+
+Then some separate physical mechanism determines where different
+homogeneous sectors become observable. This avoids sneaking the
+QFT=small / GR=large division back in through the Riesz hierarchy.
+
+---
+
+#### ESTABLISHED CLAIM (Q_PL1 + Q_PL2 + Q_PL3)
+
+**The exceptional-sector structure of the 4D causal Riesz family is
+generated by the Bernstein–Sato singularity data of the complexified
+characteristic quadric.**
+
+The root sequence and the Riesz exceptional sequence coincide for a
+mathematical reason, not by accident of Gamma-function poles.
+
+**Q_PL1 — Bernstein–Sato polynomial (DONE):**
+
+The complexified Lorentzian quadric γ_C(z) = z₀² − z₁² − z₂² − z₃²
+is equivalent over ℂ to f(z) = z₁² + z₂² + z₃² + z₄². The Bernstein–
+Sato identity for a nondegenerate quadric in n variables is:
+
+    (1/4) Δ f^{s+1} = (s+1)(s + n/2) f^s
+
+For n = 4:
+
+    b_γ(s) = (s+1)(s+2)
+
+Primitive roots: s = −1, s = −2.
+
+**Q_PL2 — Root-to-sector correspondence (DONE):**
+
+The Riesz substitution s = (α−4)/2 gives:
+
+    b_γ((α−4)/2) = α(α−2)/4
+
+Roots: α = 0, α = 2. These are the first two BGP exceptional values.
+
+The □-recursion □R±(α+2) = R±(α) shifts α ↦ α−2, generating:
+
+    2, 0, −2, −4, −6, …
+
+This is EXACTLY the BGP exceptional set {even integers ≤ 2}.
+
+Verified in Kleis: theories/pot_riesz_bgp_sectors.kleis (42 checks pass,
+of which 9 are the PL1/PL2 verifications against the frozen BGP table).
+
+**Q_PL3 — Monodromy of the complexified quadric (DONE):**
+
+The singularity f = Σ z_i² at the origin is type A₁ with:
+
+    μ = 1     (Milnor number: one vanishing cycle δ)
+
+The Milnor fiber f⁻¹(ε) ∩ B_ρ is homotopy equivalent to T*S³
+(the tangent bundle of the 3-sphere). The vanishing cycle is [S³].
+
+Vanishing homology: H₃(F) ≅ ℤ (one generator δ).
+
+Self-intersection of the vanishing cycle on the Milnor fiber:
+
+    ⟨δ, δ⟩ = χ(S^{n-1}) = χ(S³) = 0
+
+(since n = 4, the middle dimension n−1 = 3 is odd, so the Euler
+characteristic of the vanishing sphere vanishes).
+
+The Picard–Lefschetz monodromy operator:
+
+    T(δ) = δ − (−1)^{n(n−1)/2} ⟨δ,δ⟩ δ = δ − (−1)⁶ · 0 · δ = δ
+
+Therefore T = id on H₃(F).
+
+**Consistency with Bernstein–Sato via Malgrange–Kashiwara:**
+
+The monodromy eigenvalues of T are exp(−2πi s_j) where s_j are the
+B-S roots. For s = −1, −2:
+
+    exp(−2πi(−1)) = exp(2πi) = 1
+    exp(−2πi(−2)) = exp(4πi) = 1
+
+Both eigenvalues are 1. The B-S roots being integers forces
+T = id on vanishing homology. ✓ Consistent.
+
+**Key structural observation:** Topological monodromy is trivial on
+the single vanishing homology class, while the Riesz family still has
+nontrivial analytic-continuation structure (the exceptional sectors
+with support collapse, contact terms, etc.). The non-trivial structure
+is not topological winding — it is the analytic-continuation mechanism
+governed by the B-S functional equation itself.
+
+---
+
+#### Q_PL4a — PROVED (Gårding/Berest + Liouville)
+
+**Result:**
+
+    R±(α) = Φ_{α/2}±(Q)     for all α ∈ ℂ
+
+where Φ_λ±(P,x) is the Gårding tube-domain Riesz kernel:
+
+    Φ_λ±(P,x) = (2π)^{-n} ∫ P(ξ+iη)^{-λ} e^{i⟨x,ξ+iη⟩} dξ
+
+with η ∈ Γ± (opposite hyperbolicity cones of P).
+
+**Convention alignment (Gårding/Berest ↔ BGP):**
+
+    ┌──────────────────┬──────────────────────┬────────────────────┐
+    │                  │ Gårding/Berest       │ BGP                │
+    ├──────────────────┼──────────────────────┼────────────────────┤
+    │ Polynomial       │ P (degree p)         │ Q = γ (degree 2)   │
+    │ Parameter        │ λ                    │ α                  │
+    │ Identification   │ λ = α/2              │ α = 2λ             │
+    │ Homogeneity      │ pλ − n = 2λ − 4     │ α − 4              │
+    │ Recursion        │ P(D)Φ_λ = Φ_{λ-1}   │ □R±(α) = R±(α−2)  │
+    │ Base             │ Φ_0 = δ₀             │ R±(0) = δ₀         │
+    │ Support          │ ±K(P,ϑ)             │ J±(0)              │
+    │ Analyticity      │ entire in λ          │ entire in α        │
+    └──────────────────┴──────────────────────┴────────────────────┘
+
+**Normalization proof (N(α) ≡ 1):**
+
+Write R±(α) = N(α) · Φ_{α/2}±(Q). Then:
+- Recursion: □(N(α) Φ_{α/2}) = N(α) Φ_{(α-2)/2}
+  But □R±(α) = R±(α-2) = N(α-2) Φ_{(α-2)/2}
+  → N(α) = N(α-2) for all α.  N is 2-periodic.
+- Base: R±(0) = δ₀ = N(0) Φ_0 = N(0) δ₀  → N(0) = 1.
+- N is holomorphic, entire, bounded (both families are tempered),
+  and 2-periodic → N ≡ 1 by Liouville's theorem.
+
+**Tube ↔ support correspondence (Paley–Wiener–Schwartz):**
+
+- supp(R+) ⊆ J+  ⟹  R̂+ holomorphic in tube with Im(ζ) ∈ −Γ+ = Γ−
+- supp(R−) ⊆ J−  ⟹  R̂− holomorphic in tube with Im(ζ) ∈ −Γ− = Γ+
+
+The ± label in Φ_λ± and R±(α) refers to the SUPPORT cone, which
+is the dual of the Fourier-holomorphy cone. The sign flip is internal
+to both constructions.
+
+**IMPORTANT DISTINCTION (frozen):** retarded/advanced ≠ Feynman/anti-Feynman.
+
+- Q ± i0 (scalar iε): Feynman-type, describes branch-cut sides.
+- η ∈ Γ± (tube direction): causal orientation, TIME DIRECTION.
+- The ± labels in R±(α) are causal orientations from hyperbolicity
+  cones, not ad hoc sign choices. Causal structure emerges from the
+  geometry of the cones.
+
+**The complete structure:**
+
+              Q_C = 0
+             /       \
+         Γ+            Γ−           (hyperbolicity cones)
+          ↓              ↓
+    bv_{Γ−} Q^{−α/2}   bv_{Γ+} Q^{−α/2}   (Fourier-dual tubes)
+          ↓              ↓
+     R̂+(α)             R̂−(α)       (boundary values)
+          ↓              ↓
+     R+(α)             R−(α)        (causal distributions on J±)
+
+Verified in Kleis: TubeRep(α, ±1) = true for all α in range.
+50 total checks pass.
+
+---
+
+#### Q_PL4b' — RESOLVED (Berest's HPL construction)
+
+**The Gårding tube prescription IS the Petrovsky cycle construction.**
+
+Substep (i): The relative homology group is (Berest eq. 3.19):
+
+    [σ±*(x)] ∈ H_{n-1}(CP^{n-1} \ Ξ*_C,  X*_C \ (X*_C ∩ Ξ*_C); ℂ)
+
+where:
+- Ξ*_C = {ζ ∈ CP^{n-1} : P(ζ) = 0} is the projective characteristic
+  hypersurface (complexified light cone, projectivized)
+- X*_C = {ζ ∈ CP^{n-1} : ⟨x, ζ⟩ = 0} is the projective hyperplane
+  dual to the spacetime point x
+- The relative cycle [σ±*] depends only on the homology class, not on
+  the representative, and is locally independent of x outside the
+  wave front surface ±W(P,ϑ).
+
+Substep (ii): The complex shift map (Berest eq. 3.16) is:
+
+    σ±(x, v) : ξ ↦ ξ ∓ iv(ξ),    v ∈ V(x, P, ϑ)
+
+where V(x, P, ϑ) is a family of smooth vector fields valued in the
+hyperbolicity cone Γ(P,ϑ).
+
+This IS the Gårding tube prescription: shifting by ∓iv(ξ) with
+v(ξ) ∈ Γ+ is exactly the tube direction η ∈ Γ∓. The ∓ sign flip
+matches the Paley–Wiener–Schwartz duality (support ↔ opposite tube).
+
+The "deformation" from tube contour to Petrovsky cycle is not a
+separate step — they are the SAME construction described in different
+coordinates (affine ξ ∓ iv vs projective [ξ ∓ iv] ∈ CP^{n-1}).
+Berest eq. 3.22 explicitly shows the integral over σ±(x,v; γ̃) in
+affine coordinates equals the integral over σ±*(x) in projective
+coordinates.
+
+Substep (iii): The ± in σ± is tied to the choice of hyperbolicity
+cone. Time reversal x⁰ → −x⁰ exchanges:
+- The future/past cones Γ+ ↔ Γ−
+- The vector fields v ↦ −v (or equivalently, flips ± in σ±)
+- Therefore [σ+*] ↔ [σ−*] in the relative homology group.
+
+**The HPL formula (Berest eq. 3.23, for pk ≥ n):**
+
+    Φ±_k(P, x) = C_k ∫_{σ±*(x)} P(ζ)^{-k} ⟨x,ζ⟩^{pk-n} ω(ζ)
+
+where the integral depends ONLY on the homology class [σ±*(x)].
+For our case (P = Q, p = 2, n = 4, k = α/2): this is the Riesz
+kernel R±(α) expressed as a rational integral over a relative cycle.
+
+**The complete resolution:**
+
+    T± (Gårding tube) = σ±(x,v; γ̃) (affine cycle)
+                      = σ±*(x) (projective Petrovsky cycle)
+
+All three are the same geometric object in different descriptions.
+The two causal branches R+ and R− correspond to the two relative-
+cycle classes [σ+*] and [σ−*], which are exchanged by time reversal.
+
+**Connection to Volume XII:**
+
+    complex Riesz kernel Q_C^{-α/2}
+         → choice of admissible cycle [σ±*]
+              → causal distribution R±(α)
+
+This is exactly the KQ structure: K (complex kernel) decomposes via
+choice of cycle into causal component kernels. The "change of cycle
+decomposition ≠ change of observable kernel" principle holds: the
+complex kernel Q^{-α/2} is one object, but the two cycle choices
+produce two physically distinct distributions (retarded/advanced).
+
+**The full established chain is now:**
+
+    γ_C = 0
+      → b_γ(s) = (s+1)(s+2)             [B-S polynomial]
+        → exceptional set {2, 0, −2, ...} [B-S roots + recursion]
+          → R±(α) = Φ_{α/2}±(Q)         [tube-domain realization]
+            → [σ±*] ∈ H_{n-1}(CP^{n-1}\Ξ*, X*\(X*∩Ξ*))
+                                           [Petrovsky relative cycles]
+              → [σ+*] ↔ [σ−*] under time reversal
+
+The Riesz sector ladder's exceptional structure is the analytic shadow
+of the singularity geometry of the complexified causal quadric.
+Its two causal branches are distinct Petrovsky relative-cycle classes
+in the projective complement of the characteristic variety, exchanged
+by time reversal. This connects the hierarchy directly to Volume XII.
+
+**Literature (used):**
+
+- Berest, "The problem of lacunas and analysis on root systems",
+  Trans. AMS 352 (2000). Sections 3.1–3.3, eqs. 3.16–3.23.
+  https://doi.org/10.1090/s0002-9947-00-02543-5
+- Atiyah–Bott–Gårding I (1970), II (1973): original ABG theory.
+  https://doi.org/10.1007/bf02394570
+  https://doi.org/10.1007/bf02392039
+
+### Lower Sectors (α < 2): Homogeneity, Not Distance
+
+**NOTE (2026-08-26, conceptual correction):** The label "microscopic"
+was premature. α labels homogeneity, not distance. Lower α sectors
+dominate at higher momentum transfer (larger |k|), but "higher momentum"
+≠ "smaller distance" without a scale-selection mechanism. See the
+conceptual correction in the Riesz–PL bridge section above.
+
+In momentum space, Ĩα(k) ~ |k|^{−α}. Lower α becomes relatively more
+important at large |k| (UV-weighted), higher α at small |k| (IR-weighted).
+This makes the hierarchy naturally bidirectional in homogeneity:
+
+    ... α=1 (UV-weighted) ← α=2 (Newton) ← α=3 (galactic) → α=4 (IR-weighted) → α=5 ...
+
+Questions (all concerning homogeneity, not physical distance):
+- Do lower sectors (α < 2) with tiny coefficients produce intrinsic
+  crossover behavior at high momentum transfer?
+- If so, the crossover momentum scale would be determined by the kernel
+  hierarchy itself, not by inserting a Planck length by hand.
+- Physical observation is limited by information carriers and momentum
+  transfer — the probe becomes part of the dynamics (pre-quantum obstruction).
+- The conversion from "momentum transfer" to "distance" requires scale
+  selection, which POT has not yet performed.
+
+### Key Structural Observations
+
+1. **Newtonian gravity is mathematically situated:** α = 2 is the last
+   ordinary negative-power sector before the logarithmic critical point.
+   If neighboring sectors participate in physical projections, 1/r is not
+   merely historically familiar but structurally positioned in the
+   conformal homogeneity hierarchy.
+
+2. **Static shadows are only shadows:** The full Riesz sectors are dynamical
+   Lorentzian objects with support, singular propagation, and conformal
+   homogeneity. Energetic processes (particles, supernovae, mergers) require
+   the full ω ≠ 0 content. The UV/IR pairing should first be established for
+   the full causal distributions.
+
+3. **Euclid's zeroth postulate:** "Nothing falls off the universe." Different
+   physical kernels must project onto a coherent common structure — the
+   admissibility/coherence condition that determines which sectors participate
+   in a given physical projection.
+
+4. **No Lagrangian required:** The approach does not start from a model of
+   everything. It begins with operator/kernel compatibility conditions and
+   asks what geometry can be reconstructed.
+
+### Preliminary Computational Program (2026-08-26)
+
+The key insight: we can do substantial calculations WITHOUT inventing a
+microscopic theory or introducing a Planck-length cutoff. Distinguish
+three stages:
+
+    causal Riesz family → momentum-space scaling → candidate observables
+
+and postpone absolute scale selection.
+
+**Step 1: The smallest two-sector model (R₁⁺ + R₂⁺)**
+
+In momentum space with the static-shadow convention:
+
+    Ĩ_α(q) ∝ |q|^{−α},    I_α(r) ∝ r^{α−3}
+
+The first UV-weighted neighbor of Newton (α=2) is α=1:
+
+    Ĩ₁(q) ~ 1/|q|,    I₁(r) ~ 1/r²
+
+Write the two-sector kernel:
+
+    K̃(q) = A₂ q⁻² + A₁ q⁻¹  =  A₂ q⁻² (1 + (A₁/A₂)q)
+
+The sector ratio K₁/K₂ = (A₁/A₂)q grows with momentum transfer.
+No quantum-gravity ontology required — that's simply the homogeneity
+of the Riesz hierarchy.
+
+**Step 2: The effective spectral exponent**
+
+Define a momentum-local homogeneity:
+
+    α_eff(q) = −d ln|K̃(q)| / d ln q
+
+For the two-sector model K̃ = A₂ q⁻² + A₁ q⁻¹:
+
+    α_eff(q) = (2A₂ + A₁ q) / (A₂ + A₁ q)
+
+Therefore:
+- q → 0:  α_eff → 2  (Newtonian)
+- q → ∞:  α_eff → 1  (UV-weighted sector)
+
+The signature is a smooth crossover 2 → 1 in the logarithmic slope.
+
+**Step 3: Full hierarchy formula**
+
+For the general truncated kernel K̃(q) = Σ_α A_α q^{−α}:
+
+    α_eff(q) = Σ_α  α · A_α q^{−α}  /  Σ_α  A_α q^{−α}
+
+The effective exponent is a weighted sector average:
+
+    α_eff = Σ α K_α / Σ K_α
+
+Instead of thinking "small | Newtonian | galactic" in meters, investigate
+trajectories through Riesz-sector space:
+
+    α_eff : 1 → 2 → 3 → 4 ...
+
+depending on the physical state being probed.
+
+**Step 4: Stop setting ω = 0**
+
+The UV-sector application should retain the full Lorentzian momentum
+p = (ω, q) and the characteristic quadratic form Q(p). The real prototype:
+
+    K̃(p) = Σ_α g_α R̃_α⁺(p)
+
+Calculate the Lorentzian effective homogeneity:
+
+    h_eff(p) = d ln|K̃(λp)| / d ln λ |_{λ=1}
+
+This is much better than assigning a physical length. We can ask whether
+an energetic scattering event, a static gravitational field, and a
+supernova disturbance occupy different mixtures of the same hierarchy
+while sharing the same characteristic cone and causal orientation.
+
+**Step 5: Three cheap preliminary tests (do these FIRST)**
+
+1. **Homogeneity test.** Derive the exact dilation weight of R_α⁺ and
+   verify how neighboring sectors transform under p → λp.
+
+2. **Causal compatibility test.** Verify explicitly that adding R₁⁺ to
+   R₂⁺ preserves the same characteristic variety, forward support, and
+   wavefront orientation. Lorentzian Riesz families have causal support
+   by construction — confirm the sum does too.
+
+3. **Conformal inversion test.** Calculate the full Lorentzian
+   transformation before using the static α ↔ 6−α observation.
+   Euclidean Riesz potentials have Kelvin/inversion structures, but
+   the Lorentzian causal case must be derived independently.
+
+**Step 6: First phenomenological target**
+
+NOT atomic binding energy (gravity far too weak there). Look for an
+observable naturally expressed in momentum transfer:
+
+    A(q),  dσ/dq²,  Π(q²),  spectral density
+
+and ask whether adding a neighboring Riesz sector produces a
+characteristic change of logarithmic slope. For example, if an
+amplitude contains A(q) = A/q² + B/|q|, then:
+
+    q² A(q) = A + B|q|
+
+That is testable and considerably harder to confuse with a mere
+constant renormalization.
+
+**The first Kleis notebook should calculate, for R₁⁺ + R₂⁺ + R₃⁺ + R₄⁺:**
+
+- Homogeneity (dilation weights)
+- Sector ratios as functions of q
+- α_eff(q) for the full four-sector model
+- Critical/logarithmic behavior at α = 3
+- Causal support (Lorentzian)
+- Conformal inversion law (if it survives Lorentzian treatment)
+
+**CRITICAL:** Do NOT put l_P anywhere in the first calculation. If a
+distinguished scale eventually appears, let the coefficients or the
+scale-selection mechanism produce it rather than telling the calculation
+in advance where lower-sector gravity is "supposed" to begin.
+
+### Literature Audit Results (2026-08-26)
+
+**Core sources (read for the audit):**
+
+1. C. Bär, N. Ginoux, F. Pfäffle, *Wave Equations on Lorentzian
+   Manifolds and Quantization*, EMS (2007). Sections 1.2, 1.4.
+   https://arxiv.org/abs/0806.1036
+2. S. Lazzarini & J.M. Gracia-Bondía, *Improved Epstein-Glaser
+   renormalization II*, J. Math. Phys. 44 (2003) 3863.
+   https://doi.org/10.1063/1.1597420
+3. S.E. Trione, *On Marcel Riesz's Ultrahyperbolic Kernel*,
+   Stud. Appl. Math. 79 (1988) 185-198.
+   https://doi.org/10.1002/sapm1988793185
+4. M. Riesz, *L'intégrale de Riemann-Liouville et le problème de Cauchy*,
+   Acta Math. 81 (1949) 1-222.
+   https://doi.org/10.1007/bf02395016
+5. M. Riesz, *The Analytic Continuation of the Riemann-Liouville Integral
+   in the Hyperbolic Case*, Canad. J. Math. 13 (1961).
+   https://doi.org/10.4153/CJM-1961-003-x
+6. J.A.C. Kolk & V.S. Varadarajan, *Lorentz Invariant Distributions
+   Supported on the Forward Light Cone*, Compositio Math. 81 (1992) 61-106.
+   https://numdam.org/item/CM_1992__81_1_61_0.pdf
+7. N. Ginoux, *Linear wave equations* (lecture notes).
+   https://nicolas-ginoux.perso.math.cnrs.fr/linearwave.pdf
+
+**To read next:**
+
+8. J.A.C. Kolk & V.S. Varadarajan, *Riesz distributions*,
+   Mathematica Scandinavica 68 (1991) 273-291.
+   (Directly precedes their light-cone paper; likely more relevant
+   to sector-by-sector distributional structure than anything below.)
+
+**Secondary / reconnaissance (discovered, not closely read):**
+
+9. A.D. Soloviev, *When Is a Riesz Distribution a Complex Measure?*,
+   Bull. Soc. Math. France 150 (2022). https://doi.org/10.24033/bsmf.2617
+10. O. Müller, *Hadamard expansions for powers of causal Green's operators*,
+    arXiv:2304.03011 (2023).
+11. J. Glaser, *Formulas for Hadamard coefficients*, arXiv:2604.25763 (2026).
+12. C. McKell et al., *Wave Simulations in Infinite Spacetime*,
+    arXiv:2305.08033 (2023).
+13. T. Sugiyama, *Lorentzian inversion and Bateman transformation*,
+    Math. J. Ibaraki Univ. 44 (2012). https://doi.org/10.5036/mjiu.44.1
+14. R.A. Cerutti, *Causal Riesz potentials and Poisson integrals*,
+    Int. J. Pure Appl. Math. 63 (2010).
+15. G. Calcagni et al., *Cosmology of fractional gravity*,
+    arXiv:2604.28188 (2026).
+16. L. Giusti et al., *Relativistic Scalar Fractional Gravity*,
+    Class. Quant. Grav. 41 (2024). https://doi.org/10.1088/1361-6382/ad66a8
+17. D. Anselmi, *Fractions and Fakeons in QFT*, arXiv:2604.23215 (2026).
+18. G. Calcagni & L. Modesto, *Perturbative unitarity of fractional
+    gravity*, arXiv:2603.25709 (2026).
+
+---
+
+#### Q1: Convention, Normalization, and Homogeneity — RESOLVED
+
+**BGP convention (n = spacetime dimension = 4 for physics):**
+
+For Re(α) > n:
+
+    R±(α)(X) = C(α,n) γ(X)^{(α-n)/2}   for X ∈ J±(0)
+                0                          otherwise
+
+where γ(X) = t² − |x|² (squared Lorentzian "distance"), and
+
+    C(α,n) = 2^{1-α} π^{-(n-2)/2} / [Γ(α/2) Γ((α-n+2)/2)]
+
+Extended holomorphically to all α ∈ C via the recursion.
+
+**Key identities (valid for ALL α ∈ C by analytic continuation):**
+
+    (R1) □R±(α+2) = R±(α)                    [the □-recursion]
+    (R2) γ · R±(α) = α(α−n+2) R±(α+2)       [multiplication by γ]
+    (R3) (grad γ) R±(α) = 2α grad R±(α+2)
+    (R4) R±(0) = δ₀                           [identity element]
+    (R5) R±(α) is real for real α
+
+**Homogeneity:** R±(α) is homogeneous of degree α − n = α − 4.
+Under dilation x → λx:  R±(α)(λx) = λ^{α-4} R±(α)(x)
+
+**Fourier transform (derived from □-recursion):**
+
+From □R±(α+2) = R±(α) and R̂±(0) = 1:
+
+    R̂±(α) ∝ (p² ∓ iε)^{-α/2}
+
+where p² = p₀² − |p|².
+
+This means the BGP index α directly matches the Euclidean Riesz index:
+the static restriction (p₀ = 0) gives |q|^{-α}, which is the Euclidean
+Riesz multiplier. **The POT sector index IS the BGP index.** No offset.
+
+**Epstein-Glaser explicit formula (alternative normalization):**
+
+    G_α^±(x) = ∓i e^{∓iπα} Γ(2-α) / [4^α π² Γ(α)] (t²-r² ± iε)^{α-2}
+    Ĝ_α^±(p) = (2π)^{-2} e^{∓iπα} (p² ∓ iε)^{-α}
+
+Their α corresponds to BGP's α/2 in the Fourier exponent.
+
+---
+
+#### Q2: What Happens Below R₂⁺ — RESOLVED
+
+**Support classification for n = 4:**
+
+The exceptional set is {even integers ≤ 2} = {..., -4, -2, 0, 2}.
+For α NOT in this set: supp(R±(α)) = J±(0) (full causal cone).
+For α IN this set: supp(R±(α)) ⊆ C±(0) (light cone or origin).
+
+Specific values:
+- R±(2): supp = C±(0). THE retarded/advanced Green function of □.
+  Support concentrated on the light cone (Huygens principle in n=4).
+- R±(0): = δ₀. Support = {0}.
+- R±(-2): = □δ₀. Support = {0}.
+- R±(-2k): = □^k δ₀ for k ≥ 0. Support = {0}.
+
+For non-exceptional values:
+- R±(1): supp = J±(0) (full cone). R̂±(1) ∝ (p²)^{-1/2}.
+  This is a FRACTIONAL power of the propagator.
+- R±(3): supp = J±(0). R̂±(3) ∝ (p²)^{-3/2}. Also fractional.
+- R±(-1): supp = J±(0). R̂±(-1) ∝ (p²)^{+1/2}. UV-amplifying!
+
+**CRITICAL FINDING:** For α < 0, R̂±(α) ∝ (p²)^{-α/2} GROWS with p.
+These are differential-operator-like kernels, amplifying UV modes.
+The family crosses from "smoothing" (α > 0) through "identity" (α = 0)
+to "differentiating" (α < 0). The crossover at α = 0 is δ₀.
+
+**The naive static picture breaks:** The static shadow of R±(1) is
+I₁(r) ∝ r^{-2}, which is perfectly well-behaved as a radial function.
+But the FULL Lorentzian R±(1) has Fourier multiplier (p²)^{-1/2}, a
+fractional power. This is exactly the kind of operator studied in the
+recent fractional gravity literature (Calcagni, Anselmi, Giusti).
+
+For R±(-1): The static shadow would be r^{-4}, very singular. But the
+Lorentzian distribution has support on J±(0) and is well-defined. The
+distributional machinery handles the singularity automatically.
+
+---
+
+#### Q3: Conformal Transformation Law — RESOLVED: THREE DISTINCT OPERATIONS
+
+**CRITICAL CORRECTION (conformal audit, 2026-08-26):** The original
+audit identified α ↔ 8−α as "the most important finding" and called it
+the Lorentzian conformal pairing. That claim was WRONG. α ↔ 8−α is only
+the transformation of the pointwise kernel on the cone interior. Including
+the Jacobian (as required for distributional pullback) gives α ↔ −α.
+The CFT shadow representation gives yet another pairing: α ↔ 4−α.
+
+**Euclidean case (d = 3 spatial dimensions):**
+
+Even the Euclidean case already has multiple operations:
+
+Pure inversion: I_α(L²/r) ∝ r^{3-α} ∝ I_{6-α}(r). Pairing: α ↔ 6−α.
+Kelvin transform (WITH weight |x|^{2-d}): α ↔ 5−α. Midpoint: α = 5/2.
+
+**Lorentzian case (n = 4) — THREE operations, three pairings:**
+
+(See "Conformal Inversion — THREE DISTINCT OPERATIONS" section above
+for the full table, derivations, and the reason KernelInversion is not
+a distributional conformal transformation law.)
+
+    KernelInversion:      α ↦ 8−α   (midpoint 4, kernel power only)
+    DistributionPullback: α ↦ −α    (midpoint 0, full I*R±(α), flips ±)
+    ConformalShadow:      α ↦ 4−α   (midpoint 2, CFT Δ ↔ n−Δ)
+
+The three midpoints (4, 0, 2) are all DIFFERENT and have different
+physical interpretations. The original claim "midpoint is R₄" applied
+only to KernelInversion, which is not a well-defined distributional law.
+
+**Why the kernel-only calculation was misleading:**
+
+The calculation γ^{(α-4)/2} → γ^{((8-α)-4)/2} is correct on I±(0).
+But comparing it to R±(8-α) implicitly assumes the distributions have
+the same normalization action on test functions. They do not: the
+Jacobian |det DI| = γ^{-4} modifies the measure, shifting the effective
+exponent by exactly −4 (turning 8−α into −α).
+
+**Lorentzian conformal invariance of the wave equation:**
+McKell et al. confirm that □ is conformally invariant in R^{3,1}:
+K_Φ u = ϕ^{(n-1)/2} · u ∘ Φ preserves □u = 0. The inversion x → x/x²
+together with Lorentzian similarities generates the full conformal
+group SO(2,4).
+
+**STATUS:** "Conformal pairing" is now known to be underspecified.
+No paper found giving the full transformation for the causal Riesz
+family. The open question is:
+
+    Which conformal action is appropriate to a causal integral operator?
+
+A conformally covariant integral operator K: φ → Kφ transforms with
+weights on both the kernel and the fields, so the answer is NOT
+determined by any of the three bare pairings alone.
+
+The ConformalPair predicate in Kleis carries ZERO axioms.
+
+---
+
+#### Q4: Critical Sectors and Residues — RESOLVED
+
+**In n=4 Lorentzian spacetime:**
+
+The BGP exceptional values are {even integers ≤ n−2 = 2}:
+    α = 2, 0, −2, −4, ...
+
+At these values, R±(α) has support on C±(0) or {0} (not the full cone).
+Logarithms, finite parts, and contact terms appear.
+
+**CRITICAL INSIGHT: The logarithmic sectors (α=3,5,...) are NOT
+exceptional in the Lorentzian family.** R±(3) and R±(5) are perfectly
+well-defined distributions with support on J±(0). The logarithmic
+behavior (ln r, r² ln r) appears ONLY in the static shadow — when you
+restrict to ω=0 and compute the Euclidean Riesz potential in d=3.
+
+The Lorentzian family is CLEANER than the Euclidean one. The static
+restriction introduces its own singularity structure (d=3 poles of
+Γ((3-α)/2) at α=3,5,...) that is not present in the n=4 Lorentzian
+distributions.
+
+**The Lorentzian exceptional structure vs Euclidean critical structure:**
+
+| α | Lorentzian (n=4) | Euclidean static (d=3) |
+|---|---|---|
+| -2 | Exceptional: □δ₀ | Regular: r^{-5} |
+| -1 | Regular (full cone) | Regular: r^{-4} |
+| 0 | Exceptional: δ₀ | Regular: r^{-3} |
+| 1 | Regular (full cone) | Regular: r^{-2} |
+| 2 | Exceptional: □-Green fn, on C± | Regular: r^{-1} = 1/r |
+| 3 | REGULAR (full cone) | CRITICAL: ln(r/r₀) |
+| 4 | Regular (full cone) | Regular: r |
+| 5 | REGULAR (full cone) | CRITICAL: r² ln(r/r₀) |
+| 6 | Regular (full cone) | Regular: r³ |
+
+This table is EXTREMELY important. The "special" sectors in POT
+(the logarithmic ones) are special only from the static viewpoint.
+The full Lorentzian distributions see no singularity there.
+
+---
+
+#### Q5: Gravitational Phenomenology — RESOLVED
+
+**Active fractional gravity literature (2024-2026):**
+
+1. **Calcagni et al.** (2026): "Cosmology of fractional gravity."
+   Uses self-adjoint fractional d'Alembertians (□²)^{γ/2} in the
+   gravitational action. UV-complete quantum gravity candidate.
+   Finds de Sitter as exact stable solution. Connection to
+   multi-fractional spacetime geometry.
+
+2. **Giusti et al.** (2024): "Relativistic Scalar Fractional Gravity"
+   (RSFG). DM stress-energy couples to scalar curvature via
+   fractional □. Recovers Newtonian fractional gravity in weak field.
+   γ_PPN deviates from GR, but lensing unaffected. New non-local
+   force on DM fluid.
+
+3. **Anselmi** (2026): "Fractions and Fakeons in QFT." Fractional
+   powers of □ with fakeon prescription for unitarity. Multiple
+   inequivalent Minkowskian formulations from same Euclidean theory.
+   Ward and Cutkosky identities preserved.
+
+4. **Calcagni & Modesto** (2026): Perturbative unitarity of fractional
+   field theories. Self-adjoint (□²)^{γ/2} for γ > 0. Physical
+   spectrum has standard mass pole plus virtual fakeon cloud.
+   Super-renormalizable for γ > 2.
+
+**HOW POT DIFFERS from this literature:**
+
+The fractional gravity papers use a SINGLE fractional operator □^s
+with a continuous exponent s, typically in a modified action:
+
+    S = ∫ R (□²)^{γ/2} R d⁴x  + matter
+
+POT proposes a DISCRETE HIERARCHY of causal Riesz sectors:
+
+    K = Σ_α A_α R±(α)   with α = 1, 2, 3, 4, 5, ...
+
+The key differences:
+- POT: discrete α values, each with its own coupling A_α
+- Fractional gravity: continuous γ, single operator
+- POT: sum of sectors with different homogeneities
+- Fractional gravity: single operator with one modified homogeneity
+- POT: sector transitions at specific scales (r₂₃, r₃₄, etc.)
+- Fractional gravity: smooth modification at all scales
+- POT: no modified action — works from kernel/operator compatibility
+- Fractional gravity: modified gravitational action
+
+**HOWEVER:** The fakeon/unitarity machinery from Anselmi and Calcagni
+may be relevant when considering the Lorentzian continuation of
+fractional-index Riesz sectors (α = 1, 3, 5, ... are half-integer
+in the EG convention). The distributional difficulties they identify
+for non-integer powers of p² are exactly the difficulties we'll face.
+
+---
+
+### VERIFIED SECTOR TABLE: R±(α) for α = −1, 0, 1, 2, 3, 4, 5
+
+Source: BGP Prop. 1.2.4, n = 4 (Minkowski R^{3,1}).
+
+**Definitions (BGP §1.2):**
+
+    γ(X) := −⟨X,X⟩ = t² − |x|²        (positive on timelike vectors)
+
+    For Re(α) > 4:
+    R±(α)(X) = C(α,4) γ(X)^{(α-4)/2}   on J±(0), zero elsewhere
+
+    C(α,4) = 2^{1-α} π^{-1} / [Γ(α/2) · Γ((α-2)/2)]
+
+    Extended to all α ∈ C by holomorphic continuation via □R±(α+2) = R±(α).
+
+**Normalization constants C(α,4):**
+
+    α=5:  C = 1/(6π²)      [Γ(5/2)=3√π/4, Γ(3/2)=√π/2]
+    α=4:  C = 1/(8π)        [Γ(2)=1, Γ(1)=1]
+    α=3:  C = 1/(2π²)       [Γ(3/2)=√π/2, Γ(1/2)=√π]
+    α=2:  C = 0             [Γ(0) = pole → exceptional]
+    α=1:  C = −1/(2π²)      [Γ(1/2)=√π, Γ(−1/2)=−2√π → NEGATIVE]
+    α=0:  R±(0) = δ₀        [double pole in denominator]
+    α=−1: defined by continuation: R±(−1) = □R±(1)
+
+**Kernel on I±(0) (open interior of the causal cone):**
+
+    R±(5)|_{I±} = γ^{1/2} / (6π²)       smooth, grows mildly
+    R±(4)|_{I±} = 1/(8π)                 CONSTANT on the entire cone
+    R±(3)|_{I±} = γ^{-1/2} / (2π²)      singular at light-cone boundary C±
+    R±(2)|_{I±} = 0                      supported ON C± only (Huygens)
+    R±(1)|_{I±} = −γ^{-3/2} / (2π²)     strongly singular at C±, NEGATIVE
+
+Note the sign flip at α=1: C(1,4) < 0 because Γ(−1/2) < 0.
+
+**The table:**
+
+| α | Deg | □-recursion | Support | C±(0) behavior | ω=0 shadow | Except.? |
+|----|-----|-------------|---------|----------------|------------|----------|
+| −1 | −5 | □R±(1)=R±(−1) | J±(0) | defined by cont. | r⁻⁴ | No |
+|  0 | −4 | □R±(2)=δ₀ | {0} | = δ₀ | δ(x) | YES |
+|  1 | −3 | □R±(3)=R±(1) | J±(0) | γ⁻³/² singular | r⁻² | No |
+|  2 | −2 | □R±(4)=R±(2) | C±(0) | ON the cone | 1/r | YES |
+|  3 | −1 | □R±(5)=R±(3) | J±(0) | γ⁻¹/² singular | ln(r/r₀) | No* |
+|  4 |  0 | □R±(6)=R±(4) | J±(0) | constant 1/(8π) | r | No |
+|  5 | +1 | □R±(7)=R±(5) | J±(0) | γ¹/² → 0 | r²ln(r/r₀) | No* |
+
+*Lorentzian-regular; Euclidean-critical (static shadow has log from
+Γ((3−α)/2) pole at α=3,5 in d=3).
+
+**Deg** = homogeneity degree α−4 under dilation X → λX.
+**Support**: J± = closed causal cone; C± = light cone; {0} = origin.
+**Except.?**: whether α ∈ {even integers ≤ 2} (the BGP exceptional set for n=4).
+
+**Observations from the exact BGP data:**
+
+1. **R±(4) is a constant on its support.** Homogeneity degree 0. It is
+   the indicator function of the causal cone (up to normalization).
+   This is the ONLY sector that is scale-invariant.
+
+2. **R±(2) is the only sector with support on C±(0) alone** (Huygens
+   principle, n=4 specific). All other α > 0 non-exceptional sectors
+   fill the full causal cone J±(0). Newton's sector is structurally
+   unique: it propagates ON the light cone. All others propagate
+   INSIDE it.
+
+3. **The sign of C(α,4) alternates for odd-integer α.** C(3,4) > 0 but
+   C(1,4) < 0. This is from the Gamma function at negative half-integers:
+   Γ(−1/2) = −2√π, Γ(−3/2) = +4√π/3, Γ(−5/2) = −8√π/15, ...
+   The sign alternation is a mathematical fact, not a physical choice.
+
+4. **The logarithmic sectors (α=3,5) are Lorentzian-regular.** R±(3) is
+   a perfectly well-defined distribution with support on J±(0). The
+   log only appears in the ω=0 static shadow (Euclidean d=3 pole).
+   The Lorentzian family is cleaner than the static restriction suggests.
+
+5. **R±(−1) is obtained by applying □ to R±(1).** Since R±(1) is already
+   singular at C±(0), R±(−1) is even more singular. For α ≤ 0 the
+   distributions become increasingly derivative-like (differential
+   operators applied to δ₀ or singular cone distributions).
+
+---
+
+### Execution Plan: Two Parallel Tracks (2026-08-26)
+
+**Track A — Literature Reconnaissance (DO FIRST)**
+
+Survey what is already known. Five specific questions:
+
+1. **Exact convention and homogeneity.** Nail down the normalization of
+   R_α±, the relation □R_{α+2}± = R_α±, its dilation degree, Fourier
+   transform, and exceptional values. The family extends holomorphically
+   as distributions (goes back to Marcel Riesz's hyperbolic
+   Riemann-Liouville work) — don't reinvent this.
+
+2. **What actually happens below R₂⁺.** Determine R₁⁺, R₀⁺, R₋₁⁺, ...
+   distributionally. Identify when ordinary homogeneous kernels turn into
+   cone-supported or origin-supported distributions. This may substantially
+   modify the naive static r⁻², r⁻³, ... picture.
+
+3. **Conformal transformation law.** THE BIG ONE. Euclidean Riesz potentials
+   definitely have Kelvin/inversion transformation laws (our inversion
+   thought wasn't arbitrary). Need the corresponding statement — or proof
+   that there isn't one in the form we expect — for the forward Lorentzian
+   causal family.
+
+4. **Critical sectors and residues.** Track exactly where logarithms,
+   finite parts, δ/contact terms, and scale covariance enter. Substantial
+   mathematical literature on Lorentzian complex powers and residues may
+   give better machinery than treating every exceptional α manually.
+
+5. **Has anybody attached this hierarchy to gravitational phenomenology?**
+   Search broadly, but distinguish genuine causal Riesz-sector constructions
+   from generic "fractional gravity." A paper containing (−□)^s isn't
+   automatically doing what POT is doing.
+
+Search terms: Lorentzian Riesz distributions, Riesz potentials on
+Minkowski space, conformal inversion of causal Green functions, Kelvin
+transform hyperbolic operators, fractional powers of d'Alembertian,
+fractional wave equations, Bérest-Gindikin-Riesz, causal distributions
+analytic continuation, Marcel Riesz hyperbolic Riemann-Liouville,
+Lorentzian complex powers residues.
+
+**First milestone (concrete):**
+
+    Can we fill a verified table for R₋₁⁺, R₀⁺, R₁⁺, R₂⁺, R₃⁺, R₄⁺, R₅⁺?
+
+giving for each sector:
+- Homogeneity (dilation degree)
+- Causal support
+- □-recursion relation
+- Static shadow (ω = 0 restriction)
+- Exceptional/contact terms
+- Conformal behavior (known or unknown)
+
+If we can fill that table without hand-waving, we know whether there is
+a lower-sector Riesz story worth pursuing.
+
+**Track B — Kleis Scratch Model**
+
+Start with the deliberately minimal static ansatz:
+
+    K̃(q) = A₁ q⁻¹ + A₂ q⁻² + A₃ q⁻³ + A₄ q⁻⁴
+
+Compute:
+- Sector ratios: K₁/K₂ = (A₁/A₂)q, K₃/K₂ = (A₃/A₂)/q
+  (UV/IR tendencies fall out immediately without meters)
+- α_eff(q) = −d ln|K̃| / d ln q  for the four-sector model
+- Whether the hierarchy gives clean monotone crossovers, multiple
+  transition regions, sign-sensitive cancellations, or pathologies
+
+Use symbolic coefficient ratios A₁:A₂:A₃:A₄ — do NOT fit experimental
+data yet. Ask structural questions first.
+
+Kleis should explicitly distinguish three predicates:
+- StaticShadow(α) — the ω = 0 restriction
+- CausalSector(α) — the full Lorentzian distribution
+- ConformalPair(α, β) — CONJECTURE ONLY: α + β = 6?
+
+The last one must NOT be used to prove anything until Track A or an
+independent derivation establishes it. Protect against accidentally
+turning the static observation into a hidden premise.
+
+**New observation — dimensional consistency of coefficients:**
+
+Different R_α have different homogeneities, so the A_α cannot all
+carry the same dimension. The ratios A_{α+1}/A_α must compensate
+this difference. These ratios may be precisely where a physical
+crossover parameter eventually enters. Look here BEFORE invoking l_P,
+particle masses, AU, kpc, or anything else. If POT eventually selects
+metric scale, these coefficient relations might tell us how the
+conformal hierarchy acquires physical scale after scale selection.
+
+Then repeat with:
+- Full Lorentzian variable p = (ω, q) and actual causal Riesz normalization
+- h_eff(p) instead of α_eff(q)
+
+**Hard rule — UPDATED by conformal audit (twice):** The phrase
+"conformal pairing" was underspecified. Three distinct operations exist:
+KernelInversion (α↦8−α), DistributionPullback (α↦−α, flips ±),
+ConformalShadow (α↦4−α). See "THREE DISTINCT OPERATIONS" section above.
+Do NOT encode any single pairing as "the" conformal law. Encode all
+three as separate named operations and keep ConformalPair empty.
+
+**New primary direction: Riesz–Picard–Lefschetz bridge.** The conformal
+pairing question is now deprioritized. The more structural question is
+whether the Bernstein–Sato polynomial of γ reproduces the exceptional
+α-sequence, and whether R+ vs R− are distinct boundary-value cycles
+around the complexified quadric γ_C = 0. See "Riesz–Picard–Lefschetz
+Bridge" section above.
+
+**Success criterion — UPDATED:** The original criterion (consistent UV/IR
+structure) still applies, but the Riesz–PL bridge adds a stronger one:
+if Q_PL1 and Q_PL2 align (B-S roots = exceptional Riesz sectors), that
+connects the hierarchy paper to Volume XII structurally. If all four
+Q_PL questions align, the Riesz hierarchy and PL machinery are two
+descriptions of the same analytic-continuation geometry — that is a
+paper in itself.
+
+### Prerequisites Before Writing
+
+**Literature (completed 2026-08-26):**
+
+- [x] **Convention and normalization:** BGP is standard. R̂±(α) ∝ (p²)^{−α/2}.
+      POT index = BGP index. No offset needed.
+- [x] **What happens below R₂:** R±(1) exists with (p²)^{−1/2} multiplier.
+      R±(0) = δ₀. R±(−k) are differential operators. UV/IR crossover at α=0.
+- [x] **Conformal inversion:** CORRECTED TWICE.
+      First correction (kernel-only): α ↔ 8−α, midpoint R₄.
+      Second correction (distributional audit): α ↔ 8−α is NOT a
+      distributional law — it omits the Jacobian. Three distinct operations:
+      KernelInversion (α↦8−α), DistributionPullback (α↦−α, flips ±),
+      ConformalShadow (α↦4−α). "Conformal pairing" was underspecified.
+      ConformalPair predicate remains empty.
+- [x] **Critical sectors:** Logarithmic sectors (α=3,5) are Lorentzian-regular,
+      Euclidean-critical. The Lorentzian family is cleaner than the static shadow.
+- [x] **Prior phenomenological work:** Active fractional gravity literature
+      (Calcagni, Giusti, Anselmi 2024-2026). POT differs by using a DISCRETE
+      sector hierarchy vs. a single fractional operator. Fakeon prescription
+      may be needed for odd-α Fourier transforms.
+
+**Literature (still open — conformal, deprioritized):**
+
+- [ ] Wavefront set preservation under sector summation R₁ + R₂
+- [x] Full distributional pullback of Lorentzian inversion — RESOLVED:
+      α ↦ −α (not 8−α). Jacobian γ^{-4} shifts the exponent. Flips ±.
+- [ ] Determine which conformal action applies to a causal integral
+      operator K: φ → Kφ (kernel + field weights, not kernel alone)
+- [ ] Contact terms at exceptional α under DistributionPullback
+      (C(α,4)/C(−α,4) ratio diverges when −α is exceptional)
+
+**Literature (Riesz–PL bridge):**
+
+- [x] Q_PL1: b_γ(s) = (s+1)(s+2) for n=4. DONE.
+      Derived from Δf^{s+1} = 4(s+1)(s+n/2)f^s for nondegenerate quadric.
+      Encoded and verified in theories/pot_riesz_bgp_sectors.kleis (9 checks).
+- [x] Q_PL2: Roots reproduce exceptional set. DONE.
+      s = (α−4)/2 maps roots s=−1,−2 to α=2,0. □-recursion α↦α−2
+      generates {2,0,−2,−4,...} = BGP exceptional set exactly.
+      Verified against is_exceptional() in Kleis (42 total checks pass).
+- [x] Q_PL3: Monodromy of complexified quadric. DONE.
+      A₁ singularity, μ=1 (one vanishing cycle δ ≅ S³).
+      ⟨δ,δ⟩ = χ(S³) = 0. T = id on H₃(F) ≅ ℤ.
+      B-S roots s=−1,−2 → eigenvalues exp(−2πi·s) = 1,1. ✓ Consistent.
+      Topological monodromy trivial; analytic structure non-trivial.
+- [x] Connection between B-S roots and monodromy eigenvalues. DONE.
+      Integer B-S roots ⟹ unipotent monodromy (eigenvalue 1).
+      Verified via Malgrange–Kashiwara theorem for the A₁ case.
+- [x] Q_PL4a: R±(α) = Φ_{α/2}±(Q) for all α. DONE.
+      Gårding/Berest tube-domain construction. Parameter match λ=α/2.
+      Normalization N(α)≡1 by Liouville (holomorphic, 2-periodic, N(0)=1).
+      TubeRep promoted from quarantined to proved in Kleis. 50 checks pass.
+- [ ] Q_PL4b' substep (i): Identify the exact relative homology group
+      H_*(X,A) used in Berest's HPL construction. (Berest, ABG.)
+- [ ] Q_PL4b' substep (ii): Trace Gårding tube contour η∈Γ± into
+      Petrovsky cycle σ±*(x) via deformation. (ABG I/II, Pham.)
+- [ ] Q_PL4b' substep (iii): Action of time reversal x⁰→−x⁰ on
+      [σ±*]. Target: [σ+*] ↔ [σ−*]. (ABG, Mizera/Mastrolia.)
+
+**Kleis (to do — conformal, deprioritized):**
+
+- [ ] Encode ALL THREE pairings (KernelInversion, DistributionPullback,
+      ConformalShadow) as distinct operations — not as ConformalPair axioms
+- [ ] Compute C(α,4)/C(−α,4) normalization ratios for pullback
+
+**Kleis (to do — α_eff and sector ratios):**
+
+- [ ] α_eff(q) for static four-sector model (symbolic coefficients)
+- [ ] Sector ratio crossover structure
+- [ ] Causal compatibility of R₁⁺ + R₂⁺ sum
+- [ ] Lorentzian h_eff(p) and comparison with static α_eff(q)
+- [ ] Dimensional consistency of A_{α+1}/A_α coefficient ratios
+
+**Kleis (to do — Riesz–PL bridge, PRIMARY):**
+
+- [x] Encode b_γ(s) = (s+1)(s+2) — DONE (9 verified checks)
+- [x] Verify root-to-exceptional-sector correspondence — DONE
+- [ ] Encode monodromy data (Q_PL3) if tractable
+- [ ] Connect to existing Volume XII structures (K-factorization,
+      intersection numbers, Stokes jumps)
+
+### Status — UPDATED (2026-08-26, fourth update: full chain + conceptual correction)
+
+**The Riesz–Picard–Lefschetz bridge is COMPLETE. Full chain established.**
+
+**Completed:**
+1. The sector table is filled and frozen (Q1–Q2, 33 BGP checks pass)
+2. The conformal question is resolved as three-way split (Q3)
+3. The logarithmic sectors are Lorentzian-regular (Q4)
+4. The relationship to fractional gravity is clear (Q5)
+5. Q_PL1: b_γ(s) = (s+1)(s+2) for n=4
+6. Q_PL2: roots reproduce BGP exceptional set exactly
+7. Q_PL3: A₁ singularity, μ=1, monodromy T=id
+8. Q_PL4a: R±(α) = Φ_{α/2}±(Q) by Gårding/Berest, N(α)≡1 by Liouville
+9. Q_PL4b': T± = σ±*(x) by Berest eq. 3.16–3.23; [σ+*] ↔ [σ−*] under
+   time reversal (Gårding tube prescription IS Petrovsky cycle construction)
+10. CONCEPTUAL CORRECTION: the hierarchy is conformal (no ruler); α labels
+    homogeneity, not distance; scale selection is a separate mechanism
+
+**50 Kleis checks pass** (33 BGP + 9 B-S + 5 monodromy + 3 tube rep).
+
+**FULL ESTABLISHED CHAIN:**
+
+    γ_C = 0  →  b_γ(s) = (s+1)(s+2)  →  exceptional set {2,0,−2,...}
+             →  R±(α) = Φ_{α/2}±(Q)   (tube-domain boundary values)
+             →  [σ±*] ∈ H₃(CP³\Ξ*, X*\(X*∩Ξ*))  (Petrovsky cycles)
+             →  [σ+*] ↔ [σ−*] under time reversal
+
+This is a paper-level result connecting the Riesz sector hierarchy
+to the Volume XII KQ architecture.
+
+**Conceptual framing (corrected):**
+
+POT does not say "here are special laws for different sizes."
+It says: HERE IS ONE CONFORMAL CAUSAL HIERARCHY. The deeper
+structure is: projective characteristic geometry + homogeneity +
+causal orientation + analytic continuation. No ruler.
+
+Scale selection — which sectors become observable at which momentum
+transfer — is a separate physical problem, not part of the hierarchy
+itself. The "microscopic" label was premature.
+
+**Next directions:**
+- Write the paper (the chain is the paper)
+- The conformal three-way split belongs in a separate note, not here
+- Scale selection (α → L) is a distinct investigation
+- Relationship to Volume XII: explicit KQ factorization dictionary
+
+---
+
+## Compiled Bellman Controller + Book Voice Rewrite
+
+## Current State (2026-08-20)
 
 ### Phase Summary
 
@@ -8,171 +2977,280 @@
 |-------|-------------|--------|
 | 1 | Canonical semantic foundation | COMPLETE AND FROZEN |
 | 2 | K1_exact controller audit | COMPLETE |
-| 3 | K2_exact construction | NEXT |
+| 3 | K2_exact construction | COMPLETE |
+| 4 | Full Krylov chain K1–K5, compiled A₅ | COMPLETE |
+| 5 | K5 non-emptiness (A₄⊊A₅) | PROVEN |
+| 6 | A₆ compilation | IN PROGRESS (C generated, not wired) |
 
-### Validated Executable Loop
+### Compiled Bellman Controller (Γ₉* / A₅)
 
-```
-canonical state
-  → K1_exact
-  → extracted action witness
-  → canonical After
-  → TerminalWin confirmed
-```
-
-### Phase 2 Audit Results (all pass)
-
-| Test | Scenario | Witness |
-|------|----------|---------|
-| 1 | Placement road win | target=12, piece=1 |
-| 2 | Spread road win | src=2, dir=0, k=1, d1=1 |
-| 3 | Flat-count win | target=15, piece=3 |
-| 4 | Opponent immediate-win detection | target=12, piece=2 (Black road) |
-| 5 | Canonical successor replay | After + TerminalWin confirmed |
-
-### Solver Corrections (in `src/solvers/z3/backend.rs`)
-
-Three semantic fixes applied during Phase 2:
-
-1. **Positive-polarity existential skolemization** — nested existentials in K1_exact
-   were invisible as bound Z3 variables. Added `skolemize_exists` flag to expose
-   them as free constants for witness extraction. Does not change satisfiability.
-
-2. **Polarity tracking under negation and implication** — `negation_depth` field
-   prevents skolemization of existentials under odd negation depth.
-   Ensures `¬(∃x. P(x)) ≡ ∀x. ¬P(x)` remains sound.
-
-3. **Existential where-clause conjunction** — fixed `∃x where C(x). P(x)` from
-   incorrect implication `C(x) ⟹ P(x)` to correct conjunction `C(x) ∧ P(x)`.
-   This fix benefits all Kleis theories, not just Tak.
-
-### Architecture (single canonical foundation)
+The Bellman feedback law is compiled to native C via:
 
 ```
-tak4_full_semantics.kleis (SINGLE SEMANTIC AUTHORITY)
-    ├── Layers 1-4: Frozen transition kernel (tak4-transition-kernel-v1)
-    ├── Layer 5: TerminalWin (operations + axioms)
-    ├── Layer 6: Define-based state views (syntactic expansion, no MBQI)
-    └── Layer 7: K1_exact(p) ⟺ ∃a. Legal(a) ∧ TerminalWin(After(s,a), p)
+Kleis theory → bellman_k{n}.c → WASM → wasm2c → k_mono_a{n}.c → semantic_mcp_c
 ```
 
-### Frozen Tags
+The live binary (`bellman_compiled/semantic_mcp_c`, 2MB) serves `query_move`
+over MCP JSON-RPC. It evaluates the full A₅ attractor in pure C enumeration
+with no Z3 at runtime.
+
+**Compilation pipeline tools:**
+- `gen_bellman.py` — generates C for each K-level
+- `build_level.sh` — compiles C → WASM → decompile → monomorphize
+- `wire_level.py` — rewires semantic_mcp.c to use new level
+- `check_flat.py` — validates monomorphized output
+
+**Artifact status:**
+
+| Level | C source | WASM | Monomorphized | Wired into MCP |
+|-------|----------|------|---------------|----------------|
+| A3 | yes | 176K | k_mono_a3.c (2.8MB) | no |
+| A4 | yes | 545K | k_mono_a4.c (9.1MB) | no |
+| A5 | yes | 1.6MB | k_mono_a5.c (29MB) | **YES (live)** |
+| A6 | bellman_a6.c exists | no | no | no |
+
+### Match Results vs Tiltak
+
+Controller: `Semantic/Γ₉*` with A₅ attractor.
+Opponent: Tiltak MCTS at 10,000 nodes/move.
+
+15 match runs completed (Aug 1–2). All runs were interrupted before full
+100-game completion. Best available aggregates:
+
+| Run | Games | F₄ win rate | Bellman % of F₄ moves | Max K fired |
+|-----|-------|-------------|----------------------|-------------|
+| run14 | 36 | 52.8% | 10.7% | K5 |
+| run13 | 34 | 50.0% | 12.8% | K5 |
+| run15 | 1 | 100% | 21.7% | K6 |
+
+**Pattern:** As White, F₄ often MCTS-warms then lands a Bellman finishing
+ladder (K5→K4→K3→K2→K1). As Black, many games have 0 Bellman moves — pure
+MCTS — and Tiltak often wins. Bellman coverage is ~10–14% of total F₄ moves.
+
+**Not yet a clear beat over Tiltak.** The attractor catches positions late
+in the game but most early/mid-game play is MCTS fallback.
+
+### K5 Non-Emptiness (A₄⊊A₅)
+
+Proven in `K5_WITNESS_CORPUS.md` (2026-07-20):
+- Nine certified K5 placement witnesses (seed 42)
+- Straight-line fan exclusion UNSAT; bent-road certificates escape it
+- Tooling: `bad_fan_search.py`, `k5_independent_verify.py`
+
+### Two Controller Modes
+
+| Mode | Backend | Theory | Use |
+|------|---------|--------|-----|
+| Kleis/Z3 | `kleis theory-mcp` | `tak4_full_semantics_bv_v4.kleis` | Exact queries, development |
+| Semantic/Γ₉* | `bellman_compiled/semantic_mcp_c` | Compiled A₅ | Match play, real-time |
+
+`main.rs` selects via `--controller=semantic` flag. MAX_K_LEVEL=5 for Z3 path.
+
+---
+
+## Tak 5×5
+
+Complete theory stack (all files dated 2026-06-12):
+
+| File | Content | Status |
+|------|---------|--------|
+| `tak5_rules.kleis` | 25-cell board, adjacency, roads, win conditions | Complete |
+| `tak5_knowledge.kleis` | Feedback law v4, connectivity, bridges, capstone | Complete |
+| `tak5_bellman.kleis` | Z3-verified theorems on concrete boards (~30 theorems) | Complete |
+| `tak5_capstone_theorems.kleis` | Flatten win, wall asymmetry, bang-bang timing | Complete |
+| `tak5_topology.kleis` | Center dominance, betweenness hierarchy, D4 orbits | Complete |
+
+Match runner: `examples/games/tak_match/` (separate binary, `Position<5>`).
+
+**Not on the Krylov/compilation frontier.** No K-shell compilation, no paper.
+The 5×5 work is a finished "Strategy as Theorem" executable stack.
+
+---
+
+## Book: Projected Ontology
+
+### Pangram / Voice Rewrite (2026-08-18)
+
+**All prose flagged as 100% AI by Substack's Pangram 4 detector.**
+
+After exhaustive testing (lexical, discourse, token-level, full pipeline),
+the definitive finding is:
+
+> No post-processing pipeline can fool Pangram. The discourse structure —
+> how ideas are sequenced, how arguments build, how paragraphs are organized —
+> must originate from the human author. The signal is a holistic "neural
+> texture" analogous to a variational solution (brachistochrone): the global
+> shape of the text through information space carries the optimization
+> signature of the generating process.
+
+Humanizer pipeline built in `~/git/cee/llm-prose/pipeline.py` (4 phases:
+discourse restructuring → sentence transforms → GPT-2 de-optimization →
+apertium lexical transfer). Improves feature scores (2/12 → 9/12) but
+Pangram still detects 100% AI. Documented in `~/git/cee/llm-prose/FINDINGS.md`.
+
+**The book prose must be rewritten by the author.**
+
+### Chapter Status
+
+| Ch | Title | Print draft | Voice audited |
+|----|-------|------------|---------------|
+| 1 | Train to Wyndham | Written | false |
+| 2 | The Galactic Shadow | Written | false |
+| 3 | The Superconducting Thread | Written | false |
+| 4 | The Ghost in the Machine | Written | false |
+| 5 | The Theory That Was Never Divergent | Written | false |
+| 6 | The Turbulent Mirror | Written | false |
+| 7 | The Arithmetic Shadow | Partial (placeholders) | false |
+| 8 | The Scribe and the Sonata | Not written | false |
+| 9 | The Learning Projection | Not written | false |
+| 10 | The Verifier's Landscape | Not written | false |
+| — | What Survives (conclusion) | Not written | false |
+
+Quality gate: `theories/kleis_pot_book.kleis` — publication requires
+`all_voice_audited = true`. Substack draft for Ch10 at `docs/substack/ch10_draft.md`.
+
+---
+
+## Papers
+
+### Game / Strategy Papers (all have PDFs)
+
+| Paper | Topic | Date |
+|-------|-------|------|
+| Strategy as Theorem (TTT worked example) | Bellman-invariant methodology | Jun 2026 |
+| Discovering Compact Bellman Predecessors | Tak connectivity / rewrite algebra | Jul 2026 |
+| Complete Strategy Discovery for Tak 4×4 | K1–K6, compilation | Aug 2026 |
+| Bellman Pre-Image Iteration over QF_BV | TTT companion | Jul 2026 |
+
+### Recent POT / Physics Papers (Aug 2026)
+
+Conformal geometry, metric reconstruction, dimensional quotient,
+adjacent Riesz sectors, galactic gravity — cluster of ~6 papers.
+
+**NEW (2026-08-26):** Paper split — two separate Riesz papers:
+
+| Paper | File | Identity |
+|-------|------|----------|
+| Riesz Sector Hierarchy (static gravity) | `riesz_sector_hierarchy_paper.kleis` | R₂→R₃→R₄→R₅ phenomenology, transition scales, coherence, lensing. FROZEN except cross-refs. |
+| Analytic Geometry of Causal Riesz (new) | `riesz_analytic_geometry_paper.kleis` | B-S singularities, tube boundary values, Petrovsky cycles. Full chain. Architecture page done, prose next. |
+
+The hierarchy paper has a forward reference: "The analytic structure
+of the full causal Riesz family ... is developed separately (Atik 2026d)."
+The conformal-gravity comparison was also sharpened.
+
+The new paper reverses the ontological direction:
+  complex characteristic geometry → causal Lorentzian R±(α) → static shadows
+No conjectures.  All claims are literature theorems or verifiable combinations.
+
+### Other Active
+
+- Geometric Unity audit + epilogue
+- Picard-Lefschetz K-Q
+- α-stability coupling constants
+- Skolem and specs essay
+- Granite compiler essay
+
+---
+
+## Infrastructure
+
+### ADR-038: Deep Simplification Walker — ACCEPTED
+
+Fused `simplify_deep`: post-order walk, expand non-opaque, decompose
+∨∧∀∃, egg only on arithmetic leaves. Implemented in theory MCP.
+
+### ADR-039: BitVector Type System — PROPOSED
+
+Hybrid width inference for `BitVec(n)`. Phases: `bvconst` rule → width
+propagation → quantifier parsing → LSP. Not yet implemented.
+
+### Egg Simplify
+
+Now a default feature in `Cargo.toml`. Manual chapters 27–28 updated
+to document `simplify` / `simplify_deep` MCP tools (9 → 11 tools).
+
+---
+
+## TTT Bellman-BV
+
+Active companion validation: derive readable TTT strategy via
+Bellman-Krylov on BitVec9, QF_BV, `simplify_deep`. Plan at
+`docs/plans/ttt_bellman_plan.md`. Paper compiled (PDF Jul 25).
+
+---
+
+## IMMEDIATE NEXT STEPS
+
+### Option D (ACTIVE): BV Bellman Saturation Experiment
+
+**Plan:** `docs/plans/bv_bellman_saturation.md`
+
+Theoretical work testing two hypotheses:
+1. The Bellman feedback law for Tak 4x4 saturates (A_{N+1} = A_N for some N*)
+2. Intelligence is finding the representation in which saturation becomes visible
+
+Build a Python BV expression engine that formulates the COMPLETE Tak 4x4
+Bellman iteration as pure bitvector arithmetic (no ITE, no quantifiers, no
+gotos), iterates levels with algebraic simplification between each, and
+measures whether formula size saturates.
+
+**Non-negotiable:** No heuristics, no shortcuts, no undeclared assumptions.
+Full game rules (stacks, spreads, walls, all winning conditions). Every
+simplification rule is a provable BV algebraic identity.
+
+**Files:** `examples/games/tak4_match/partial_eval/bv_expr.py`, `bv_tak4.py`, `bv_iterate.py`
+
+**Background:** Previous C partial evaluator (`partial_eval.py`, `iterate.py`)
+showed ~3x growth per Bellman level because opaque C functions prevented
+algebraic simplification. The BV representation makes all operations explicit
+as bitvector arithmetic, enabling branch elimination via BV contradictions.
+
+### Option A: Complete A₆ compilation
+- Monomorphize `bellman_a6.c` → `k_mono_a6.c`
+- Wire into `semantic_mcp.c`
+- Run 100-game match suite to completion
+- Measure if A₆ improves Bellman coverage / win rate
+
+### Option B: Improve Bellman coverage
+- Current ~10–14% coverage means most play is MCTS fallback
+- Investigate why Black-as-F₄ rarely enters attractor
+- Earlier frontier detection (warmup ply tuning)
+
+### Option C: Book voice rewrite
+- Author rewrites chapters in own voice
+- Agent assists with structure, math formatting, verification
+- Each chapter must pass Pangram before `chN_voice_audited = true`
+
+---
+
+## Key Files
+
+| File | Purpose |
+|------|---------|
+| `examples/games/tak4_full_semantics_bv_v4.kleis` | Canonical 4×4 BV theory (11,906 lines) |
+| `examples/games/tak4_match/src/main.rs` | Match runner (1,283 lines, dual-mode) |
+| `examples/games/tak4_match/bellman_compiled/` | Compiled controller (C, WASM, semantic MCP) |
+| `examples/games/tak5_knowledge.kleis` | 5×5 feedback law |
+| `examples/games/tak_match/src/main.rs` | 5×5 match runner |
+| `theories/kleis_pot_book.kleis` | Book quality gate |
+| `output/projected_ontology_print.typ` | Book print file |
+| `~/git/cee/llm-prose/pipeline.py` | Humanizer pipeline |
+| `docs/plans/bv_bellman_saturation.md` | BV Bellman saturation experiment plan |
+| `examples/games/tak4_match/partial_eval/bv_*.py` | BV Bellman saturation engine (Python) |
+
+## Frozen Tags
 
 | Tag | Content | Validation |
 |-----|---------|------------|
 | `tak4-transition-kernel-v1` | LegalMove + After | Gate sequence verified |
-| `tak4-k1-exact-v1` | K1_exact + state views | 8-gate construction + 5-audit end-to-end |
+| `tak4-k1-exact-v1` | K1_exact + state views | 8-gate + 5-audit end-to-end |
 
----
-
-## IMMEDIATE NEXT STEP: Phase 3 — K2_exact
-
-### Definition
-
-```
-K2_exact(p) = ∃a. LegalMove(a) ∧ ∀r. LegalMove(opp, r) ⟹ A₁(After(After(s,a), r))
-```
-
-where `A₁ = TerminalWin ∪ K1_exact`.
-
-### Methodology: Eight-Gate Validation Sequence
-
-Preserve the layered view architecture. Each gate is independently testable.
-
-| Gate | Target | Description |
-|------|--------|-------------|
-| 1 | Player successor views | Define After_player_view — surface/depth/reserve expressions for s' = After(s, a). Validate against frozen After for both placement and spread. |
-| 2 | Opponent successor views | Define After_opponent_view — surface/depth/reserve expressions for s'' = After(s', r). Validate against frozen After on s'. |
-| 3 | A₁ views | Define A1_view(p, ...) = terminal_win_view(...) ∨ K1_exact_view(...) over successor-of-successor expressions. |
-| 4 | Placement responses | Verify A₁ holds for concrete placement responses on a known K2 state. |
-| 5 | Spread responses | Verify A₁ holds for concrete spread responses on a known K2 state. |
-| 6 | Universal response aggregation | ∀r. Legal(r) ⟹ A₁(After(s', r)) — full opponent quantification. |
-| 7 | K₂ witness extraction | K2_exact(p) satisfiable on a constructed state; extract winning action. |
-| 8 | Canonical replay | Replay extracted action through After; verify opponent cannot escape A₁. |
-
-### Gate 1 Scope (narrow)
-
-Define and validate the player-successor state view alone:
-- Every surface, depth, and reserve expression representing s' = After(s, a)
-  must agree with the frozen After relation for both placement and spread witnesses.
-- Do NOT introduce the opponent quantifier or A₁ yet.
-- Only once Gate 1 equivalence is mechanically confirmed should Gate 2 compose
-  a second transition over those expressions.
-
-### Key Prediction
-
-The major obstacle will likely NOT be the universal quantifier itself.
-It will probably be efficient representation of the opponent response family.
-This is where the rewrite-generator algebra may re-enter — but only after
-K2_exact exists as an exact oracle against which any factorization is judged.
-
----
-
-## Discipline
-
-- Construct exact K2 over canonical semantics
-- Use layered views and the eight-gate validation sequence
-- Do NOT introduce semantic compression before K2_exact exists
-- Do NOT compress the response family before it is characterized exactly
-
----
-
-## Broader Pipeline
-
-```
-Canonical transition kernel                    ← DONE (frozen)
-        ↓
-TerminalWin                                    ← DONE
-        ↓
-K1_exact (persisted, player migrated)          ← DONE
-        ↓
-End-to-end controller audit (5 cases)         ← DONE
-        ↓
-K2_exact (eight-gate sequence)                ← NEXT
-        ↓
-K2_compact (compression theorem)
-        ↓
-Higher levels + saturation
-        ↓
-Full controller → Beat Tiltak
-```
-
-## What NOT to do
+## What NOT to Do
 
 - Do NOT modify the transition kernel (Layers 1-4) — FROZEN
-- Do NOT load tak4_legacy_bv.kleis in the controller — it is retired
-- Do NOT add language extensions for state abstraction — defines work
+- Do NOT load tak4_legacy_bv.kleis — it is retired
 - Do NOT use Python generators — everything stays in Kleis
 - Do NOT attempt MBQI-based encoding — use defines exclusively
-- Do NOT reference tak4_bv.kleis anywhere new — it is now tak4_legacy_bv.kleis
-- Do NOT build a monolithic K2 formula — use layered views
-- Do NOT compress before exact K2 exists
-
-## Key files (single semantic authority)
-
-- `examples/games/tak4_full_semantics.kleis` — THE canonical theory
-- `examples/games/tak4_match/src/main.rs` — controller (uses canonical theory)
-- `examples/games/tak4_legacy_bv.kleis` — historical artifact only
-- `docs/papers/tak4_strategy_paper.kleis` — paper
-- `src/solvers/z3/backend.rs` — Z3 backend with polarity-aware witness extraction
-
-## Technical notes
-
-### Define vs Operation encoding
-For predicates with many parameters and internal existentials, ALWAYS use
-`define` (syntactic expansion) rather than `operation + axiom` (MBQI-based).
-
-### material_invariant
-All test states for 4x4 Tak MUST satisfy:
-`sum(depths over 16 cells) + reserve(1) + reserve(2) = 30`
-Violating this causes Z3 to correctly DISPROVE the state — it is
-axiomatically impossible, not a solver failure.
-
-### Kleis structure name collision
-Structures with identically-named operations CANNOT coexist in the same
-.kleis file. Kleis declares all operations globally.
-
-## D₁ Validation (FROZEN — do not reopen)
-
-**Status: VALIDATED_STRONG** — Zero FP, zero replay failures, 5 classified FN.
-Confusion matrix: TP=177, TN=74, FN=5, FP=0.
+- Do NOT build monolithic formulas — use layered views
+- Do NOT add heuristics to the feedback law without a Z3-verified theorem
+- Do NOT edit book prose without author voice rewrite — Pangram will catch it
