@@ -12,70 +12,79 @@
 The scalar self-adjointness theorem is proved, the paper is published,
 and all broken links on `papers.html` are fixed (3 were missing, now resolved).
 
-### Fermionic Clifford Forcing — 2D CHAIN COMPLETE
+### Fermionic Clifford Forcing — 2D COMPLETE, 4D NEARLY COMPLETE
 
-**Main file:** `theories/pot_fermionic_clifford_forcing.kleis` (6/6 examples pass)
-**Supporting files:**
-- `theories/pot_f0_boost_classification.kleis` (8/8 examples pass — F-0a)
-- `theories/pot_f0b_intertwining.kleis` (3/3 examples pass — F-0b_trace)
-- `theories/pot_f0b_nat_intertwining.kleis` (10/10 examples pass — F-0b_nat)
+#### 2D: Cl(1,1) forced unconditionally (27 Z3 claims)
 
-**Result:** The admissible spinorial kernel structure forces Cl(1,1) in 2D.
-No Clifford algebra is assumed anywhere in the derivation chain.
+**Files:**
+- `theories/pot_fermionic_clifford_forcing.kleis` (6/6 — F-1 main)
+- `theories/pot_f0_boost_classification.kleis` (8/8 — F-0a)
+- `theories/pot_f0b_intertwining.kleis` (3/3 — F-0b_trace)
+- `theories/pot_f0b_nat_intertwining.kleis` (10/10 — F-0b_nat)
 
-**The complete chain:**
+**Chain:**
+  Green-kernel naturality → trace covector → (V*)^{CO₊(1,1)}={0}
+  → tr(A^μ)=0 → CH → A(ξ)²=q(ξ)I → Cl(1,1)
 
-  Green-kernel naturality (F-0b_nat, 8 Z3 claims)
-  → trace covector (F-0b_trace, 3 Z3 claims)
-  → (V*)^{CO₊(1,1)} = {0} (F-0a, 8 Z3 claims)
-  → tr(A^μ) = 0
-  → A(ξ)² = q(ξ)I (Cayley-Hamilton, analytic)
-  → {A^μ, A^ν} = 2η^{μν}I (coefficient matching)
-  → Cl(1,1)
+One cited ingredient: Green-hyperbolic uniqueness (Bär 2015).
 
-**F-0b_nat proof (the last piece that closed today):**
+#### 4D: A(ξ)² = ±q(ξ)I₄ forced (56 Z3 claims)
 
-  Step 1 (algebraic): Both sides: (g·D)(g·G±) = (g·G±)(g·D) = Id.  [Z3-VERIFIED]
-  Step 2 (geometric): Conformal transforms preserve causal support.  [Z3-VERIFIED]
-  Step 3 (analytic): Uniqueness of Green operators (Bär 2015).  [CITED]
+**Files:**
+- `theories/pot_f1w_counterexample.kleis` (12/12 — B⊕(-B) witness)
+- `theories/pot_f1w0_representation_classification.kleis` (25/25 — F-1W0)
+- `theories/pot_f1wb_intertwiner_classification.kleis` (19/19 — F-1Wb/c)
 
-The cited ingredient (Step 3) is a standard theorem for Green-hyperbolic
-operators on globally hyperbolic spacetimes.  Everything else is Z3-checked.
+**Chain:**
+  F-1W0: dim E=4 + Spin naturality + A≠0  ⟹  E = S_L ⊕ S_R
+    (CG parity: (1/2,1/2) needs opposite-chirality summands;
+     only (1/2,0)⊕(0,1/2) fits in dim 4)
 
-**Total Z3 verification count for the 2D program:** 27 claims across 4 files.
+  F-1Wa: V_C only in cross-chiral Hom ⟹ off-diagonal symbol
+    (immediate corollary of F-1W0)
+
+  F-1Wb: Schur multiplicity one ⟹ B=aσ, C=bσ̄
+
+  F-1Wb': Sym²(V) ∩ End(S_L) = {(0,0)} ⟹ σσ̄ = qI
+    (Weyl quadratic identity DERIVED from rep theory, not Clifford)
+
+  F-1Wc: det A = q² ⟹ (ab)²=1 ⟹ ab = ±1
+
+  **Result:** A(ξ)² = ±q(ξ)I₄, i.e., Cl(1,3) up to sign convention.
+
+**Counterexample:** B⊕(-B) shows determinant+tracelessness is
+insufficient without Spin naturality.  The counterexample is killed
+by F-1W0 (block-diagonal form is inadmissible).
+
+#### Remaining: F-1Wd (sign convention audit)
+
+The ± sign in A² = ±qI is a principal-symbol convention:
+  A → iA sends A²=qI to A²=-qI while det A is unchanged (i⁴=1).
+
+**Three possible outcomes:**
+1. Symbol convention already fixes it → F-1Wd disappears
+2. POT's q and σ₁ definitions make sign meaningful → need one more
+   structural input (spinor adjoint/reality condition?)
+3. Neither sign is physically distinguished → theorem states A²=εqI, ε=±1
+
+**Begin F-1Wd with a convention audit, not a Z3 search.**
+
+#### Total Z3 count: 83 claims across 7 files (2D + 4D combined)
 
 **Research map:**
+  F-0 (CLOSED, 2D) → F-1 (PROVED, 2D)
+  F-1W0 (PROVED) → F-1Wa (COROLLARY) → F-1Wb/c (PROVED) → F-1Wd (OPEN: convention)
 
-  F-0 (CLOSED, 2D) → F-1 (PROVED, 2D) → F-1W (OPEN, 4D)
+**Paper scope:** Both the 2D unconditional result and the 4D result
+(modulo sign) are now clean theorems.  A paper "kernel forces Clifford"
+is viable, with the 2D result as the cleaner headline and the 4D
+result as the stronger structural theorem using representation theory.
 
-**Remaining open problem:**
-
-1. **F-1W — Extension to 4D (genuinely separate from F-0):**
-   In 4D, CH is degree-4, so the 2D trick doesn't close.  The correct
-   target uses Weyl/chiral structure:
-
-   A(ξ) = ((0, B(ξ)), (C(ξ), 0))  with  BC = CB = q(ξ)I₂
-
-   Two sub-problems: (1) kernel forces chiral block structure,
-   (2) paired factorization follows from causal/determinant properties.
-   Neither is established; chirality may itself need to be derived.
-
-2. **Paper scope:** The 2D result is now a clean theorem:
-   "Kernel forces Clifford in 2D."  If F-1W closes, this becomes a
-   full paper ("kernel forces Clifford").  If not, the honest status is
-   "Clifford forced in the 2D Lorentzian model; 4D requires additional
-   structure (chiral block decomposition)."
-
-**WARNING:** Do NOT quantify over Scalar (ℝ) in theory MCP with many
-bilinearity axioms loaded — Z3 explodes (2.1GB log, 6GB memory).
-Also: the operation name `extract` collides with a Kleis internal;
-use `op_extract` instead.
-
-**Context:** The research direction emerged from a ChatGPT/Gemini exchange.
-ChatGPT correctly identified the key question as "does the kernel force
-Clifford?" not "can we derive the Dirac action?".  The methodology is the
-same as the scalar paper: ask what the kernel forces, not what structure
-would make the result work.
+**WARNINGS:**
+- Do NOT quantify over Scalar (ℝ) in theory MCP with many bilinearity
+  axioms loaded — Z3 explodes (2.1GB log, 6GB memory)
+- Operation name `extract` collides with Kleis internal; use `op_extract`
+- Universal quantifiers over OpTag poison Z3 model search; use concrete axioms
 
 ---
 
