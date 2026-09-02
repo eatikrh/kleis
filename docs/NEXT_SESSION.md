@@ -56,29 +56,67 @@ One cited ingredient: Green-hyperbolic uniqueness (Bär 2015).
 insufficient without Spin naturality.  The counterexample is killed
 by F-1W0 (block-diagonal form is inadmissible).
 
-#### Remaining: F-1Wd (sign convention audit)
+#### F-1Wd (sign relative to scalar q) — OPEN, FROZEN
 
-The ± sign in A² = ±qI is a principal-symbol convention:
-  A → iA sends A²=qI to A²=-qI while det A is unchanged (i⁴=1).
+Convention audit completed.  Results:
+- The i-convention ambiguity is ABSENT: POT uses coefficient-polynomial
+  convention (σ_m = homogeneous polynomial in ξ, no Fourier i).
+- The remaining ε in A²=εqI₄ is a genuine normalization question,
+  not a convention artifact.
+- The characteristic variety and determinant cannot distinguish ε=±1.
+- Over C, the two signs define isomorphic Clifford algebras.
 
-**Three possible outcomes:**
-1. Symbol convention already fixes it → F-1Wd disappears
-2. POT's q and σ₁ definitions make sign meaningful → need one more
-   structural input (spinor adjoint/reality condition?)
-3. Neither sign is physically distinguished → theorem states A²=εqI, ε=±1
+**Three possible resolutions (unchanged):**
+1. POT's scalar/fermionic convention already fixes ε → F-1Wd disappears
+2. Spinor adjoint/reality condition (b ~ ā) forces ab > 0 → ε = +1
+3. Neither sign physically distinguished → theorem states A²=εqI₄
 
-**Begin F-1Wd with a convention audit, not a Z3 search.**
+**Decision: freeze F-1Wd open and write the paper.**
+The hard question — whether Clifford algebra emerges at all — is answered.
+The remaining sign is a boundary condition on the theory, not the main theorem.
 
 #### Total Z3 count: 83 claims across 7 files (2D + 4D combined)
 
 **Research map:**
   F-0 (CLOSED, 2D) → F-1 (PROVED, 2D)
-  F-1W0 (PROVED) → F-1Wa (COROLLARY) → F-1Wb/c (PROVED) → F-1Wd (OPEN: convention)
+  F-1W0 (PROVED) → F-1Wa (COROLLARY) → F-1Wb/c (PROVED) → F-1Wd (OPEN: frozen)
 
-**Paper scope:** Both the 2D unconditional result and the 4D result
-(modulo sign) are now clean theorems.  A paper "kernel forces Clifford"
-is viable, with the 2D result as the cleaner headline and the 4D
-result as the stronger structural theorem using representation theory.
+#### Literature survey completed
+
+**Closest prior art: Audretsch-Lämmerzahl (1988, 1993)**
+- They derive Clifford from operational principles: well-posed Cauchy,
+  superposition, finite propagation, probability conservation → first-order
+  hyperbolic system; then uniqueness of null cone + two helicities +
+  unique mass shell → Clifford/Dirac.
+- Key distinction: A-L ASSUME uniqueness of null cone operationally.
+  POT DERIVES the unique characteristic cone from Spin representation
+  theory (F-1W0 → F-1Wa/b → determinant → A²=εqI).
+
+**Novelty (conservative claim):**
+We have not found this theorem stated in forcing form in the literature.
+The representation-theoretic ingredients (CG decomposition, Schur lemma,
+Sym² analysis) are standard; the synthesis as a forcing chain from kernel
+geometry is what appears new:
+  causal kernel → natural extracted symbol → fiber classification
+  → multiplicity-one → quadratic Clifford relation.
+
+**Other comparisons:**
+- Standard spin geometry (Lawson-Michelsohn, Bär): ASSUMES Clifford as
+  the definition of Dirac-type operators. Our direction is reversed.
+- Hehl-Obukhov-Rubilar (2004): no-birefringence → Riemannian metric.
+  Same logical family as A-L, different domain (premetric electrodynamics).
+- D'Ariano-Perinotti (2013): Dirac from QCA principles. Different axioms.
+- Harvey-Tremblay (2026): geometric probability → 4D + Dirac. Preprint.
+
+#### Next step: WRITE THE PAPER
+
+**Paper scope:** "Kernel forces Clifford" — two theorems:
+- 2D: unconditional Cl(1,1) from kernel naturality + conformal structure
+- 4D: Cl(1,3) up to sign from Spin representation theory + det = q²
+
+The fermionic notation in `pot_fermionic_clifford_forcing.kleis` has been
+cleaned: operator written as D = A^μ ∇_μ + ... (coefficient convention,
+no unexplained i), consistent with σ₁(D)(ξ) = A^μ ξ_μ.
 
 **WARNINGS:**
 - Do NOT quantify over Scalar (ℝ) in theory MCP with many bilinearity

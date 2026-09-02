@@ -14,25 +14,32 @@
 // hypotheses, then the gamma matrices are DERIVED, not imported.
 //
 // STATUS:
-//   F-1 proved in 2D from TWO hypotheses (tracelessness + determinant).
-//   No irreducibility needed.  Short analytic proof; six Z3-checked
-//   consequences.
+//   2D: PROVED.  Cl(1,1) forced unconditionally from kernel structure.
+//     27 Z3 claims across 4 files.  One cited ingredient (Green-
+//     hyperbolic uniqueness, Bär 2015).  No Clifford assumed anywhere.
 //
-//   F-0 CLOSED in 2D.  Decomposition:
-//     F-0a        (V*)^{CO₊(1,1)} = {0}.  Z3-VERIFIED (8 claims).
-//     F-0b_trace  tr(ρAρ⁻¹) = tr(A) ⟹ c transforms as ordinary
-//                 conformal covector.  Analytically proved, 3
-//                 Z3-checked instances.
-//     F-0b_nat    E(g·K) = g·E(K).  PROVED via Green-hyperbolic
-//                 uniqueness (Bär 2015).  Z3-VERIFIED (10 claims,
-//                 both sides of Green identity).
-//                 See theories/pot_f0b_nat_intertwining.kleis.
+//   4D: PROVED (modulo sign).  A(ξ)² = ε q(ξ) I₄, ε = ±1.
+//     56 Z3 claims across 3 files.  Spin representation theory
+//     selects the Dirac fiber, restricts the symbol to two Weyl
+//     intertwiners, and the determinant normalizes the product.
+//     Clifford structure forced up to the sign of the quadratic form.
 //
-//   The 2D derivation chain is COMPLETE:
+//   F-1Wd (sign relative to scalar q): OPEN.
+//     The i-convention ambiguity is absent (POT uses coefficient-
+//     polynomial convention).  The remaining ε is a genuine
+//     normalization question, not a convention artifact.
+//
+//   Total: 83 Z3 claims across 7 files (2D + 4D combined).
+//
+//   2D chain:
 //     Green-kernel naturality → trace covector → (V*)^{SO₊(1,1)}={0}
 //     → tr(A^μ)=0 → A(ξ)²=q(ξ)I → Cl(1,1).
 //
-//   Extension to 4D is open.
+//   4D chain:
+//     dim E=4 + Spin naturality → E=S_L⊕S_R (F-1W0)
+//     → off-diagonal symbol (F-1Wa) → B=aσ, C=bσ̄ (F-1Wb)
+//     → σσ̄=qI from Sym² (F-1Wb') → det A=q² forces (ab)²=1 (F-1Wc)
+//     → A²=±qI₄.
 //
 // DEPENDENCIES:
 //   pot_action_from_projection.kleis   (scalar self-adjointness theorem)
@@ -51,19 +58,27 @@ import "stdlib/prelude.kleis"
 //
 //   Riesz kernel → Box_g - U → self-adjoint → action
 //
-// For fermions, the Dirac operator D = iγ^μ D_μ - m is first-order.
-// Its principal symbol σ₁(D)(ξ) = γ^μ ξ_μ satisfies:
+// For fermions, the Dirac operator D = A^μ ∇_μ + (lower order) is
+// first-order.  Using POT's declared coefficient-polynomial convention
+// for principal symbols (σ_m = homogeneous polynomial in ξ, no Fourier i):
 //
-//   (γ^μ ξ_μ)² = g^{μν} ξ_μ ξ_ν · I
+//   σ₁(D)(ξ) = A^μ ξ_μ = A(ξ).
 //
-// by the Clifford algebra relation {γ^μ, γ^ν} = 2g^{μν}I.
+// CONVENTION NOTE: Some physics texts write D = iγ^μ ∂_μ − m, which
+// places an i in front of the coefficient matrices.  Under the
+// coefficient-polynomial convention, that would give σ₁ = iγ^μ ξ_μ,
+// not γ^μ ξ_μ.  To maintain consistency with the scalar sector
+// (where σ₂(□_g) = g^{μν} ξ_μ ξ_ν = q(ξ), no extra factor), we
+// write the first-order operator without an explicit i and define
+// A^μ as the literal coefficient matrices of ∂_μ.
 //
-// But in the POT program, we cannot ASSUME the Clifford relation.
+// The standard Clifford relation {A^μ, A^ν} = 2g^{μν}I then gives
+// A(ξ)² = q(ξ)·I.  But in the POT program, we cannot ASSUME this.
 // We must ask: does the kernel structure FORCE it?
 //
 // The analogous derivation chain would be:
 //
-//   fermionic kernel → A^μ ξ_μ → A(ξ)² = q(ξ)I → Clifford → Dirac
+//   fermionic kernel → A^μ ξ_μ → A(ξ)² = εq(ξ)I → Clifford
 //
 // Three possible outcomes:
 //   A. FORCED:           POT derives Clifford/Dirac structure
@@ -466,64 +481,97 @@ example "F1-2D-6: A0*A1 + A1*A0 = 0 (expanded)" {
 
 
 // =============================================================================
-// PART 3: EXTENSION TO 4 DIMENSIONS (OPEN)
+// PART 3: EXTENSION TO 4 DIMENSIONS — PROVED (modulo sign)
 // =============================================================================
 //
-// For 4×4 matrices (the physical case), Cayley-Hamilton gives a degree-4
-// polynomial, not degree-2.  So the pencil-level CH argument does NOT
-// directly force A(ξ)² = q(ξ)I.
+// THEOREM (F-1W, 4D):
+//   Let E be a 4-dimensional complex Spin⁺(1,3)-module admitting a
+//   nonzero Spin-equivariant linear map A : V_C → End(E), with
+//   det A(ξ) = q(ξ)².  Then:
 //
-// KEY DIFFERENCE FROM 2D:
-//   In 2D, CH for traceless matrices gives M² = -det(M)·I.
-//   This IS the Clifford condition — it falls out for free.
-//   In 4D, CH gives a degree-4 relation.  The condition A(ξ)² = q(ξ)I
-//   is degree-2, strictly stronger than what CH provides.
+//     A(ξ)² = ε q(ξ) I₄,    ε = ±1.
 //
-// The hypotheses
-//   tr A(ξ) = 0,   det A(ξ) = q(ξ)²,   irreducibility
-// are likely TOO WEAK.  A determinant fixes the product of four
-// eigenvalues; it does not force the spectrum to be
-//   {+√q, +√q, -√q, -√q}
-// with the required minimal polynomial.  There is vastly more
-// matrix-pencil freedom in 4×4.
+// The degree-four minimal-polynomial problem collapses to degree two.
 //
-// THE 4D BOTTLENECK:
-//   What property of the causal kernel reduces the minimal polynomial
-//   from degree four to degree two?
+// PROOF CHAIN (56 Z3 claims across 3 files):
 //
-// --- The Weyl/chiral route (F-1W) ---
+//   F-1W0 (representation classification — 25 Z3 claims):
+//     dim E = 4 + nonzero equivariant symbol ⟹ E ≅ S_L ⊕ S_R.
+//     Proof: CG parity rule — V_C = (1/2,1/2) requires summands of
+//     opposite chirality parity.  Only (1/2,0) ⊕ (0,1/2) fits in dim 4.
+//     All irreducible 4D reps and same-chirality reducibles are excluded.
+//     See: pot_f1w0_representation_classification.kleis
 //
-// In 4D Weyl form, the Dirac γ-matrices are OFF-DIAGONAL:
+//   F-1Wa (off-diagonal symbol — corollary of F-1W0):
+//     V_C occurs only in Hom(S_R, S_L) ⊕ Hom(S_L, S_R), not in
+//     End(S_L) or End(S_R).  Therefore A(ξ) is off-diagonal:
+//       A(ξ) = ((0, B(ξ)), (C(ξ), 0)).
 //
-//   γ^μ = ( 0       σ^μ   )
-//          ( σ̄^μ     0     )
+//   F-1Wb (multiplicity one — 19 Z3 claims):
+//     dim Hom_Spin(V_C, Hom(S_R, S_L)) = 1 by Schur's lemma.
+//     Therefore B = a·σ, C = b·σ̄ with a, b ∈ C.
+//     See: pot_f1wb_intertwiner_classification.kleis
 //
-// and the relevant identity is CROSS-BLOCK:
+//   F-1Wb' (Weyl quadratic identity — DERIVED, not assumed):
+//     σ(ξ)σ̄(ξ) ∈ End(S_L) is quadratic in ξ.
+//     Sym²(1/2,1/2) = (0,0) ⊕ (1,1), End(S_L) = (0,0) ⊕ (1,0).
+//     Common irreducible: (0,0) only.  Therefore σσ̄ = λ·q·I₂.
+//     With standard normalization: λ = 1.
 //
-//   σ^μ σ̄^ν + σ^ν σ̄^μ = 2η^{μν} I₂
+//   F-1Wc (determinant normalization):
+//     A² = ab·q·I₄, det A = (ab)²·q².
+//     det A = q² forces (ab)² = 1, hence ab = ±1.
 //
-// This is NOT the same as applying the 2D Cl(1,1) theorem to each
-// Weyl block independently.  It is a paired factorization:
+//   COUNTEREXAMPLE (12 Z3 claims):
+//     A = diag(B, -B) with B the Pauli pencil satisfies tr A = 0 and
+//     det A = q² but violates A² = q·I.  This shows tracelessness +
+//     determinant is INSUFFICIENT without Spin naturality.
+//     The counterexample is killed by F-1W0: block-diagonal structure
+//     is inadmissible because V_C does not appear in End(S_L).
+//     See: pot_f1w_counterexample.kleis
 //
-//   A(ξ)² = ( B(ξ)C(ξ)    0         )
-//            ( 0            C(ξ)B(ξ)  ) = q(ξ) I₄
+//   COMPARISON WITH PRIOR ART:
+//     Audretsch and Lämmerzahl (1988, 1993) showed that generalized
+//     first-order fermionic equations reduce to the Dirac form when
+//     operational restrictions (unique null cone, two helicity states,
+//     unique mass shell) are imposed.  Standard spin geometry assumes
+//     Clifford multiplication in defining Dirac-type operators.
+//     Our construction proceeds in the reverse direction: a causal
+//     spinorial kernel determines a natural first-order symbol;
+//     four-dimensional Spin representation theory selects the Dirac
+//     fiber and restricts the symbol to the two Weyl intertwiners;
+//     the kernel-determined characteristic polynomial then forces the
+//     symbol to square to the Lorentzian quadratic form up to sign.
+//     The Clifford relation is obtained from kernel geometry,
+//     covariance, and finite-dimensional representation theory
+//     rather than postulated at the operator level.
 //
-// where B(ξ) = σ^μ ξ_μ, C(ξ) = σ̄^μ ξ_μ.
+// F-1Wd (OPEN — sign relative to scalar q):
 //
-// So the correct 4D scratch target is:
+//   The ± sign in A² = ε q I₄ is NOT explained by the principal-
+//   symbol i-convention: POT's declared coefficient-polynomial
+//   convention (σ_m = homogeneous polynomial, no Fourier i) has
+//   been audited and eliminates that source of ambiguity.
 //
-//   F-1W: If A(ξ) = ( 0     B(ξ) ), does the kernel force
-//                     ( C(ξ)  0    )
+//   The remaining ε is a genuine normalization question:
+//     Does kernel-derived fermionic structure fix ε = +1 relative
+//     to the scalar quadratic form q?
 //
-//         B(ξ)C(ξ) = C(ξ)B(ξ) = q(ξ) I₂ ?
+//   Over C, the two signs define isomorphic complex Clifford algebras.
+//   But relative to the already-fixed scalar q, the sign remains an
+//   unresolved compatibility question between the fermionic and
+//   scalar sectors.
 //
-// This requires showing:
-//   (1) The kernel forces the off-diagonal / chiral block structure.
-//   (2) Given that structure, the paired factorization BC = CB = q·I
-//       follows from the kernel's causal/determinant properties.
+//   Three possible resolutions:
+//     (a) POT's scalar/fermionic convention already fixes ε — F-1Wd
+//         disappears.
+//     (b) A spinor adjoint/reality condition (b ~ ā) forces ab > 0,
+//         hence ε = +1.
+//     (c) Neither sign is physically distinguished at this level —
+//         theorem states A² = ε q I₄.
 //
-// Neither (1) nor (2) is established.  The chirality structure may
-// itself need to be derived from the kernel — not assumed.
+//   Status: OPEN.  The audited result is that Clifford structure is
+//   forced up to the sign of the quadratic form.
 //
 // =============================================================================
 
@@ -537,7 +585,7 @@ example "F1-2D-6: A0*A1 + A1*A0 = 0 (expanded)" {
 //
 //         SCALAR                   FERMION
 //         σ₂(P)(ξ) = q(ξ)         σ₁(D)(ξ) = A(ξ)
-//                                  A(ξ)² = q(ξ)·I
+//                                  A(ξ)² = ε q(ξ)·I₄   (ε = ±1)
 //              ↓                        ↓
 //           q(ξ) = 0               q(ξ) = 0
 //
@@ -548,12 +596,14 @@ example "F1-2D-6: A0*A1 + A1*A0 = 0 (expanded)" {
 //    structures, but all of those structures must collapse onto the
 //    same causal quadric."
 //
-// Scalar: ξ² directly.
-// Dirac:  γ·ξ, whose square is ξ².
+// Scalar: ξ² directly (second-order principal symbol).
+// Dirac:  A·ξ, whose square is ε·ξ²·I (first-order, Clifford).
 // Gauge:  a degenerate complex whose physical quotient propagates on ξ²=0.
 //
-// If F-1 is proved in 4D, the Zeroth Postulate program gains a second
-// sector where the kernel structure forces the mathematical framework,
-// rather than the framework being assumed.
+// The Zeroth Postulate program now has two sectors where the kernel
+// structure forces the mathematical framework:
+//   - Scalar: kernel → □_g − U → self-adjoint → action (proved)
+//   - Fermion: kernel → Spin fiber → Weyl intertwiners → Clifford
+//     symbol up to sign (proved modulo F-1Wd)
 //
 // =============================================================================
