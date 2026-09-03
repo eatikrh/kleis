@@ -108,15 +108,72 @@ geometry is what appears new:
 - D'Ariano-Perinotti (2013): Dirac from QCA principles. Different axioms.
 - Harvey-Tremblay (2026): geometric probability → 4D + Dirac. Preprint.
 
-#### Next step: WRITE THE PAPER
+#### Paper: WRITTEN AND COMMITTED
 
-**Paper scope:** "Kernel forces Clifford" — two theorems:
-- 2D: unconditional Cl(1,1) from kernel naturality + conformal structure
-- 4D: Cl(1,3) up to sign from Spin representation theory + det = q²
+**File:** `docs/papers/pot_clifford_forcing_paper.kleis`
+**PDF:** `docs/papers/pot_clifford_forcing_paper.pdf` (9 pages)
+**Commit:** `e0ecbb20` — "paper: Clifford algebra from kernel geometry"
 
-The fermionic notation in `pot_fermionic_clifford_forcing.kleis` has been
-cleaned: operator written as D = A^μ ∇_μ + ... (coefficient convention,
-no unexplained i), consistent with σ₁(D)(ξ) = A^μ ξ_μ.
+10 sections: Introduction, Setup, 2D Theorem, Why 4D Is Harder,
+Representation Selection, Multiplicity-One & Weyl Identity,
+Main Theorem, Residual Sign, Comparison with Prior Work, Discussion.
+
+The comparison table correctly states: the kernel fixes the characteristic
+quadric, while Spin representation theory selects the Dirac fiber and
+forces the corresponding symbol into the Clifford class.
+
+---
+
+### POT Research Program — Strategic Position (2026-09-02)
+
+**Where we stand:** POT is establishing constraints on the *space of
+admissible operators* rather than deriving specific dynamics.
+
+| Sector | Question | Answer | Paper |
+|--------|----------|--------|-------|
+| Scalar | Must the operator support a variational formulation? | Yes: self-adjointness forced | Stationary Action (2026a) |
+| Fermion | Must the principal symbol carry a specific algebra? | Yes: Clifford forced (±sign) | Clifford Forcing (2026b) |
+| Gauge/vector | Must the operator carry internal symmetry structure? | **OPEN** | — |
+
+**Methodological principle:** We are not deriving equations of motion.
+We are asking what structural constraints the kernel imposes on
+admissible operators *before* dynamics is even formulated:
+
+```
+kernel geometry → admissible operator structure → variational/algebraic constraints → [dynamics]
+                                                        ↑ we are here
+```
+
+Both results sit on the boundary between geometry and dynamics:
+- Scalar: kernel → □_g − U → self-adjoint → action exists
+- Fermion: kernel → Spin fiber → Weyl intertwiners → Clifford symbol
+
+Neither derives specific dynamics.  Both constrain the *form* that
+dynamics must take.
+
+**Why spinors were the right second test:**
+- Scalar = trivial Lorentz representation (0,0).  Spinor = simplest
+  nontrivial representation.  Going scalar → spinor changes the
+  mathematical problem from "second-order scalar operator" to
+  "matrix-valued first-order symbol," raising a question that simply
+  doesn't exist for scalars: what algebra must the A^μ satisfy?
+- The scalar sector already fixed q(ξ).  The Zeroth Postulate requires
+  the fermionic sector to inhabit the same causal geometry.  So the
+  fermionic characteristic structure had to encounter the same q:
+  det A(ξ) = q(ξ)².  The two sectors meet at q.
+- Gauge/vector sector brings gauge redundancy, constraints, quotient
+  spaces, longitudinal/transverse modes — harder to disentangle kernel
+  structure from gauge machinery.  Spinors were cleaner.
+
+**Next natural question (gauge sector):**
+What must be true of a vector/gauge-sector operator extracted from
+the same causal kernel geometry?  Possible forced structures:
+- Gauge redundancy / constraint structure
+- Transversality conditions
+- Connection / fiber-bundle structure
+- Nothing interesting (would be informative too)
+
+Do NOT decide the answer beforehand.  Ask what the kernel forces.
 
 **WARNINGS:**
 - Do NOT quantify over Scalar (ℝ) in theory MCP with many bilinearity
