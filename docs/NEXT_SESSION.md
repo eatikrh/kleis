@@ -201,6 +201,51 @@ scalar/fermionic forcing theorems (36 and 83 Z3 claims respectively).
 The test is whether projection-fiber → gauge equivalence can become
 a clean forcing theorem without assuming gauge transformations upstream.
 
+**The commutant question (from "Dark Matter and Triangles" conversation):**
+
+The gauge-sector forcing question has a precise mathematical formulation.
+For a kernel K acting on sections of a vector bundle, the commutant
+
+  {U : UK = KU}
+
+tells you which symmetries K respects.  The projection Q then discards
+further structure.  Observable symmetry is what survives both:
+
+  Aut(f) →[K] Aut(Kf) →[Q] Aut(observable)
+
+The question is NOT "does K_α contain SU(3)?" — that's the wrong level.
+The question is:
+
+  Aut(f) →[K] Aut(Kf):  which symmetries does K preserve?
+
+This is the same logical pattern as the Clifford forcing result:
+
+| Fermionic sector                  | Gauge sector (prospective)           |
+|-----------------------------------|--------------------------------------|
+| Kernel K_spin                     | Kernel K_α on vector bundle          |
+| What algebra must σ₁ carry?       | What symmetry does K commute with?   |
+| Spin covariance → rep theory      | KU_g = U_g K → commutant structure   |
+| → Clifford (output, not input)    | → gauge group (output, not input)    |
+
+The projection-fiber structure Fib(o) = Q⁻¹(o) tells you what Q can't
+distinguish.  The commutant {U : UK = KU} tells you what K respects.
+Together:
+
+  kernel symmetry ∩ projection equivalence = observable symmetry group
+
+That would be the gauge-sector analogue of the forcing chain.
+
+This is CALCULABLE for a specific kernel family.  The commutant of K_α
+acting on sections of a vector bundle is concrete mathematics, not
+philosophy.
+
+Three levels to keep separate (from the triangle conversation):
+  object → symmetry group → matrix representation of the group
+
+Don't assume SU(3) or any specific group.  Ask what the commutant is.
+Don't confuse the representation (3×3 matrices) with the symmetry
+(a group), or the symmetry with the object (what has that symmetry).
+
 **WARNINGS:**
 - Do NOT quantify over Scalar (ℝ) in theory MCP with many bilinearity
   axioms loaded — Z3 explodes (2.1GB log, 6GB memory)
