@@ -1,19 +1,25 @@
 // =============================================================================
-// Symmetry and Equivariance of the Riesz Kernel Family
+// Symmetry and Equivariance of the Riesz Kernel Family  (v2 — audited)
 // =============================================================================
 //
 // Central question:
 //   Aut(f) →[K] Aut(Kf):  which symmetries does K preserve?
 //
-// This file establishes the abstract operator framework and proves the
-// fundamental preservation lemma (K-SYM-1), then specializes to the
-// Riesz family K_α to classify commutation, covariance, and sector
-// exchange under natural transformation classes.
+// THREE DISTINCT OBJECTS (must not be conflated):
 //
-// Three symmetry relations:
-//   (a) UK = KU                — strictly preserved symmetry
-//   (b) UK = c(U) KU           — covariant symmetry (e.g. dilations)
-//   (c) UK⁺ = K⁻U             — sector-exchanging (e.g. time reversal)
+//   C_ker(R_α) = {U : U · R_α = R_α}        — symmetry of the distribution
+//   C_op(K_α)  = {U : U K_α = K_α U}         — commutant of the convolution operator
+//   N_op(K_α)  = {U : U K_α = c_U K_α U}     — covariant normalizer
+//
+// Riesz/Gelfand-Shilov study C_ker.  Kolk-Varadarajan (1992) expose the
+// sl(2,C) algebra acting on invariant-distribution spaces.  OUR question
+// is C_op and N_op: the intertwiner structure of the convolution operator.
+//
+// v2 AUDIT (2026-09-03):
+//   - K-SYM-REC downgraded: □-propagation gives □[U,K_{α+2}]=0, not [U,K_{α+2}]=0
+//   - Dilation covariance corrected: convolution scaling ≠ kernel homogeneity
+//   - Lorentz group refined to orthochronous SO⁺(1,3) for causal K±
+//   - Kernel vs operator distinction made explicit throughout
 //
 // =============================================================================
 
@@ -22,9 +28,6 @@ import "stdlib/prelude.kleis"
 // =============================================================================
 // PART 1: Abstract Operator Algebra
 // =============================================================================
-
-// Op  = linear operators on sections of a vector bundle
-// Sec = sections (fields)
 
 operation apply : Op → Sec → Sec
 operation compose : Op → Op → Op
@@ -55,7 +58,6 @@ structure KernelOperatorAlgebra {
 // PART 2: Symmetry Predicates
 // =============================================================================
 
-// is_symmetry(U, f):  U leaves f invariant
 operation is_symmetry : Op → Sec → 𝔹
 
 structure SymmetryDef {
@@ -63,7 +65,6 @@ structure SymmetryDef {
         is_symmetry(U, f) = (apply(U, f) = f)
 }
 
-// strictly_commutes(U, K):  UK = KU  (U is in the commutant of K)
 operation strictly_commutes : Op → Op → 𝔹
 
 structure StrictCommutant {
@@ -71,19 +72,16 @@ structure StrictCommutant {
         strictly_commutes(U, K) = (compose(U, K) = compose(K, U))
 }
 
-// covariance_weight(U, K):  the scalar c such that UK = cKU
 operation covariance_weight : Op → Op → Scalar
 
 structure CovarianceRelation {
     axiom cov_def : ∀(U : Op, K : Op).
         compose(U, K) = scale_op(covariance_weight(U, K), compose(K, U))
 
-    // Strict commutation is covariance with weight 1
     axiom strict_is_cov_1 : ∀(U : Op, K : Op).
         strictly_commutes(U, K) = true → covariance_weight(U, K) = 1
 }
 
-// sector_exchanges(U, K+, K-):  UK+ = K-U
 operation sector_exchanges : Op → Op → Op → 𝔹
 
 structure SectorExchange {
@@ -96,25 +94,15 @@ structure SectorExchange {
 // =============================================================================
 //
 // THEOREM (K-SYM-1):
-//   If Uf = f  and  UK = KU,  then  U(Kf) = Kf.
+//   Uf = f  ∧  UK = KU  ⟹  U(Kf) = Kf.
 //
-// Proof:
-//   U(Kf) = (UK)f         [by apply_compose]
-//          = (KU)f         [by UK = KU]
-//          = K(Uf)         [by apply_compose]
-//          = Kf            [by Uf = f]
-//
-// Meaning:  Aut(f) ∩ Comm(K) ⊆ Aut(Kf).
+// Meaning:  Aut(f) ∩ C_op(K) ⊆ Aut(Kf).
 
 example "K-SYM-1: strict symmetry preservation" {
     verify ∀(U : Op, K : Op, f : Sec).
         (apply(U, f) = f ∧ compose(U, K) = compose(K, U))
         → apply(U, apply(K, f)) = apply(K, f)
 }
-
-// The contrapositive is equally important:
-// If U(Kf) ≠ Kf but Uf = f, then UK ≠ KU.
-// Observable symmetry-breaking implies kernel non-commutation.
 
 example "K-SYM-1-contra: symmetry breaking implies non-commutation" {
     verify ∀(U : Op, K : Op, f : Sec).
@@ -127,10 +115,7 @@ example "K-SYM-1-contra: symmetry breaking implies non-commutation" {
 // =============================================================================
 //
 // THEOREM (K-SYM-1c):
-//   If Uf = f  and  UK = c·KU,  then  U(Kf) = c·(Kf).
-//
-// The symmetry is "preserved up to weight."  The transformed field
-// is no longer invariant but acquires a definite scaling.
+//   Uf = f  ∧  UK = c·KU  ⟹  U(Kf) = c·(Kf).
 
 example "K-SYM-1c: covariant symmetry preservation" {
     verify ∀(U : Op, K : Op, f : Sec).
@@ -144,9 +129,7 @@ example "K-SYM-1c: covariant symmetry preservation" {
 // =============================================================================
 //
 // THEOREM (K-SYM-1x):
-//   If Uf = f  and  UK⁺ = K⁻U,  then  U(K⁺f) = K⁻f.
-//
-// The symmetry maps the retarded sector to the advanced sector.
+//   Uf = f  ∧  UK⁺ = K⁻U  ⟹  U(K⁺f) = K⁻f.
 
 example "K-SYM-1x: sector exchange" {
     verify ∀(U : Op, Kp : Op, Km : Op, f : Sec).
@@ -157,9 +140,6 @@ example "K-SYM-1x: sector exchange" {
 // =============================================================================
 // PART 6: Composition Laws
 // =============================================================================
-//
-// If U₁ and U₂ both commute with K, so does U₁U₂.
-// The commutant is a group (or at least a monoid).
 
 example "K-SYM-2: commutant is closed under composition" {
     verify ∀(U1 : Op, U2 : Op, K : Op).
@@ -167,113 +147,121 @@ example "K-SYM-2: commutant is closed under composition" {
         → compose(compose(U1, U2), K) = compose(K, compose(U1, U2))
 }
 
-// Covariance weights multiply under composition:
-// If U₁K = c₁KU₁ and U₂K = c₂KU₂, then (U₁U₂)K = c₁c₂ K(U₁U₂).
-
-// The identity operator is always in the commutant.
-
 example "K-SYM-3: identity is in the commutant" {
     verify ∀(K : Op). compose(id_op, K) = compose(K, id_op)
 }
 
 // =============================================================================
-// PART 7: Riesz Specialization — Homogeneity and Dilation
+// PART 7: Riesz Specialization — Dilation Covariance
 // =============================================================================
 //
-// The Riesz kernel R±(α) in n dimensions is homogeneous of degree α - n.
-// Under dilation D_λ (rescaling x → λx):
+// IMPORTANT DISTINCTION:
 //
-//   D_λ R±(α) D_λ⁻¹ = λ^{α-n} R±(α)
+//   Kernel homogeneity:    R_α(λx) = λ^{α-n} R_α(x)
+//   Operator covariance:   D_λ K_α = λ^w K_α D_λ   where w depends on
+//                          the dimension AND how D_λ acts on functions.
 //
-// i.e.  D_λ K_α = λ^{α-n} K_α D_λ
+// For (D_λ f)(x) = f(λx) and K_α f = R_α * f, a change of variables
+// in the convolution integral gives:
 //
-// This is a COVARIANT relation with weight c = λ^{α-n}.
+//   (D_λ K_α f)(x) = (R_α * f)(λx)
+//                   = ∫ R_α(λx - y) f(y) dy
 //
-// Specializing to n = 4 (Lorentzian spacetime):
+// Substituting y = λz:
+//
+//   = λ^n ∫ R_α(λ(x-z)) f(λz) dz
+//   = λ^n · λ^{α-n} ∫ R_α(x-z) f(λz) dz
+//   = λ^α (K_α D_λ f)(x)
+//
+// Therefore:  D_λ K_α = λ^α K_α D_λ   (NOT λ^{α-n})
+//
+// The operator covariance weight is α, not α-n.
+// In n=4:  D_λ K_α = λ^α K_α D_λ.
+// No sector has weight 0.  Dilation NEVER strictly commutes with K_α.
+//
+// This corrects the v1 error where kernel homogeneity (degree α-4)
+// was conflated with operator covariance (weight α).
 
-operation K_riesz : ℤ → Op         // K_α = Riesz kernel at parameter α
-operation D_lambda : Scalar → Op    // dilation operator
-operation lambda_power : Scalar → ℤ → Scalar  // λ^k
+operation K_riesz : ℤ → Op
+operation D_lambda : Scalar → Op
+operation lambda_power : Scalar → ℤ → Scalar
 
 structure RieszDilation {
-    // Homogeneity degree in 4D: α - 4
+    // OPERATOR covariance: D_λ K_α = λ^α K_α D_λ  (in n=4)
     axiom dilation_covariance : ∀(alpha : ℤ, lam : Scalar).
         compose(D_lambda(lam), K_riesz(alpha))
-        = scale_op(lambda_power(lam, alpha - 4), compose(K_riesz(alpha), D_lambda(lam)))
-
-    // λ^0 = 1  (scale-invariant case)
-    axiom power_zero : ∀(lam : Scalar). lambda_power(lam, 0) = 1
+        = scale_op(lambda_power(lam, alpha), compose(K_riesz(alpha), D_lambda(lam)))
 }
 
-// At α = 4 (the unique zero-homogeneity sector):
-// D_λ K₄ = λ^0 K₄ D_λ = K₄ D_λ
-// Dilation STRICTLY COMMUTES with K₄.
+// No sector has strict dilation commutation at the OPERATOR level.
+// Every K_α picks up a weight λ^α.
+//
+// NOTE: α=4 is still special at the KERNEL level (R₄ has homogeneity 0,
+// i.e. the kernel distribution is scale-invariant).  But the convolution
+// operator K₄ is NOT scale-invariant:  D_λ K₄ = λ⁴ K₄ D_λ.
 
-example "K-SYM-R1: K₄ is dilation-invariant (strict commutation)" {
+example "K-SYM-R1: K₄ has dilation weight λ⁴ (NOT strict commutation)" {
     verify ∀(lam : Scalar).
         compose(D_lambda(lam), K_riesz(4))
-        = compose(K_riesz(4), D_lambda(lam))
+        = scale_op(lambda_power(lam, 4), compose(K_riesz(4), D_lambda(lam)))
 }
 
-// For other sectors, dilation is covariant with weight λ^{α-4}.
-
-example "K-SYM-R2: K₃ has dilation weight λ^{-1}" {
+example "K-SYM-R2: K₃ has dilation weight λ³" {
     verify ∀(lam : Scalar).
         compose(D_lambda(lam), K_riesz(3))
-        = scale_op(lambda_power(lam, -1), compose(K_riesz(3), D_lambda(lam)))
+        = scale_op(lambda_power(lam, 3), compose(K_riesz(3), D_lambda(lam)))
 }
 
-example "K-SYM-R3: K₂ has dilation weight λ^{-2}" {
+example "K-SYM-R3: K₂ has dilation weight λ²" {
     verify ∀(lam : Scalar).
         compose(D_lambda(lam), K_riesz(2))
-        = scale_op(lambda_power(lam, -2), compose(K_riesz(2), D_lambda(lam)))
+        = scale_op(lambda_power(lam, 2), compose(K_riesz(2), D_lambda(lam)))
 }
 
 // =============================================================================
-// PART 8: Lorentz Invariance
+// PART 8: Orthochronous Lorentz Invariance
 // =============================================================================
 //
-// R±(α) is Lorentz-invariant: for Λ ∈ SO⁺(1,3),
+// For the CAUSAL kernels K±_α (supported on future/past cones),
+// the strict symmetry group is the ORTHOCHRONOUS Lorentz group
+// SO⁺(1,3), not the full Lorentz group O(1,3).
 //
-//   Λ R±(α) = R±(α) Λ
-//
-// because R±(α) depends only on the Lorentz quadratic form γ(x) = x₀² - |x|²
-// and the causal ordering (both Lorentz-invariant).
+// Parity P and time reversal T do not preserve the forward cone.
+// Only cone-preserving transformations strictly commute with K⁺_α.
 
-operation Lambda_op : ℤ → Op    // Lorentz transformation (indexed family)
+operation Lambda_orth : ℤ → Op    // Λ ∈ SO⁺(1,3) (orthochronous)
 
-structure RieszLorentzInvariance {
-    axiom lorentz_commutes : ∀(alpha : ℤ, g : ℤ).
-        compose(Lambda_op(g), K_riesz(alpha)) = compose(K_riesz(alpha), Lambda_op(g))
+structure RieszOrthochronousInvariance {
+    axiom orth_lorentz_commutes : ∀(alpha : ℤ, g : ℤ).
+        compose(Lambda_orth(g), K_riesz(alpha))
+        = compose(K_riesz(alpha), Lambda_orth(g))
 }
 
-// Lorentz invariance is UNIVERSAL across all α.
-// This is the first example of a symmetry stable across the entire family.
+// Universal across ALL α — the orthochronous Lorentz group is in
+// the strict commutant of every sector.
 
-example "K-SYM-L1: Lorentz commutant is α-independent" {
+example "K-SYM-L1: orthochronous Lorentz commutant is α-independent" {
     verify ∀(g : ℤ).
-        compose(Lambda_op(g), K_riesz(1)) = compose(K_riesz(1), Lambda_op(g))
-        ∧ compose(Lambda_op(g), K_riesz(2)) = compose(K_riesz(2), Lambda_op(g))
-        ∧ compose(Lambda_op(g), K_riesz(3)) = compose(K_riesz(3), Lambda_op(g))
-        ∧ compose(Lambda_op(g), K_riesz(4)) = compose(K_riesz(4), Lambda_op(g))
-        ∧ compose(Lambda_op(g), K_riesz(5)) = compose(K_riesz(5), Lambda_op(g))
+        compose(Lambda_orth(g), K_riesz(1)) = compose(K_riesz(1), Lambda_orth(g))
+        ∧ compose(Lambda_orth(g), K_riesz(2)) = compose(K_riesz(2), Lambda_orth(g))
+        ∧ compose(Lambda_orth(g), K_riesz(3)) = compose(K_riesz(3), Lambda_orth(g))
+        ∧ compose(Lambda_orth(g), K_riesz(4)) = compose(K_riesz(4), Lambda_orth(g))
+        ∧ compose(Lambda_orth(g), K_riesz(5)) = compose(K_riesz(5), Lambda_orth(g))
 }
 
 // =============================================================================
 // PART 9: Translation Invariance
 // =============================================================================
 //
-// R±(α) is a convolution kernel: K_α f = R±(α) * f.
-// Convolution commutes with translation:
-//   T_a (K * f) = K * (T_a f)
-//
-// This is strict commutation.
+// K_α f = R±(α) * f is a convolution operator.
+// Convolution commutes with translation (exact, no caveats).
 
-operation T_translate : ℤ → Op    // translation by vector a
+operation T_translate : ℤ → Op
 
 structure RieszTranslationInvariance {
     axiom translation_commutes : ∀(alpha : ℤ, a : ℤ).
-        compose(T_translate(a), K_riesz(alpha)) = compose(K_riesz(alpha), T_translate(a))
+        compose(T_translate(a), K_riesz(alpha))
+        = compose(K_riesz(alpha), T_translate(a))
 }
 
 example "K-SYM-T1: translations commute with all K_α" {
@@ -286,91 +274,110 @@ example "K-SYM-T1: translations commute with all K_α" {
 // PART 10: Time Reversal and Sector Exchange
 // =============================================================================
 //
-// Time reversal T maps the future cone to the past cone:
-//   T R⁺(α) = R⁻(α) T
+// Time reversal T reverses the causal orientation:
+//   T K⁺_α = K⁻_α T
 //
-// This is a sector-exchanging symmetry, not a strict commutation.
+// This is sector-exchanging, NOT strict commutation.
+// T ∉ C_op(K⁺_α) but T ∈ the sector-exchange class.
 
-operation time_rev : Op              // time reversal operator T
-operation K_riesz_adv : ℤ → Op      // K_α⁻ = advanced (retarded = K_riesz)
+operation time_rev : Op
+operation K_riesz_adv : ℤ → Op    // K⁻_α = advanced
 
 structure RieszTimeReversal {
     axiom time_rev_exchange : ∀(alpha : ℤ).
-        compose(time_rev, K_riesz(alpha)) = compose(K_riesz_adv(alpha), time_rev)
+        compose(time_rev, K_riesz(alpha))
+        = compose(K_riesz_adv(alpha), time_rev)
 }
 
 example "K-SYM-TR1: time reversal exchanges retarded/advanced" {
     verify ∀(alpha : ℤ).
-        compose(time_rev, K_riesz(alpha)) = compose(K_riesz_adv(alpha), time_rev)
+        compose(time_rev, K_riesz(alpha))
+        = compose(K_riesz_adv(alpha), time_rev)
 }
 
 // =============================================================================
-// PART 11: □-Recursion and Symmetry Propagation
+// PART 11: □-Recursion — Partial Propagation (CORRECTED)
 // =============================================================================
 //
-// The d'Alembertian □ connects adjacent Riesz sectors:
-//   □ R±(α+2) = R±(α)
+// The d'Alembertian connects adjacent sectors:  K_α = □ ∘ K_{α+2}.
 //
-// In operator terms:  K_α = □ ∘ K_{α+2}
+// From [U, □] = 0 and [U, K_α] = 0 we can derive:
 //
-// THEOREM (K-SYM-REC):
-//   If [U, □] = 0  and  [U, K_α] = 0,
-//   then [U, K_{α+2}] = 0.
+//   U □ K_{α+2} = □ K_{α+2} U        (since K_α = □K_{α+2} and [U,K_α]=0)
+//   □ U K_{α+2} = □ K_{α+2} U        (since [U,□]=0)
+//   □ (U K_{α+2} - K_{α+2} U) = 0
 //
-// Proof sketch:
-//   UK_α = K_α U  and  K_α = □K_{α+2}
-//   so  U□K_{α+2} = □K_{α+2}U
-//   and  □UK_{α+2} = □K_{α+2}U  (since U□ = □U)
-//   hence UK_{α+2} = K_{α+2}U  (if □ is injective on the relevant space)
+// Therefore:  [U, K_{α+2}] ∈ ker(□).
 //
-// The injectivity condition is nontrivial — it fails at exceptional α.
+// This does NOT imply [U, K_{α+2}] = 0 because □ is NOT injective.
+// The wave operator has nontrivial kernel (solutions of □φ = 0).
+//
+// CONCLUSION: □-recursion gives PARTIAL propagation:
+//   [U, K_{α+2}] ∈ ker(□)
+// To get full propagation, one needs an ADDITIONAL argument
+// (support condition, regularity, or distributional uniqueness).
+//
+// Kolk-Varadarajan (1992) provide the sl(2,C) module structure
+// {□, ω, E} that governs these relations.  Our partial propagation
+// is one face of their algebraic framework.
 
-operation box_op : Op    // □ = d'Alembertian
+operation box_op : Op
 
 structure RieszRecursionOp {
     axiom box_recursion : ∀(alpha : ℤ).
         K_riesz(alpha) = compose(box_op, K_riesz(alpha + 2))
 }
 
-// If □ commutes with U (which it does for isometries), then
-// symmetry propagates UP the Riesz ladder:
+// What we CAN prove: the commutator [U, K_{α+2}] is annihilated by □.
 
-example "K-SYM-REC: symmetry propagates via □-recursion" {
+example "K-SYM-REC-partial: [U,□]=0 ∧ [U,K_α]=0 ⟹ □[U,K_{α+2}]=0" {
     verify ∀(U : Op, alpha : ℤ).
         (compose(U, box_op) = compose(box_op, U)
          ∧ compose(U, K_riesz(alpha)) = compose(K_riesz(alpha), U))
-        → compose(U, compose(box_op, K_riesz(alpha + 2)))
-          = compose(compose(box_op, K_riesz(alpha + 2)), U)
+        → compose(box_op, compose(U, K_riesz(alpha + 2)))
+          = compose(box_op, compose(K_riesz(alpha + 2), U))
 }
 
+// Note: this says □(UK_{α+2}) = □(K_{α+2}U), i.e. □[U,K_{α+2}] = 0.
+// The gap from here to [U,K_{α+2}] = 0 requires ker(□)-triviality,
+// which is a distributional/support condition — not algebraic.
+
 // =============================================================================
-// PART 12: The Symmetry Anatomy
+// PART 12: The Symmetry Anatomy (Audited)
 // =============================================================================
 //
-// Summary of what we have established:
+// C_op(K_α) — STRICT COMMUTANT of the convolution operator:
 //
 // UNIVERSAL (all α):
-//   - Lorentz transformations:  ΛK_α = K_α Λ     (strict)
-//   - Translations:             T_a K_α = K_α T_a  (strict)
-//   - Time reversal:            T K⁺_α = K⁻_α T   (sector exchange)
+//   - Orthochronous Lorentz SO⁺(1,3):  Λ K_α = K_α Λ   (strict)
+//   - Translations ℝ⁴:                  T_a K_α = K_α T_a  (strict)
 //
-// α-DEPENDENT:
-//   - Dilations:  D_λ K_α = λ^{α-4} K_α D_λ      (covariant, weight α-4)
-//   - At α = 4:   D_λ K₄ = K₄ D_λ                 (unique strict case)
+// ⟹ Orthochronous Poincaré group ISO⁺(1,3) = SO⁺(1,3) ⋉ ℝ⁴ ⊆ ⋂_α C_op(K_α)
 //
-// PROPAGATION:
-//   - If [U, □] = 0 and [U, K_α₀] = 0, then [U, K_{α₀+2}] = 0
-//     (symmetries propagate via the □-recursion ladder)
+// N_op(K_α) — COVARIANT NORMALIZER:
 //
-// The COMMON SYMMETRY GROUP across all sectors is:
+//   - Dilations:  D_λ K_α = λ^α K_α D_λ     (weight α, NEVER zero)
+//     At the KERNEL level, α=4 is special (R₄ has homogeneity 0),
+//     but at the OPERATOR level, dilation is covariant for all α.
 //
-//   ⋂_α Comm(K_α) ⊇ Poincaré group = SO⁺(1,3) ⋉ ℝ⁴
+// SECTOR EXCHANGE (not in C_op or N_op):
 //
-// Dilation is in the commutant only at α = 4 (conformal sector).
-// Time reversal is sector-exchanging, not commuting.
+//   - Time reversal:  T K⁺_α = K⁻_α T
+//   - Parity:         (similar, exchanges spatial orientation)
+//
+// PARTIAL PROPAGATION via □-recursion:
+//
+//   [U,□]=0 ∧ [U,K_α]=0  ⟹  [U,K_{α+2}] ∈ ker(□)
+//   Full propagation [U,K_{α+2}]=0 requires additional support/uniqueness.
+//   See Kolk-Varadarajan (1992) for the sl(2,C) module framework.
+//
+// THREE OBJECTS, THREE LITERATURES:
+//
+//   C_ker(R_α)         — Riesz (1949), Gelfand-Shilov (1964)
+//   sl(2)-module        — Kolk-Varadarajan (1991, 1992)
+//   C_op(K_α), N_op(K_α) — this file
 //
 // The next question: what happens on VECTOR BUNDLES?
-// When K acts on sections of a nontrivial bundle, the commutant
-// may enlarge to include internal (gauge-like) transformations.
-// That is the gauge-sector question.
+// Scalar K_α acts on C^∞(M).  Bundle K_{α,E} acts on Γ(E).
+// Does the commutant enlarge to include internal transformations?
 // =============================================================================
