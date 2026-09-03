@@ -226,8 +226,8 @@ example "K-SYM-R3: K₂ has dilation weight λ²" {
 // the strict symmetry group is the ORTHOCHRONOUS Lorentz group
 // SO⁺(1,3), not the full Lorentz group O(1,3).
 //
-// Parity P and time reversal T do not preserve the forward cone.
-// Only cone-preserving transformations strictly commute with K⁺_α.
+// Parity P preserves the cone (see Part 10); time reversal T does not.
+// The strict commutant of K±_α contains O⁺(1,3), not just SO⁺(1,3).
 
 operation Lambda_orth : ℤ → Op    // Λ ∈ SO⁺(1,3) (orthochronous)
 
