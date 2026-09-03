@@ -344,6 +344,9 @@ example "K-CURV-4b: non-abelian curvature = dB + commutator" {
 //   C'_{μν} = UCU⁻¹     → adjoint transformation         (K-CURV-2)
 //
 // No Lagrangian. No Yang–Mills. No covariant derivative assumed.
-// Connection structure and curvature forced by local kernel equivariance.
+// Transporter covariance and its connection transformation law are
+// forced by local kernel equivariance (K-LOC/NEC biconditional);
+// path-dependent transport then carries the corresponding curvature
+// structure.
 //
 // =============================================================================
