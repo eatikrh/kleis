@@ -127,12 +127,20 @@ structure CurvatureDefinition {
 }
 
 // =============================================================================
-// K-CURV-1: Loop holonomy = dB + [B,B]
+// K-CURV-1: Curvature coefficient = dB + [B,B]
 // =============================================================================
 //
-// The infinitesimal loop transport is W_□ = I + ε^μ ε^ν C_{μν}.
-// We verify the defining relation:
-//   C_{μν} = ∂_μ B_ν − ∂_ν B_μ + [B_μ, B_ν]
+// The infinitesimal loop expansion (derived externally from the four-edge
+// product W₄W₃W₂W₁ at second order) gives
+//   W_□ = I + ε^μ ε^ν C_{μν}
+// with C_{μν} = ∂_μ B_ν − ∂_ν B_μ + [B_μ, B_ν].
+//
+// CurvatureDefinition axiomatizes this relation.  K-CURV-1 then verifies
+// that the expanded fib_comm form is algebraically equivalent.
+//
+// Division of labor:
+//   EXTERNAL: geometric/calculus derivation of the loop coefficient
+//   KLEIS/Z3: algebraic consequences of that coefficient
 
 example "K-CURV-1: curvature = dB + [B,B]" {
     verify C_munu = fib_add(
@@ -319,7 +327,8 @@ example "K-CURV-4b: non-abelian curvature = dB + commutator" {
 //            (curvature transforms in the adjoint representation)
 //
 // K-CURV-3:  endpoint-only transport ⟹ trivial loop holonomy
-//            (path independence ⟺ flatness)
+//            (one direction only; local converse requires regularity
+//             and topology hypotheses not encoded here)
 //
 // K-CURV-4:  [B_μ, B_ν] = 0 ⟹ C_{μν} = ∂_μ B_ν − ∂_ν B_μ
 //            (abelian limit = exterior derivative)
