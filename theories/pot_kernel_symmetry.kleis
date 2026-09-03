@@ -280,6 +280,22 @@ example "K-SYM-T1: translations commute with all K_α" {
 // This is sector-exchanging, NOT strict commutation.
 // T ∉ C_op(K⁺_α) but T ∈ the sector-exchange class.
 
+// Spatial parity P preserves the causal cone, so it strictly commutes.
+operation parity_op : Op
+
+structure RieszParityInvariance {
+    axiom parity_commutes : ∀(alpha : ℤ).
+        compose(parity_op, K_riesz(alpha))
+        = compose(K_riesz(alpha), parity_op)
+}
+
+example "K-SYM-P1: parity commutes with K±_α (cone-preserving)" {
+    verify ∀(alpha : ℤ).
+        compose(parity_op, K_riesz(alpha))
+        = compose(K_riesz(alpha), parity_op)
+}
+
+// Time reversal T reverses the causal orientation.
 operation time_rev : Op
 operation K_riesz_adv : ℤ → Op    // K⁻_α = advanced
 
@@ -352,7 +368,9 @@ example "K-SYM-REC-partial: [U,□]=0 ∧ [U,K_α]=0 ⟹ □[U,K_{α+2}]=0" {
 //   - Orthochronous Lorentz SO⁺(1,3):  Λ K_α = K_α Λ   (strict)
 //   - Translations ℝ⁴:                  T_a K_α = K_α T_a  (strict)
 //
-// ⟹ Orthochronous Poincaré group ISO⁺(1,3) = SO⁺(1,3) ⋉ ℝ⁴ ⊆ ⋂_α C_op(K_α)
+// ⟹ O⁺(1,3) ⋉ ℝ⁴ ⊆ ⋂_α C_op(K±_α)
+// where O⁺(1,3) = time-orientation-preserving Lorentz (includes parity P)
+// and SO⁺(1,3) ⊂ O⁺(1,3) is the proper orthochronous component
 //
 // N_op(K_α) — COVARIANT NORMALIZER:
 //
@@ -360,10 +378,20 @@ example "K-SYM-REC-partial: [U,□]=0 ∧ [U,K_α]=0 ⟹ □[U,K_{α+2}]=0" {
 //     At the KERNEL level, α=4 is special (R₄ has homogeneity 0),
 //     but at the OPERATOR level, dilation is covariant for all α.
 //
-// SECTOR EXCHANGE (not in C_op or N_op):
+// ALSO IN C_op (cone-preserving but not in SO⁺):
 //
-//   - Time reversal:  T K⁺_α = K⁻_α T
-//   - Parity:         (similar, exchanges spatial orientation)
+//   - Spatial parity P: (t,x)→(t,-x) preserves the causal cone
+//     (t² − |x|² and sign of t both unchanged), so P K±_α = K±_α P.
+//     P ∈ C_op(K±_α) but P ∉ SO⁺(1,3).
+//
+// The full strict commutant therefore contains O⁺(1,3) ⋉ ℝ⁴, where
+// O⁺(1,3) = time-orientation-preserving Lorentz group (includes P).
+// SO⁺(1,3) is its proper (det=+1) component.
+//
+// SECTOR EXCHANGE (not in C_op):
+//
+//   - Time reversal T: (t,x)→(-t,x) reverses causal orientation
+//     T K⁺_α = K⁻_α T  (genuine sector exchange)
 //
 // PARTIAL PROPAGATION via □-recursion:
 //
