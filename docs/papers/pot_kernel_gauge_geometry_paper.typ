@@ -298,7 +298,7 @@ The 39 verified claims establish a kinematical result: the _form_ of gauge geome
 
 = Conclusion
 
-We have shown that connection and curvature structure are forced by the local equivariance requirements of a bundle-valued Riesz convolution operator:
+We have shown that transporter covariance and connection transformation structure are forced by local equivariance of a bundle-valued Riesz convolution operator; path-dependent transport then carries the corresponding curvature structure:
 
 #align(center)[
 $ K_alpha times.o I #h(5pt) arrow.r^("K-INT") #h(5pt) "Aut"(V) subset C_("op") #h(5pt) arrow.r^(U(x)) #h(5pt) Delta_K eq.not 0 #h(5pt) arrow.r^("K-NEC") #h(5pt) M'=U_x M U_y^(-1) #h(5pt) arrow.r^("K-INF") #h(5pt) B'_mu #h(5pt) arrow.r^("K-CURV") #h(5pt) C_(mu nu). $
