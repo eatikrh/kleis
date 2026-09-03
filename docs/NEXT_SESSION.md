@@ -246,6 +246,74 @@ Don't assume SU(3) or any specific group.  Ask what the commutant is.
 Don't confuse the representation (3×3 matrices) with the symmetry
 (a group), or the symmetry with the object (what has that symmetry).
 
+### Kleis Research Plan: Kernel Symmetry Classification
+
+**The precise theorem to prove first (trivial but foundational):**
+
+  K-SYM-1:  Uf = f  ∧  UK_α = K_α U  ⟹  U(K_α f) = K_α f
+
+Proof: U(Kf) = (UK)f = (KU)f = K(Uf) = Kf.  □
+
+This gives the exact meaning of "K preserves a symmetry":
+
+  Aut(f) ∩ Comm(K) ⊆ Aut(Kf)
+
+**The real experiment:**
+
+  K-SYM-2:  Classify U such that UK_α = K_α U
+
+Plus two generalized relations (invariance ≠ covariance):
+
+  (a) UK_α = K_α U          — strictly preserved symmetry
+  (b) UK_α = c(U) K_α U     — covariant symmetry (e.g. dilations)
+  (c) UK_α⁺ = K_α⁻ U        — sector-exchanging symmetry (e.g. time reversal)
+
+**Candidate transformations to test against K_α:**
+
+  Translations      K_α T_a  =?  T_a K_α
+  Rotations         K_α R    =?  R K_α
+  Lorentz boosts    K_α Λ    =?  Λ K_α
+  Reflections       K_α P    =?  P K_α
+  Time reversal     K_α T    =?  T K_α
+  Dilations         K_α D_λ  =?  D_λ K_α   (expect homogeneity weight)
+
+For Riesz kernels (homogeneous distributions), dilation gives:
+  K_α D_λ = λ^{c(α)} D_λ K_α
+— covariance, not strict commutation.
+
+Retarded/advanced distinction matters:
+  R_α⁺ supported in future cone → respects cone-preserving transforms
+  Time reversal exchanges R_α⁺ ↔ R_α⁻
+
+**The two-stage POT filter:**
+
+  Aut(f) ⊇ Aut(f) ∩ Comm(K_α) → Aut(K_α f) → Aut(QK_α f)
+
+  latent symmetry →[K] kernel-preserved symmetry →[Q] observable symmetry
+
+**Kleis theory file structure (proposed):**
+
+  1. Encode group action: U : G × H → H with U_e = I, U_{gh} = U_g U_h
+  2. Define predicates:
+     - symmetry(g, f)        ⟺  U_g f = f
+     - K_equivariant(g, K)   ⟺  K U_g = U_g K
+     - K_covariant(g, K, c)  ⟺  K U_g = c · U_g K
+     - K_sector_swap(g, K⁺, K⁻)  ⟺  U_g K⁺ = K⁻ U_g
+  3. Prove K-SYM-1 (trivial preservation lemma)
+  4. Specialize to Riesz K_α and classify each transformation type
+  5. Identify the resulting algebra/group AFTER computation
+  6. Then ask: what survives Q?
+
+**CRITICAL METHODOLOGY:**
+  Do NOT ask Kleis for SU(3) or any desired group.
+  Enumerate transformation laws of the Riesz family under natural
+  transformation classes from its domain geometry.
+  Calculate the resulting algebra of commutants, covariants, and
+  sector permutations.
+  Only AFTERWARD ask: what group/algebra have we obtained?
+
+  Output must be derived, not assumed.
+
 **WARNINGS:**
 - Do NOT quantify over Scalar (ℝ) in theory MCP with many bilinearity
   axioms loaded — Z3 explodes (2.1GB log, 6GB memory)
