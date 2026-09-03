@@ -127,19 +127,31 @@ define sec_next = ArxivSection("The Gauge Sector",
 "The natural progression is:
 $ (0, 0) arrow.r (1\/2, 0) plus.o (0, 1\/2) arrow.r (1\/2, 1\/2) arrow.r dots.c $
 
-The gauge/vector sector asks: what must be true of a vector-sector operator extracted from the same causal kernel geometry? Several outcomes are possible:
+The gauge/vector sector is not virgin territory for this program. A substantial thread running through the POT corpus already identifies projection fibers --- the preimages $\"Fib\"(o) = Q^(-1)(o)$ of a projection map --- as the structural mechanism behind gauge freedom. Several earlier papers develop this explicitly:
 
-+ *Gauge redundancy is forced:* the kernel extraction produces an operator with a nontrivial kernel (null space), requiring a quotient or gauge-fixing procedure.
-+ *Transversality is forced:* the admissible operator class is restricted to operators satisfying a divergence-free or transversality condition.
-+ *Connection structure is forced:* the fiber-bundle structure of a gauge theory emerges from the kernel's transformation properties.
-+ *Nothing interesting is forced:* the kernel merely accommodates gauge structure without constraining it. This would be informative: it would mean the gauge sector has more freedom than the scalar and fermionic sectors.
+- The _projection fiber_ framework formalizes gauge equivalence as non-injectivity of projection: distinct latent realizations $x_1 eq.not x_2$ map to the same observable $Q(x_1) = Q(x_2)$ [Atik2026c].
+- A separate paper derives $d^2 = 0$ plus the POT admissibility conditions as sufficient to produce Maxwell structure, classifying electrodynamics as an admissible gauge sector [Atik2026d].
+- The non-Abelian extension identifies the admissibility defect with the Lie bracket, connecting fiber non-invariance to confinement [Atik2026e].
 
-We should not decide the answer in advance. The methodology is the same as before: extract the operator from the kernel, ask what structure compatibility forces, and let the mathematics determine whether dynamics is constrained.
+The gauge concept also surfaces in less obvious places: the gravity paper distinguishes physical invariants from formulation fibers; the factorization paper interprets those fibers as different factorizations over the same observable content; the Navier--Stokes epilogue identifies the ambiguity in recovering velocity from vorticity as a null-space phenomenon and draws the explicit analogy
+$ \"fluid gradient freedom\" quad lr(arrow.l.r) quad \"EM exact-form freedom\" quad lr(arrow.l.r) quad \"Yang--Mills gauge freedom\", $
+with the general interpretation that gauge freedom is associated with what the relevant projection cannot distinguish.
 
-If the kernel does force something resembling gauge redundancy without gauge redundancy being inserted as an axiom, the pattern becomes considerably harder to dismiss. Physics ordinarily presents several structures as distinct ingredients:
-$ \"Lorentzian geometry\", quad \"action principles\", quad \"Clifford algebra\", quad \"gauge structure\", quad dots.c $
+The sharper question, then, is not whether POT can accommodate gauge structure --- it manifestly does --- but whether the projection-fiber structure already native to POT can be _forced_ into ordinary gauge equivalence under vector-sector constraints:
+$ A tilde A + d chi quad \"(Abelian)\", quad A tilde g A g^(-1) + g d g^(-1) quad \"(non-Abelian)\". $
 
-The emerging question is whether some of these are not independent ingredients at all --- whether they are consequences of requiring different physical sectors to arise coherently from one causal kernel geometry. Two of the four are now accounted for. The gauge sector is the next test.")
+That is a very different problem from approaching gauge theory for the first time. The ontological mechanism
+$ \"many latent realizations\" arrow.r \"one observable\" $
+is already present for independent reasons. The question is whether a forcing theorem --- analogous to the scalar and fermionic results --- can connect it to the familiar physical realization.
+
+This would fit naturally into the progression:
+$ \"scalar:\" quad & \"projection coherence\" arrow.double \"self-adjointness/action\", \
+\"spinor:\" quad & \"kernel geometry + covariance\" arrow.double \"Clifford structure\", \
+\"gauge:\" quad & \"projection fibers + vector covariance\" arrow.double.r^? \"gauge equivalence\". $
+
+The third line is particularly interesting because \"projection fiber\" is native POT language --- unlike Spin groups or Clifford algebras, the central concept would not be imported from the physical theory being recovered.
+
+That said, the existence of suggestive earlier results does not constitute a proof. The earlier gauge papers work at a different level of rigor than the scalar and fermionic forcing theorems (which have 36 and 83 Z3-checked claims respectively). The real test is whether the projection-fiber mechanism can be turned into the same kind of clean forcing theorem --- without quietly assuming gauge transformations somewhere upstream.")
 
 // =============================================================================
 // Section 5: What This Is Not
@@ -154,7 +166,7 @@ define sec_not = ArxivSection("Scope and Limitations",
 
 *This is not yet a theory of nature.* A research program that constrains operator classes is interesting mathematics and potentially interesting physics, but it does not predict new phenomena, explain existing measurements, or improve computational methods. The scientific value, if any, lies downstream: if kernel constraints eventually narrow the space of admissible theories enough to make contact with observation.
 
-*The gauge sector may fail.* It is entirely possible that the kernel architecture places no interesting constraints on vector/gauge-sector operators. That outcome would be scientifically informative --- it would identify a boundary of the program's explanatory reach --- but it would also mean the pattern observed in the scalar and fermionic sectors does not extend to the full Standard Model.")
+*The gauge sector remains unproved.* Despite substantial earlier work connecting projection fibers to gauge freedom, no forcing theorem at the level of the scalar and fermionic results yet exists for the gauge sector. The earlier papers establish compatibility and motivation, not the kind of clean algebraic forcing chain demonstrated here. It remains possible that the kernel architecture, when subjected to the same rigorous methodology, places weaker constraints on vector/gauge-sector operators than on scalar or fermionic ones. Closing this gap is the next major open problem.")
 
 // =============================================================================
 // References
@@ -165,6 +177,15 @@ define ref_atik2026a = Reference("Atik2026a",
 
 define ref_atik2026b = Reference("Atik2026b",
     "E. Atik, Clifford Algebra from Kernel Geometry, kleis.io preprint, 2026.")
+
+define ref_atik2026c = Reference("Atik2026c",
+    "E. Atik, Projection Fiber Theory, kleis.io preprint, 2026.")
+
+define ref_atik2026d = Reference("Atik2026d",
+    "E. Atik, Electrodynamics as a Theorem of Projected Ontology, kleis.io preprint, 2026.")
+
+define ref_atik2026e = Reference("Atik2026e",
+    "E. Atik, Confinement as Fiber Non-Invariance, kleis.io preprint, 2026.")
 
 // =============================================================================
 // Assembly
@@ -180,7 +201,10 @@ define paper_sections = [
 
 define paper_references = [
     ref_atik2026a,
-    ref_atik2026b
+    ref_atik2026b,
+    ref_atik2026c,
+    ref_atik2026d,
+    ref_atik2026e
 ]
 
 define paper = arxiv_paper(

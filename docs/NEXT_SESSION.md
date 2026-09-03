@@ -166,14 +166,40 @@ dynamics must take.
   structure from gauge machinery.  Spinors were cleaner.
 
 **Next natural question (gauge sector):**
-What must be true of a vector/gauge-sector operator extracted from
-the same causal kernel geometry?  Possible forced structures:
-- Gauge redundancy / constraint structure
-- Transversality conditions
-- Connection / fiber-bundle structure
-- Nothing interesting (would be informative too)
+NOT "does POT force gauge freedom?" — the projection-fiber thread
+already shows POT naturally produces something with the mathematical
+shape of gauge freedom: Fib(o) = Q⁻¹(o), i.e., many latent
+realizations mapping to one observable.
 
-Do NOT decide the answer beforehand.  Ask what the kernel forces.
+The sharper question is:
+
+  Can the projection-fiber structure already native to POT be FORCED,
+  under vector-sector constraints, into ordinary gauge equivalence?
+
+  A ~ A + dχ  (Abelian)
+  A ~ gAg⁻¹ + g dg⁻¹  (non-Abelian)
+
+Existing gauge-relevant papers (see kleis.io/papers):
+- "Electrodynamics as a Theorem of POT": d²=0 + admissibility → Maxwell
+- "Confinement as Fiber Non-Invariance": non-Abelian defect = Lie bracket
+- "Admissibility Restoration": Higgs-like compensation for gauge defects
+- Projection Fiber Theory: Fib(o) = Q⁻¹(o) formalized
+- GR paper: physical invariants vs formulation fibers
+- NS epilogue: fluid gradient freedom ↔ EM exact-form freedom ↔ YM gauge
+
+The progression would be:
+  scalar:  projection coherence ⟹ self-adjointness/action
+  spinor:  kernel geometry + covariance ⟹ Clifford structure
+  gauge:   projection fibers + vector covariance ⟹? gauge equivalence
+
+"Projection fiber" is native POT language — unlike Spin groups or Clifford
+algebras, we would not be importing the central concept from the physical
+theory being recovered.
+
+WARNING: Earlier gauge papers work at a different rigor level than the
+scalar/fermionic forcing theorems (36 and 83 Z3 claims respectively).
+The test is whether projection-fiber → gauge equivalence can become
+a clean forcing theorem without assuming gauge transformations upstream.
 
 **WARNINGS:**
 - Do NOT quantify over Scalar (ℝ) in theory MCP with many bilinearity
