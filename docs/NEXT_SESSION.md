@@ -1,5 +1,105 @@
 # Next Session
 
+## SESSION STATUS (2026-09-04, afternoon) — Realizability Negative Result
+
+### Adversarial Test: Unrestricted Projections Do Not Select Gauge Groups
+
+The realizability theory file (`theories/pot_projection_gauge_realizability.kleis`)
+is frozen after adversarial audit. It establishes the **negative control** for
+the gauge-group selection program.
+
+**Central result (G-REAL-3 + G-REAL-6):**
+
+```
+∀G ∀H≤G ∃V ∃(G⤳V) ∃Q : G_Q = H
+```
+
+Witness: V = G with the regular (left-multiplication) action, Q = Q_H (orbit
+quotient). The regular action is free (G-REAL-6, hand-verified: 2-line proof
+from id_r). Free action implies G_{Q_H} = H (G-REAL-3, Z3-verified).
+
+**Critical counterexample showing the quantifier order matters:**
+
+G = S₃, H = A₃, V = {1,2,3}. Since A₃ acts transitively, Q_H is constant,
+so G_{Q_H} = S₃ ≠ A₃. Therefore:
+
+```
+∀(G⤳V) ∀H≤G ∃Q : G_Q = H     ← FALSE
+```
+
+**Encoding lesson (G-REAL-4):** Z3 proves G_{Q_H} ⊆ H without freeness in
+the Kleis axiomatization because Fib and states share the Int sort, injecting
+faithfulness-like constraints absent when G and V are separate sets. This is
+documented as an encoding-dependent result, not a mathematical theorem.
+
+**Consequence for the research program:**
+
+The unrestricted map Q ↦ G_Q has zero gauge-group predictive content. Give me
+the group I want, and I can encode it into fibers of a suitable Q.
+
+The research question therefore sharpens from:
+
+  ~~Which groups can Q produce?~~  (answer: all of them)
+
+to:
+
+  **Which groups can a POT-admissible Q produce?**
+
+The next theory file should be `theories/pot_projection_admissibility.kleis`,
+investigating what the Zeroth Postulate, projection coherence, common causal
+geometry, locality, and sector compatibility actually require of Q. The
+methodological constraint is:
+
+  **No admissibility condition may be introduced because it produces a
+  desired gauge group.**
+
+The realizability file serves as the control: any future gauge-selection claim
+must clear the bar set by G-REAL-3/6, because without admissibility constraints
+every group is realectable.
+
+**Verified examples:** 5/5 Z3-verified + 3 hand-verified (5b, 5c, 6).
+**Run:** `KLEIS_Z3_SKIP_CONSISTENCY=1 kleis test theories/pot_projection_gauge_realizability.kleis`
+
+### Updated Research Tree
+
+```
+    DONE: equivalence meets equivariance (bridge paper)
+    Q → G_Q → 𝒢_Q → M → B → C
+                    |
+                    v
+    DONE: adversarial realizability test (this session)
+    ∀G ∀H≤G ∃V,action,Q : G_Q = H  (negative control)
+    Unrestricted projections have no selectivity.
+                    |
+                    v
+    NEXT: POT admissibility constraints on Q
+    theories/pot_projection_admissibility.kleis
+    What do the Zeroth Postulate, projection coherence,
+    common causal geometry, locality, and sector compatibility
+    require of Q?  Define 𝒬_POT and study Γ_POT = {G_Q : Q ∈ 𝒬_POT}.
+    ⚠ No condition may be introduced because it produces a desired group.
+                    |
+                    v
+    Compactness / unitarity / special-unitarity
+    GL(V) ⊃ closed Lie ⊃ compact ⊃ U(n) ⊃ SU(n)
+                    |
+                    v
+    Non-scalar kernels: G_Q ∩ G_K (two-sided selection)
+                    |
+                    v
+    Gauge dynamics / action → phenomenology
+```
+
+### Kleis Patterns Skill Updated
+
+Added Patterns 9–10 and five new anti-patterns from debugging this file:
+- Pattern 9: SAT/UNSAT interpretation for existentials
+- Pattern 10: Associativity blowup on composition proofs
+- Anti-patterns: UNSAT existentials, `assert` syntax, `= true` for Bool,
+  `iff` semantics, z3.log truncation
+
+---
+
 ## SESSION STATUS (2026-09-04) — Gauge Bridge Frozen
 
 ### The Gauge Bridge: Where Equivalence Meets Equivariance
