@@ -87,16 +87,88 @@ This decomposes into:
 
 | Sector | Question | Answer | Paper |
 |--------|----------|--------|-------|
-| Scalar | Must the operator support a variational formulation? | Yes: self-adjointness forced | Stationary Action (2026a) |
-| Fermion | Must the principal symbol carry a specific algebra? | Yes: Clifford forced (±sign) | Clifford Forcing (2026b) |
-| Gauge | Must the operator carry internal symmetry structure? | **Kinematics derived; group selection open** | Kernel Gauge Geometry (2026f) + Bridge (2026g) |
+| Scalar | Why an action? | Self-adjointness forced | Stationary Action (2026a) |
+| Fermion | Why Clifford? | Clifford forced (±sign) | Clifford Forcing (2026b) |
+| Gauge I | Why a connection? | Kinematics forced by equivariance | Kernel Gauge Geometry (2026f) |
+| Gauge II | Which transformations does it connect? | Projection selects; kernel transports | Bridge (2026g) |
+| **Next** | **Why this gauge group?** | **Open — the inverse problem for Q ↦ G_Q** | — |
 
-The gauge sector now has two complementary results:
-- Kernel gauge geometry paper: local equivariance forces connection/curvature structure
-- Bridge paper: projection selects the invisible subgroup; kernel transports it
+### Research Tree (Post-Bridge)
 
-The operator-constraints note needs to be updated to reflect this status
-(gauge kinematics resolved, projection-kernel convergence partially established).
+```
+    DONE: equivalence meets equivariance
+    Q → G_Q → 𝒢_Q → M → B → C
+                    |
+                    v
+    NEXT: Inverse/classification problem for Q ↦ G_Q
+    Can arbitrary groups occur?
+    What does POT admissibility eliminate?
+    ⚠ ADVERSARIAL TEST: if any H ≤ Aut(V) can be realized
+       as G_Q for some admissible Q, the program has not
+       explained gauge-group selection — merely relocated it.
+                    |
+                    v
+    Compactness / unitarity / special-unitarity
+    GL(V) ⊃ closed Lie ⊃ compact ⊃ U(n) ⊃ SU(n)
+    Each arrow can succeed or fail independently.
+    Target: positive-definite fiber structure → unitary;
+            determinant condition → special-unitary.
+                    |
+                    v
+    U(1), SU(2), SU(3) as tests — not assumptions
+    Only meaningful AFTER establishing that the admissible
+    class 𝒞 of stabilizers is restricted.
+                    |
+                    v
+    Non-scalar kernels: G_Q ∩ G_K (two-sided selection)
+    Understand projection selector BEFORE adding kernel selector.
+    Then: does internal kernel structure produce additional
+    physically meaningful symmetry breaking?
+                    |
+                    v
+    Gauge dynamics / action
+    Can B_μ, C_μν + self-adjointness + projection coherence
+    constrain the admissible gauge action toward tr(CC)?
+                    |
+                    v
+    Phenomenology
+```
+
+### The Gauge-Group Selection Problem (Precise Statement)
+
+**Forward problem (SOLVED):** Q ↦ G_Q, monotone under coarsening, boundary cases established.
+
+**Inverse problem (NEXT):** Characterize the image of Q ↦ G_Q on the class
+of POT-admissible projections.
+
+The mathematical object:
+
+  {admissible projections} / (same induced fibers)  →  Sub(Aut(V))
+
+The bridge paper flags the quotient lattice as unexplored. Investigate whether
+this becomes a restricted Galois correspondence once "POT-admissible" replaces
+"arbitrary projection."
+
+**Critical adversarial question:** If for every H ≤ Aut(V) we can manufacture
+a Q_H with G_{Q_H} = H, then the bridge theorem remains correct but POT has
+not explained gauge-group selection — merely moved the arbitrary choice from
+"choose gauge group G" to "choose projection Q whose stabilizer is G."
+
+**What "POT-admissible" might constrain:**
+- Projection coherence (common causal geometry / Zeroth Postulate)
+- Compatibility with scalar and fermionic sectors already established
+- Locality (fiberwise structure required for Lemma 11b)
+- Algebraic structure of observable space 𝒪
+- Positive-definite fiber structure → unitary stabilizer?
+- Determinant/volume conditions → special subgroups?
+
+### Operator-Constraints Note — UPDATED
+
+`docs/papers/pot_operator_constraints_note.kleis` now reflects the current status:
+- Gauge sector: "kinematics derived; projection-kernel convergence established"
+- The `⟹?` on the gauge line is replaced with a theorem chain
+- Remaining questions sharpened to gauge group type, non-scalar kernels, dynamics
+- Reference [Atik2026g] (bridge paper) added
 
 ---
 
