@@ -7,7 +7,7 @@
   </url>
   <url>
     <loc>https://kleis.io/papers</loc>
-    <lastmod>2026-05-26</lastmod>
+    <lastmod>2026-09-02</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
@@ -452,22 +452,22 @@
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/adjacent_riesz_gravity_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/pot_emergent_conformal_geometry_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/pot_conformal_reconstruction_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/pot_projective_metric_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -476,28 +476,18 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kleis.io/docs/papers/pot_clifford_forcing_paper.pdf</loc>
-    <lastmod>2026-09-02</lastmod>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://kleis.io/docs/papers/pot_operator_constraints_note.pdf</loc>
-    <lastmod>2026-09-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://kleis.io/papers/pot_action_from_projection.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_projection_self_adjointness.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/pot_galactic_interaction_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -507,87 +497,157 @@
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_characteristic_topology.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_causal_reconstruction.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_metric_coherence.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_galactic_interaction.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_galactic_interaction_numerical.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/ttt_krylov.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/ttt_synthesis.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/tictactoe_bellman.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/riesz_analytic_geometry_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/riesz_sector_hierarchy_paper.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/riesz_phi4_bridge_proof.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/docs/papers/riesz_physical_implications_note.pdf</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_riesz_bgp_sectors.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_riesz_sector_signs.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_riesz_phi4_bridge.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_riesz_triangle_bridge.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://kleis.io/papers/pot_riesz_qed_bridge.kleis</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/docs/papers/pot_kernel_gauge_geometry_paper.pdf</loc>
+    <lastmod>2026-09-03</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_gauge_geometry_paper.kleis</loc>
+    <lastmod>2026-09-03</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_symmetry.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_internal_symmetry.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_local_equivariance.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_transport_necessity.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_infinitesimal_transport.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_kernel_curvature.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/docs/papers/pot_projection_gauge_paper.pdf</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_projection_gauge_paper.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_projection_kernel_gauge_bridge.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_projection_kernel_gauge_bridge_bundle.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/docs/papers/pot_operator_constraints_note.pdf</loc>
+    <lastmod>2026-09-04</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://kleis.io/papers/pot_operator_constraints_note.kleis</loc>
+    <lastmod>2026-09-04</lastmod>
     <priority>0.7</priority>
   </url>
 </urlset>
