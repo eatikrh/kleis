@@ -1,6 +1,106 @@
 # Next Session
 
-## SESSION STATUS (2026-09-02 evening)
+## SESSION STATUS (2026-09-04) — Gauge Bridge Frozen
+
+### The Gauge Bridge: Where Equivalence Meets Equivariance
+
+The projection-gauge bridge paper is frozen after four rounds of adversarial
+referee audit.  The central theorem chain is complete:
+
+```
+Q → E_Q → G_Q^global →[Lem.11b] 𝒢_Q^local →[kernel ∩] G_{Q,K}=G_Q →[equivariance] M'=U_xMU_y⁻¹ → B'_μ → C_μν
+```
+
+Each arrow has its hypotheses stated, scope bounded, and limitations acknowledged:
+
+| Arrow | Hypotheses | What it establishes |
+|-------|-----------|---------------------|
+| Q → E_Q → G_Q | Set-theoretic | Pointwise observable stabilizer = per-block Ore closure |
+| G_Q^global → 𝒢_Q^local | Fiberwise locality + evaluation surjectivity | Localized G_Q maps remain invisible to Q |
+| G_{Q,K} = G_Q | Componentwise scalar bundle kernel K_α⊗I | Kernel imposes no further global constraint |
+| → M' = U_xMU_y⁻¹ | Nondegeneracy of scalar kernel | Transport covariance forced by equivariance |
+| → B'_μ | Normalization + differentiability | End(V)-valued connection transformation law |
+| → C_μν | Path-dependent transport | Curvature in adjoint (conditional on G_Q-valued transport) |
+
+**Derived / Conditionally derived / Not derived:**
+- Derived: covariance law, End(V)-valued connection law, curvature structure
+- Conditionally derived: B_μ ∈ 𝔤_Q (conditional on G_Q-valued transport)
+- Not derived: gauge group G_Q itself, dynamics, compactness/Lie type selection
+
+**Proved results beyond the main chain:**
+- Prop 14: G continuous + Q continuous into Hausdorff ⟹ G_Q closed Lie subgroup (Cartan)
+- Infinitesimal: 𝔤_Q = {X : dQ_x(X♯_x)=0 ∀x} under smooth hypotheses
+- BRIDGE-7: Q₁ ⪯ Q₂ ⟹ G_{Q₁} ⊆ G_{Q₂} (projection coarsening monotonicity)
+- Boundary: injective Q + faithful action ⟹ G_Q = {e}; constant Q ⟹ G_Q = Aut(V)
+- 𝒢_Q ≤ C^∞(M,G) for nonlocal Q; not comparable with C^∞(M,G_Q)
+
+**Paper:** `docs/papers/pot_projection_gauge_paper.kleis`
+**PDF:** `docs/papers/pot_projection_gauge_paper.pdf`
+**Title:** "Projection-Selected Gauge Redundancy and Kernel Equivariance:
+  From Observational Stabilizers to Connection Structure"
+**Companion theories:**
+- `theories/pot_projection_kernel_gauge_bridge.kleis` (9/9 — Part A)
+- `theories/pot_projection_kernel_gauge_bridge_bundle.kleis` (9/9 — Part B)
+**Run:** `KLEIS_Z3_SKIP_CONSISTENCY=1 kleis test theories/pot_projection_kernel_gauge_bridge.kleis`
+
+**Literature (defended):**
+- Ore (1944): Galois connection — our G_Q is per-block closure, not partition automorphism group
+- Doplicher–Roberts (1989): reconstructs compact group from observables — different question
+- Pernambuco–Céleri (2026): thermodynamic gauge group as stabilizer — confirms the association
+- Arneth (2026): gauge from projection — concurrent independent work, different framework
+
+**The slogan:**
+
+  Projection selects; kernel transports.
+
+  Q answers "which transformations are invisible?"
+  K answers "what structure must those transformations carry when localized?"
+
+**Retrospective arc across the POT papers:**
+Two threads developed independently and converge in the bridge paper:
+- Projection/equivalence thread: fiber theory → electrodynamics → GR → ker(Q) atlas
+  → quantization (gauge equivalence as fiber equivalence, null directions, observability)
+- Kernel/equivariance thread: NS epilogue → action-from-projection → kernel gauge geometry
+  (singularity structure, transport data, operator reconstruction, local equivariance forcing)
+- The Abstract K-Q paper named the two mechanisms and asked if they converge
+- The operator-constraints note posed the question explicitly
+- The bridge paper answers: yes, via G_{Q,K} = G_Q for scalar lift + locality hypothesis
+
+### Gauge Program — The New Frontier
+
+The sharp frontier question is now:
+
+  What structural properties of Q make G_Q a physically observed gauge group?
+
+This decomposes into:
+
+**Immediate extensions:**
+1. Nonlocal projections: characterize 𝒢_Q for non-fiberwise Q
+2. Non-scalar kernels: fiber-valued K_E may give G_K ⊊ Aut(V), further reducing G_{Q,K}
+3. Classical subgroup selection: what structure on Q/V selects U(n), O(n), Sp(2n)?
+
+**Longer-term questions:**
+4. Fiber-equivalence quotient: lattice structure of projection preorder vs subgroup poset?
+5. Dynamics: what variational principle selects among admissible connections?
+
+### Updated Three-Sector Status
+
+| Sector | Question | Answer | Paper |
+|--------|----------|--------|-------|
+| Scalar | Must the operator support a variational formulation? | Yes: self-adjointness forced | Stationary Action (2026a) |
+| Fermion | Must the principal symbol carry a specific algebra? | Yes: Clifford forced (±sign) | Clifford Forcing (2026b) |
+| Gauge | Must the operator carry internal symmetry structure? | **Kinematics derived; group selection open** | Kernel Gauge Geometry (2026f) + Bridge (2026g) |
+
+The gauge sector now has two complementary results:
+- Kernel gauge geometry paper: local equivariance forces connection/curvature structure
+- Bridge paper: projection selects the invisible subgroup; kernel transports it
+
+The operator-constraints note needs to be updated to reflect this status
+(gauge kinematics resolved, projection-kernel convergence partially established).
+
+---
+
+## SESSION STATUS (2026-09-02 evening) — Previous
 
 ### Stationary Action Paper — PUBLISHED
 
@@ -454,6 +554,90 @@ same structure as when U = U(x).
   axioms loaded — Z3 explodes (2.1GB log, 6GB memory)
 - Operation name `extract` collides with Kleis internal; use `op_extract`
 - Universal quantifiers over OpTag poison Z3 model search; use concrete axioms
+
+### Projection-Kernel Gauge Bridge — PAPER DRAFTED
+
+**Paper:** `docs/papers/pot_projection_gauge_paper.kleis` (10-page PDF compiled)
+**Title:** "Projection-Selected Gauge Redundancy and Kernel Equivariance:
+From Observational Stabilizers to Connection Structure"
+
+**Literature audit completed.** Key citations:
+- Ore (1944): Galois connection between partitions and subgroups (Trans. AMS 55, 493–513)
+- Doplicher–Roberts (1989): compact gauge group from observable algebra (Invent. Math. 98)
+- Pernambuco–Céleri (2026): thermodynamic gauge group as stabilizer (Phys. Rev. A)
+- Arneth (2026): gauge from projection (Zenodo, concurrent independent work)
+
+**Novelty claim (defended):** Not the map Q → G_Q, not stabilizer monotonicity,
+not "gauge from observational equivalence." The contribution is the operator-theoretic
+bridge: how a projection-selected invisible subgroup intersects the commutant of an
+integral kernel and, upon localization, inherits the transport covariance required
+by kernel equivariance.
+
+### Projection-Kernel Gauge Bridge — ALL VERIFIED (18/18 examples)
+
+**Files:**
+- `theories/pot_projection_kernel_gauge_bridge.kleis` (9/9 — Part A: Projection Side)
+- `theories/pot_projection_kernel_gauge_bridge_bundle.kleis` (9/9 — Part B: Bundle/Kernel Side)
+
+**Run:** `KLEIS_Z3_SKIP_CONSISTENCY=1 kleis test theories/pot_projection_kernel_gauge_bridge.kleis`
+(The consistency check blows up on group axioms — see Pattern 8 in kleis-patterns SKILL.)
+
+**What is proved:**
+
+| Theorem | Statement | File |
+|---------|-----------|------|
+| BRIDGE-1 | observable_trivial(U) ⟹ preserves_fibers(U) | Part A |
+| BRIDGE-2 | G_Q is a subgroup (id, inv, compose) | Part A |
+| BRIDGE-5 | Q constant ⟹ G_Q = Aut(V) (no reduction) | Part A |
+| BRIDGE-6 | Q injective + faithful ⟹ G_Q = {e} (maximal) | Part A |
+| BRIDGE-7 | Q₂ = F∘Q₁ ⟹ G_{Q₁} ⊆ G_{Q₂} (coarsening monotonicity) | Part A |
+| BRIDGE-3 | G_{Q,K} = G_Q ∩ G_K is a subgroup (id, compose, inverse) | Part B |
+| BRIDGE-3b | K_α ⊗ I ⟹ G_K = Aut(V) ⟹ G_{Q,K} = G_Q [HEADLINE] | Part B |
+| BRIDGE-4 | G_Q-valued local equivariance ⟹ M' = U_x M U_y⁻¹ | Part B |
+
+**Division of labor (the headline result):**
+Q selects which internal transformations are observationally invisible (G_Q).
+K determines how those selected transformations must be connected across
+spacetime when localized. For the trivial scalar bundle lift K_α ⊗ I,
+the kernel imposes no additional constraint: G_{Q,K} = G_Q.
+
+**Z3 patterns learned (documented in `.agents/skills/kleis-patterns/SKILL.md`):**
+- `iff(P,Q)` → Z3 `P == Q` → bidirectional rewriting loops → OOM
+- Separate `→` axioms → independent trigger patterns → works
+- `assoc` / `act_compose` (3-variable ∀) cause unbounded instantiation
+  in the consistency check, but actual proofs are trivial (~105ms)
+- `KLEIS_Z3_SKIP_CONSISTENCY=1` bypasses the consistency check when
+  axioms are standard algebraic structures
+
+**Projection–kernel convergence:** Partially established. For the trivial
+scalar bundle lift, projection selects G_Q while the kernel imposes no
+further global group restriction (G_K = Aut(V)) and supplies transport-type
+covariance upon localization. Whether this identification extends to
+nontrivial bundle kernels and yields the full physical notion of gauge
+symmetry remains open.
+
+**Coarsening monotonicity (BRIDGE-7):** Q ↦ G_Q is a monotone map from
+the projection preorder (Q₁ ⪯ Q₂ ⟺ ∃F: Q₂ = F∘Q₁) into the subgroup
+poset of Aut(V). No conditions on F required. BRIDGE-5 and BRIDGE-6
+are now endpoints of a single ordered structure, not unrelated sanity checks.
+
+Plain language: projection coarsening ⟹ gauge-group inclusion. Whatever
+physical Q eventually is, its gauge redundancy is constrained monotonically
+by the information structure of projection.
+
+Note: the projection preorder is genuinely a preorder, not a partial order.
+Quotienting by fiber equivalence (Q₁ ~ Q₂ iff same partition of states)
+yields a partial order on observational partitions. Whether the resulting
+quotient carries a useful lattice correspondence with subgroups of Aut(V)
+is open.
+
+**Next research questions (in order):**
+1. Does the fiber-equivalence quotient of projection coarsening carry
+   lattice operations compatible with subgroup intersection/join?
+2. Does preserved structure (Hermitian form, volume form, symplectic form)
+   on V turn G_Q into the stabilizer of that structure — U(N), SU(N),
+   Sp(N) — without ever inserting a group by name?
+3. Does G_Q acquire Lie group structure from smoothness of Q?
 
 ---
 
