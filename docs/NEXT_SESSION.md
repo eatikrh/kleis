@@ -95,9 +95,12 @@ Both vanish before imposing Bianchi, Yang–Mills, or commuted-D identities.
 
 ### Next tasks (priority order)
 
-1. **Write up the proof cleanly**: The Zero-Order Coefficient Operator
-   Theorem is proved (induction via innermost-index splitting). Write
-   it as a publishable note / paper section. See `theories/riesz_allorders_proof.kleis`.
+1. **Compile the paper**: The proof and gravity puzzle are drafted in
+   `docs/papers/riesz_coherence_kinematical_note.kleis`. Compile to
+   PDF via Typst. The narrative arc:
+     apparent YM → distributional mixing kills it → π₁=0 →
+     π₂=0 (368-term cancellation) → all-orders operator theorem →
+     coherence is kinematical → gravity puzzle → where dynamics lives
 
 2. **Reassess POT dynamics**: Riesz scalar-channel coherence is kinematical.
    Where do gauge dynamics actually come from in POT? Candidates:
