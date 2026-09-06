@@ -1,81 +1,83 @@
 # Next Session
 
-## SESSION STATUS (2026-09-06) — π₂ OBSTRUCTION IS NON-ZERO
+## SESSION STATUS (2026-09-06) — π₂ ALSO VANISHES
 
 ### Headline result
 
-**O_{ρν} = S_R[ D_ρ D_ν E_α ]_Δ ≠ 0.**
+**O_{ρν} = S_R[ D_ρ D_ν E_α ]_Δ = 0 after algebraic collection.**
 
-The second-jet Riesz-family coherence obstruction is non-zero. This is the
-first dynamical content produced by the Projected Ontology framework — the
-exact point where kernel-family coherence imposes constraints on curvature.
+The second-jet Riesz-family coherence obstruction is **identically zero**,
+extending the First-Jet Triviality Theorem to a **Second-Jet Triviality
+Theorem**. Leibniz duality kills all dynamical content at this order too.
 
-### What was established
+### The discovery
 
-**π₁(E_α) = 0** — trivial by Leibniz duality (first-jet theorem, unchanged).
+Before algebraic collection, the AST expressions appeared non-zero:
+- O(0,1) DDC: 160 raw terms → **0 after collection**
+- O(0,1) CC:   24 raw terms → **0 after collection**
+- O(1,0) DDC: 160 raw terms → **0 after collection**
+- O(1,0) CC:   24 raw terms → **0 after collection**
+- O_{(01)} DDC: 320 raw terms → **0 after collection**
+- O_{(01)} CC:   48 raw terms → **0 after collection**
+- O_{[01]} DDC: 320 raw terms → **0 after collection**
+- O_{[01]} CC:   48 raw terms → **0 after collection**
+- A-block CC:    8 raw terms → **0 after collection**
+- A-block DDC:  80 raw terms → **0 after collection**
+- B-block CC:   16 raw terms → **0 after collection**
+- B-block DDC:  80 raw terms → **0 after collection**
 
-**π₂(E_α) ≠ 0** — genuine obstruction, fully mechanized in Kleis:
-- 8 product-rule terms (U₁–U₈) from D_ρ D_ν of both pieces of E_α
-- R3 channels with triple Leibniz inversion (alternating sign verified: −1, −2)
-- All 8 terms are individually non-zero (including U₁, confirming cubic
-  Fock–Schwinger data is essential, not just the direct J₄ term)
-- Both blocks separately non-zero:
-  A-block (from ∂R·DW): CC=8 fiber_prod, DDC=80 vars
-  B-block (from R·D²W):  CC=16 fiber_prod, DDC=80 vars
-- U₈ = K₁(ρ,ν) regression passes (Layer 1 ↔ Layer 2 consistency)
-- 23 examples pass in `theories/riesz_fock_schwinger_mixing.kleis`
+Individual terms are genuinely non-zero (U8 = K1 has 14 collected terms,
+|coeff| = 2.5). The cancellation is structural: hundreds of terms with
+opposite signs combine to zero. Both blocks vanish independently.
 
-### Structure of the obstruction
+### What this means
 
-The C² sector words are exactly C_ρ^μ ∘ C_{νμ} in both orientations:
+The question is now sharp:
 
-| Sector | Symmetric O_{(ρν)} | Antisymmetric O_{[ρν]} |
-|--------|---------------------|------------------------|
-| DDC    | 320 DDC vars, non-zero | 320 DDC vars, non-zero |
-| CC     | 48 fiber_prod, non-zero | 48 fiber_prod, non-zero |
+**Does π_n(E_α) = 0 for ALL n?**
 
-### Design header corrected
+If so, then Riesz kernel-family coherence is an automatic identity —
+D²(R_{α+2}W) = (□R_{α+2})W holds without any field equation on the
+connection. This would be a deep geometric identity, not dynamics.
 
-The original claim that "the R·G block is trivial because [D²W]_Δ=0" was
-WRONG. G_Δ=0 does NOT imply S_R[D_ρ D_ν(RG)]_Δ=0 because the Leibniz
-expansion probes derivatives of G beyond coincidence (U₅–U₈).
+The failed Yang–Mills paper may have been trying to extract dynamics from
+a distributional identity that is always true. The correct interpretation
+would then be: Riesz coherence is not a SOURCE of dynamics but a
+CONSISTENCY condition that is automatically satisfied.
 
-### Current status
+### Established results (unchanged)
 
-| Layer | Status |
-|-------|--------|
-| Layer 1: Gauge kinematics | **ESTABLISHED** |
-| Layer 2, first jet (π₁) | **TRIVIAL BY LEIBNIZ DUALITY** |
-| Layer 2, second jet (π₂) | **NON-ZERO** — obstruction mechanized |
-| Layer 3: Downstream papers | **UNCHANGED** |
+**π₁(E_α) = 0** — trivial by Leibniz duality (first-jet theorem).
+**π₂(E_α) = 0** — trivial after algebraic collection (second-jet theorem).
 
 ### Mechanization files
 
-- `theories/riesz_fock_schwinger_jets.kleis` — Layer 1: jets through J₄
-- `theories/riesz_fock_schwinger_mixing.kleis` — Layer 2: π₁ + π₂ obstruction (23 ✅)
-- `theories/riesz_pi2_design.kleis` — Mathematical design document (corrected)
-- `theories/pi2_results_20260906.json` — Structured output data
+- `theories/riesz_fock_schwinger_jets.kleis` — Layer 1: jets through J₄ (28 ✅)
+- `theories/riesz_fock_schwinger_mixing.kleis` — Layer 2: π₁ + π₂ (23 ✅)
+- `theories/riesz_pi2_design.kleis` — Mathematical design document
+- `theories/pi2_results_20260906.json` — Structured output (pre-collection)
+- `theories/pi2_collected_results_20260906.json` — Collected results (post-collection)
+- `theories/pi2_jets_output_20260906.txt` — Raw jets output (permanent)
+- `theories/pi2_mixing_output_20260906.txt` — Raw mixing output (permanent)
+- `scripts/collect_fiber_terms.py` — Algebraic collector script
 - `theories/riesz_dynamics_audit.kleis` — Original falsification (6 ✅)
 - `docs/papers/pot_riesz_dynamics_paper.kleis` — **WITHDRAWN as theorem draft**
 
 ### Next tasks
 
-1. **Numerical Abelian diagnostic**: Substitute primes for C variables after
-   eval_abelian to confirm O_{[ρν]}^CC is pure commutator (should vanish
-   under commutativity) while O_{(ρν)}^CC survives.
+1. **Investigate whether π_n(E_α) = 0 for all n**: This is now the central
+   question. The first two jets vanish. Try to prove an abstract all-orders
+   identity, or compute π₃ to test the pattern.
 
-2. **Collect and simplify the DDC sector**: The 320 DDC variables have
-   massive redundancy (symmetric DDC pairs). Determine whether the DDC
-   sector reduces to recognizable structures (D_ρ D^μ C_{νμ}, etc.).
+2. **Abstract proof attempt**: The pairwise cancellations T₁=−T₂ (π₁) and
+   the complete cancellation at π₂ strongly suggest a general Leibniz
+   identity. Try to prove S_R[D^n E_α] = 0 abstractly using the structure
+   of E_α = D²(RW) − (□R)W and distributional Leibniz duality.
 
-3. **Interpret the obstruction**: Does O_{ρν} = 0 reduce to Yang–Mills
-   (D^μ C_{νμ} = 0), is it stronger, or is it an independent condition?
-   This requires imposing Bianchi and commuted-derivative identities on
-   the raw result — AFTER first seeing the unsimplified structure.
+3. **If all-orders identity**: Riesz coherence is not dynamics. Reconsider
+   which projection/condition in POT actually constrains the connection.
 
-4. **Check diagonal (0,0)**: Does O_{00} vanish or survive? A purely
-   antisymmetric obstruction (O_{(ρν)}=0, O_{[ρν]}≠0) would suggest
-   Bianchi/commutator geometry. A surviving symmetric part would be new.
+4. **If π₃ ≠ 0**: Determine whether the obstruction is Yang–Mills or new.
 
 ### First-Jet Triviality Theorem (unchanged from prior session)
 
