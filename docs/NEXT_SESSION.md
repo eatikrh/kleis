@@ -1,5 +1,898 @@
 # Next Session
 
+## SESSION STATUS (2026-09-06) — π₂ OBSTRUCTION IS NON-ZERO
+
+### Headline result
+
+**O_{ρν} = S_R[ D_ρ D_ν E_α ]_Δ ≠ 0.**
+
+The second-jet Riesz-family coherence obstruction is non-zero. This is the
+first dynamical content produced by the Projected Ontology framework — the
+exact point where kernel-family coherence imposes constraints on curvature.
+
+### What was established
+
+**π₁(E_α) = 0** — trivial by Leibniz duality (first-jet theorem, unchanged).
+
+**π₂(E_α) ≠ 0** — genuine obstruction, fully mechanized in Kleis:
+- 8 product-rule terms (U₁–U₈) from D_ρ D_ν of both pieces of E_α
+- R3 channels with triple Leibniz inversion (alternating sign verified: −1, −2)
+- All 8 terms are individually non-zero (including U₁, confirming cubic
+  Fock–Schwinger data is essential, not just the direct J₄ term)
+- Both blocks separately non-zero:
+  A-block (from ∂R·DW): CC=8 fiber_prod, DDC=80 vars
+  B-block (from R·D²W):  CC=16 fiber_prod, DDC=80 vars
+- U₈ = K₁(ρ,ν) regression passes (Layer 1 ↔ Layer 2 consistency)
+- 23 examples pass in `theories/riesz_fock_schwinger_mixing.kleis`
+
+### Structure of the obstruction
+
+The C² sector words are exactly C_ρ^μ ∘ C_{νμ} in both orientations:
+
+| Sector | Symmetric O_{(ρν)} | Antisymmetric O_{[ρν]} |
+|--------|---------------------|------------------------|
+| DDC    | 320 DDC vars, non-zero | 320 DDC vars, non-zero |
+| CC     | 48 fiber_prod, non-zero | 48 fiber_prod, non-zero |
+
+### Design header corrected
+
+The original claim that "the R·G block is trivial because [D²W]_Δ=0" was
+WRONG. G_Δ=0 does NOT imply S_R[D_ρ D_ν(RG)]_Δ=0 because the Leibniz
+expansion probes derivatives of G beyond coincidence (U₅–U₈).
+
+### Current status
+
+| Layer | Status |
+|-------|--------|
+| Layer 1: Gauge kinematics | **ESTABLISHED** |
+| Layer 2, first jet (π₁) | **TRIVIAL BY LEIBNIZ DUALITY** |
+| Layer 2, second jet (π₂) | **NON-ZERO** — obstruction mechanized |
+| Layer 3: Downstream papers | **UNCHANGED** |
+
+### Mechanization files
+
+- `theories/riesz_fock_schwinger_jets.kleis` — Layer 1: jets through J₄
+- `theories/riesz_fock_schwinger_mixing.kleis` — Layer 2: π₁ + π₂ obstruction (23 ✅)
+- `theories/riesz_pi2_design.kleis` — Mathematical design document (corrected)
+- `theories/pi2_results_20260906.json` — Structured output data
+- `theories/riesz_dynamics_audit.kleis` — Original falsification (6 ✅)
+- `docs/papers/pot_riesz_dynamics_paper.kleis` — **WITHDRAWN as theorem draft**
+
+### Next tasks
+
+1. **Numerical Abelian diagnostic**: Substitute primes for C variables after
+   eval_abelian to confirm O_{[ρν]}^CC is pure commutator (should vanish
+   under commutativity) while O_{(ρν)}^CC survives.
+
+2. **Collect and simplify the DDC sector**: The 320 DDC variables have
+   massive redundancy (symmetric DDC pairs). Determine whether the DDC
+   sector reduces to recognizable structures (D_ρ D^μ C_{νμ}, etc.).
+
+3. **Interpret the obstruction**: Does O_{ρν} = 0 reduce to Yang–Mills
+   (D^μ C_{νμ} = 0), is it stronger, or is it an independent condition?
+   This requires imposing Bianchi and commuted-derivative identities on
+   the raw result — AFTER first seeing the unsimplified structure.
+
+4. **Check diagonal (0,0)**: Does O_{00} vanish or survive? A purely
+   antisymmetric obstruction (O_{(ρν)}=0, O_{[ρν]}≠0) would suggest
+   Bianchi/commutator geometry. A surviving symmetric part would be new.
+
+### First-Jet Triviality Theorem (unchanged from prior session)
+
+**S_R[ D_ν( D²(RW) − (□R)W ) ]_Δ = 0.**
+
+Two independent proofs (mechanized + abstract). See prior session notes below.
+
+---
+
+## PREVIOUS SESSION STATUS (superseded by audit above)
+
+### ~~Riesz Dynamics — Z3-Verified Yang–Mills Derivation (COMPLETE)~~
+
+**~~Result:~~ Source-free Yang–Mills D^μ C_{νμ} = 0 derived from first-jet
+Riesz-family coherence.** ← FALSIFIED. See audit above.
+
+**Gap 1 (technical — ~~Step 7A~~): ~~Calculate N(α).~~** CLOSED but moot.
+
+**Gap 2 (foundational — ~~Step 7B~~): ~~Justify H5.~~** MOOT at first jet;
+H5 is vacuously satisfied because Q_Δ(D_ν E_α) = 0 identically.
+
+**~~Gap 2 (foundational — Step 7B): Justify H5 from Riesz-family coherence.~~**
+~~WHY must Q_Δ(D_ν E_α) = 0? If the answer is "because Yang-Mills emerges,"~~
+the derivation is circular. The candidate POT principle: the transported
+kernel family K_α = R_α W must remain a family — the defining recursion
+connecting its members must survive local transport. A transporter that
+breaks this relation severs the ladder.
+Distinguish: Riesz-family coherence —?→ Q_Δ(D_ν E_α) = 0 (to be justified)
+vs: Q_Δ(D_ν E_α) = 0 + N ≠ 0 ⟹ D^μ C_{νμ} = 0 (established, 57 Z3 ✅).
+
+### Roadmap (brutally simple)
+
+  Step 7A: Calculate N(α).
+  Step 7B: Derive or justify H5 from Riesz-family coherence.
+  ─────────────────────────────────────────────────────────────
+  Only then: Investigate second-order Q_Δ(D_ρ D_ν E_α) = 0.
+             (May produce Bianchi identity or source terms.)
+  Only then: Write the paper.
+
+### Explicit limits
+
+  ✗ No matter currents J_ν. Source-free dynamics only.
+  ✗ No gauge group selection. Works for any Ĥ ≤ GL(W).
+  ✗ No quantization. Classical field equation only.
+  ✗ No higher-order result. First coincidence order only.
+  ✗ No derivation of H5 from POT ontology (Gap 2).
+
+---
+
+## PREVIOUS STATUS — SM Gauge Realizability Paper (FROZEN) + New Research Direction
+
+### SM Gauge-Group Realizability Paper — FROZEN
+
+**File:** `docs/papers/pot_sm_gauge_realizability_paper.kleis`
+**PDF:** `docs/papers/pot_sm_gauge_realizability_paper.pdf` (13 pages, clean compile)
+
+General Gauge-Group Realizability and Compatibility Theorem: for any Ĥ ≤ GL(W),
+the product-witness construction yields G_Q^(G) = Ĥ, Ĥ ⊆ G_A^(G), G_K^(G) = G,
+G_{Q,K}^(G) = Ĥ. SM corollary instantiates Ĥ ≅ SU(3)×SU(2)×U(1).
+
+Key analytic choices:
+- Trivial bundle E = M × (S⊗W) on Minkowski space M = ℝ^{1,3}
+- X_in = C_c^∞(M, S⊗W) × G → X_out = C^∞(M, S⊗W) × G (intertwiner, not endomorphism)
+- G_K^(G) defined by intertwining: K∘T_g^in = T_g^out∘K
+- Distributional convolution R_α * ψ (not ordinary integral throughout)
+- Local corollary (Corollary 7) requires closedness of Ĥ; End(W)-valued connection
+  with 𝔥-valued refinement conditional on Ĥ-valued transporter
+
+Cross-paper consistency: citation-key namespace (Atik2026f/g) collides across
+gauge vs Riesz series. Not a theorem conflict but needs global legend before
+publishing multiple papers together.
+
+### New Research Direction: Spectral Polarization and Feynman Compatibility
+
+**Status:** Conceptual development complete. Not yet a paper or theory file.
+
+**The gap in the existing corpus:**
+
+The POT/Riesz arc has substantial control over two of three structural axes:
+
+| Axis | Structure | Status |
+|------|-----------|--------|
+| α | homogeneity / analytic continuation | ESTABLISHED (Riesz one-loop bridge) |
+| ± | future / past causal support | ESTABLISHED (R_α^± = G_ret/adv at α=2) |
+| Π± | positive / negative frequency polarization | OPEN |
+
+The existing papers explicitly distinguish retarded/advanced from Feynman:
+`pot_riesz_bgp_sectors.kleis` says "Retarded/advanced ≠ Feynman/anti-Feynman."
+
+**The key insight:**
+
+P = P† (forced by self-adjointness theorem) gives spectral theory for p², but p²
+does not distinguish p⁰ = +|p| from p⁰ = -|p|. The frequency splitting requires
+additional structure — specifically time orientation plus spectral polarization.
+
+On Minkowski space, the time orientation that POT already uses for R_α^± (choosing
+which lightcone is "future") plus Poincaré covariance canonically selects the
+future mass-shell sheet:
+
+    Π₊ = 1_{H_m^+}  where  H_m^+ = {p : p² = m², p⁰ > 0}
+
+This is Poincaré-covariant (not tied to one inertial frame). The ± causal support
+and ± mass-shell sheet are Fourier duals of the same orientation datum.
+
+On generic globally hyperbolic (M, g) without a timelike Killing field, the causal
+propagator E = G_ret - G_adv remains canonical but Π₊ does not. This reproduces
+the structural vacuum ambiguity of QFT on curved spacetimes.
+
+**Two separate programs — do not merge prematurely:**
+
+**Program I: Spectral Polarization**
+
+    R_α^± → G_ret, G_adv, E →  Minkowski + Poincaré → Π₊ → G_F
+                              →  generic curved      → no canonical Π₊
+
+Central test: does the Minkowski positive-frequency splitting follow from
+structure POT already possesses (time orientation used for R_α^±, plus Poincaré
+covariance), or is it silently inserted as an independent axiom?
+
+Prospective paper: "Causal Propagation and Spectral Polarization in Projected Ontology"
+
+Theorem structure:
+- Theorem A (canonical): On any time-oriented globally hyperbolic (M, g, P),
+  the Riesz/causal hierarchy determines G_ret, G_adv, E. This is geometry.
+- Theorem B (Minkowski): On (ℝ^{1,3}, η), time orientation + Poincaré symmetry
+  canonically supply Π₊, hence Δ₊, hence G_F. The POT-derived quadratic action
+  then admits the Gaussian Feynman representation.
+- Theorem C (curved-spacetime boundary): On generic (M, g) without timelike
+  Killing field, E remains canonical but Π₊ does not. Vacuum ambiguity is the
+  exact boundary where causal kernel geometry stops determining quantum propagation.
+
+Hierarchy:
+
+    Lorentzian geometry + orientation  →  G_ret, G_adv, E
+    + stationary/Poincaré symmetry     →  Π₊ (natural spectral polarization)
+    + Π₊                               →  W₊, G_F
+    + POT-derived quadratic action      →  Gaussian Feynman/path-integral representation
+
+Precursor investigation (do this first):
+
+Spectral Polarization Problem: Determine whether the POT causal/operator structure
+on Minkowski space canonically admits or determines the positive-frequency projector
+required for the Feynman two-point function. Specifically: does the time orientation
+already used for R_α^± plus Poincaré covariance supply Π₊ without independent axiom?
+
+**Program II: Hadamard Admissibility (separate, do not prejudge)**
+
+    Riesz singularity geometry + operator/Hadamard transport data →? Hadamard class
+
+This is a RESEARCH QUESTION, not a conclusion. "Riesz automatically gives Hadamard"
+must be attacked explicitly via the wavefront-set / microlocal spectrum condition.
+
+If it works, the division of labor becomes:
+
+    Geometry/kernel determines        | State data determines
+    ----------------------------------|----------------------------------
+    G_ret, G_adv, E                   | choice of state within class
+    local singular structure           | smooth remainder
+    Hadamard admissibility class       | particular vacuum / polarization
+
+Possible negative result (equally valuable): POT determines which states are
+admissible without determining which state is realized. That fits the projection
+ontology better than discovering a hidden preferred vacuum everywhere.
+
+**Existing corpus connections (both programs):**
+- Self-adjointness forced: `pot_action_from_projection_paper.kleis` (Hadamard coefficients used)
+- Riesz analytic singularities: `riesz_analytic_geometry_paper.kleis` (Bernstein-Sato, tubes)
+- Causal ±: `pot_riesz_bgp_sectors.kleis` (explicit ret/adv ≠ Feynman)
+- α ↔ loops: `riesz_phi4_bridge_proof.kleis` (homogeneity bridge)
+- Path integral as kernel: `pot_picard_lefschetz_kq_paper.kleis` (thimble K-factorization)
+- QED vacuum polarization: `pot_qed_vacuum_polarization_paper.kleis` (Ward, convergent integrals)
+- Coupling stability: `pot_alpha_stability_paper.kleis` (thimble-comb isomorphism)
+
+**Epistemic constraint governing both programs:**
+
+    compatibility / realizability  ≠  ontology  ≠  unique selection
+
+POT accommodates the Feynman path-integral representation. It does not claim
+nature "sums over histories." The path integral is a mathematical encoding of
+dynamics already determined upstream, not an ontological primitive. Parallel to
+SM gauge realizability: existence/accommodation, not selection/derivation.
+
+This distinction governs the Feynman work from the first line.
+
+### Program III: Riesz-Family Dynamics and Covariant Recursion
+
+**Status:** Conceptual development complete. Not yet a paper or theory file.
+
+**The untouched half of the kernel program:**
+
+The kinematic side of the Riesz family is now extensive: commutants, sector
+exchange, local equivariance, connection kinematics, curvature kinematics, gauge
+realizability. All of this tells us what transformations and structures a Riesz
+kernel *permits*. None of it tells us what evolution its own recursion *produces*.
+
+**The Riesz recursion as an intrinsic dynamical ladder:**
+
+    □ R_{α+2}^± = R_α^±
+
+This is not a symmetry statement — it relates different members of the kernel
+hierarchy by a differential operator:
+
+    ··· →[□] R_{α+2} →[□] R_α →[□] R_{α-2} →[□] ···
+
+The Riesz family can be viewed as a module where the α → α−2 shift is
+intertwined by □. The dynamical question is whether that module structure
+survives local gauging — or whether its obstruction becomes the field equation.
+
+**Three distinct dynamical questions (keep them separate):**
+
+1. Dynamics of the kernel itself:
+   □ K_{α+2} = K_α (the recursion). At exceptional values, □K_2 ~ δ,
+   giving □(K_2 * f) = f. Genuine propagation dynamics, not mere geometry.
+
+2. Dynamics induced on transported fields:
+   Replace scalar kernel by transported kernel K(x,y) = R_α(x−y) W(x,y).
+   Compute □_x[R_{α+2}(x−y) W(x,y)] via the product rule:
+
+       (□R_{α+2})W + 2(∂^μ R_{α+2})(∂_μ W) + R_{α+2}(□W)
+
+   First term = R_α · W (Riesz recursion applied to transported kernel).
+   Second term: near y=x, ∂_μ W ~ B_μ (the connection).
+   Third term: □W near y=x involves ∂_μ B_ν + B_μ B_ν (curvature ingredients).
+
+3. Dynamics of curvature:
+   Does anything force an equation for C_{μν}? Do NOT assume Yang-Mills.
+
+**The first falsifiable calculation:**
+
+Compare:
+
+    □_x K_{α+2}(x,y) − K_α(x,y)    (residual of flat recursion)
+
+versus:
+
+    D²_x K_{α+2}(x,y) − K_α(x,y)    (residual of covariant recursion)
+
+where D_μ = ∂_μ + B_μ. The difference measures whether covariance forces □ → D².
+
+If the flat residual reorganizes into covariant form when the transporter satisfies
+a specific equation, that equation IS the dynamics. Do NOT put Yang-Mills in by
+hand and then demonstrate compatibility.
+
+**The two-parameter structure:**
+
+    x-evolution:  □ (spacetime differential operator)
+    α-evolution:  α → α−2 (Riesz ladder / homogeneity shift)
+
+The recursion ties them together. The gauging question is whether that intertwining
+survives when the kernel acquires a nontrivial transporter.
+
+**Research sequence:**
+
+Step 1: Symbolic computation of □_x[R_{α+2}(x−y) W(x,y)] — full product rule,
+        classify every term in R_α, ∂R_{α+2}, B_μ, C_{μν}, etc.
+Step 2: Coincidence-limit expansion (y → x) — extract the local field content.
+Step 3: Compare with D²_x[R_{α+2} W] — identify the difference.
+Step 4: Ask whether covariance forces □ → D² (algebraic, Z3-checkable).
+Step 5: If Step 4 succeeds, ask whether consistency forces an equation for C_{μν}.
+Step 6: Whatever equation emerges, compare with Yang-Mills / other known dynamics.
+
+**Explicit instruction:** Do not assume Yang-Mills dynamics beforehand. If the
+Riesz hierarchy produces some other dynamics, that is the result.
+
+---
+
+## SESSION STATUS (2026-09-04, evening) — Operator Constraints Status Report (FROZEN)
+
+### Parser Fix: Implication Right-Associativity
+
+**Branch:** `fix/implication-right-assoc`
+
+The Kleis parser was incorrectly parsing `→` as left-associative.
+`A → B → C` was parsed as `(A → B) → C` instead of the correct `A → (B → C)`.
+
+**Fix:** One-line change in `src/kleis_parser.rs` — replaced `loop` with
+right-recursive call in `parse_implication`. 19 new tests in
+`tests/operator_precedence_test.rs`, all 2664 existing tests pass.
+
+**Impact on theories:** Axioms with chained `→` (guard chains) were
+semantically corrupted. Key affected axioms:
+- `H_compose`: subgroup closure — was forcing H = entire group
+- `orbit_fwd`: orbit equivalence — wrong trigger condition
+- `causal_antisym`: antisymmetry — could collapse spacetime to a point
+
+Corrected axioms are now semantically right. The `act_compose` ↔ `H_compose`
+feedback loop initially produced 518K+ instantiations, but this was resolved
+(2026-09-05) by removing `act_compose` from the global axiom set and using the
+left-cancellation lemma as a local premise (Pattern 26). Result: 9/9 P-ADM
+examples Z3-verified, ~71 instantiations per example, total runtime ~3s.
+
+### Operator Constraints from Kernel Geometry — Status Report
+
+**Central question:** Starting from the causal kernel K_α, what structural
+constraints does the kernel impose on admissible operators — before dynamics
+is even formulated?
+
+```
+kernel geometry → admissible operator structure → constraints → [dynamics]
+                                                       ↑ we are here
+```
+
+#### Three Sectors
+
+| Sector | Question | Answer | Status |
+|--------|----------|--------|--------|
+| Scalar | Must the operator support a variational formulation? | Yes: self-adjointness forced | PROVED |
+| Fermion | Must the principal symbol carry a specific algebra? | Yes: Clifford forced (±sign) | PROVED |
+| Gauge | Must the operator carry internal symmetry structure? | Projection selects, kernel transports; SM group realizable | BRIDGE PROVED, SM REALIZABILITY PROVED, selection OPEN |
+
+#### Layer 1: Kernel Symmetry Anatomy — COMPLETE
+
+`theories/pot_kernel_symmetry.kleis` — 14/14 Z3-verified.
+
+- Poincaré group is universal across all α (strict commutation)
+- The kernel DISTRIBUTION R_α has homogeneity degree α−4 in four dimensions;
+  the convolution OPERATOR K_α scales as λ^α under dilation. There is no
+  operator-level scale invariance at any α. α = 4 is special only for the
+  distribution's homogeneity-zero property.
+- Time reversal exchanges K⁺ ↔ K⁻ (sector swap, not commutation)
+- □-recursion constrains symmetry propagation only modulo ker □:
+  [U, □] = 0 and [U, K_α] = 0 imply [U, K_{α+2}] ∈ ker □, not
+  necessarily [U, K_{α+2}] = 0. Full propagation requires an additional
+  uniqueness argument. This is the honest connection to the Kolk–Varadarajan
+  𝔰𝔩(2) structure.
+
+#### Layer 2: Kernel Curvature — COMPLETE
+
+`theories/pot_kernel_curvature.kleis` — 6/6 Z3-verified.
+
+Curvature = dB + [B,B]; transforms in the adjoint. For Abelian internal
+structure, the nonlinear commutator term vanishes; curvature reduces to dB,
+which is generally nonzero. (Electromagnetism has C = dB ≠ 0.)
+
+#### Layer 3: Projection-Kernel Gauge Bridge — PROVED
+
+The headline result: Projection selects; kernel transports.
+
+- `theories/pot_projection_kernel_gauge_bridge.kleis` — 9/9
+- `theories/pot_projection_kernel_gauge_bridge_bundle.kleis` — 9/9
+
+For scalar bundle lift K_α ⊗ I, kernel imposes no additional constraint:
+G_{Q,K} = G_Q. Local equivariance forces M' = U_x M U_y⁻¹.
+
+Paper: `docs/papers/pot_projection_gauge_paper.kleis` — published.
+
+#### Layer 4: Gauge Group Selection — OPEN (the frontier)
+
+**Realizability negative control (done):**
+∀G ∀H≤G ∃V,action,Q : G_Q = H — unrestricted projections have zero selectivity.
+
+**Admissibility constraints:**
+
+| File | Mathematical status | Solver status |
+|------|-------------------|---------------|
+| `pot_projection_sector_compatibility.kleis` | 11 theorems, sound | 11/11 Z3 pass |
+| `pot_projection_singularity.kleis` | 29 theorems, sound | 29/29 Z3 pass |
+| `pot_projection_admissibility.kleis` | 9 theorems, mathematically sound | 9/9 Z3 pass (fixed 2026-09-05: cancellation lemma as local premise) |
+| `pot_projection_gauge_realizability.kleis` | 5 theorems + 3 hand-verified | Z3 crash (Z3 4.16.0 assertion violation) |
+| `padm_audit.kleis` | encoding audit companion | Z3 crash (same Z3 bug) |
+
+**SM gauge realizability (done):**
+
+∃ POT-compatible realization with Riesz kernel architecture and
+G_{Q,K} ≅ SU(3) × SU(2) × U(1). Not selected. Not unique. Realizable.
+
+| File | Examples | Status |
+|------|----------|--------|
+| `pot_sm_gauge_realizability.kleis` | 12/12 ✅ | Abstract pieces (orbit, sector, kernel, assembly) |
+| `pot_sm_cancellation_lemma.kleis` | 3/3 ✅ | Free-action cancellation steps |
+| `pot_sm_group_inverse_lemma.kleis` | 2/2 ✅ | Group inverse recovery (assoc premise) |
+| `pot_gauge_product_witness.kleis` | 12/12 ✅ | Product witness assembly theorem |
+| `pot_tensor_factor_discharge.kleis` | 6/6 ✅ | Discharges clifford_fixed, kernel_fixed from tensor algebra |
+| **Total** | **35/35 ✅** | **All atomic lemmas Z3-verified** |
+
+Layered proof:
+
+    free orbit quotient             ⟹  G_Q = H
+    tensor-factor Clifford theorem  ⟹  H ⊆ G_A^strict
+    tensor-factor kernel theorem    ⟹  H ⊆ G_K
+    product assembly                ⟹  G_{Q,K} = H
+
+Compatibility hypotheses (clifford_fixed, kernel_fixed) derived from
+the tensor algebra (A ⊗ I)(I ⊗ B) = (I ⊗ B)(A ⊗ I) via K-INT-1.
+Audit: TAUD-1 gives clean counterexample when tensor_compose removed
+(load-bearing confirmed); product witness audits solver-inconclusive
+(OOM, no rapid artifact).
+
+**METHODOLOGICAL NOTE:** Z3 solver status ≠ mathematical proof status.
+A theory can remain mathematically sound while its Z3 confirmation is
+invalidated or temporarily unavailable because corrected axioms trigger
+quantifier blowup. Track three columns:
+
+| Layer | Mathematical status | Formal/solver status |
+|-------|-------------------|---------------------|
+| theorem | proved / conditional / hand-verified / external | current Z3 result under corrected parser |
+| encoding | semantically faithful / known caveat | audit result |
+| solver | pass / timeout / crash / skipped | engineering status |
+
+### Research Tree (Corrected, 2026-09-05)
+
+```
+DONE: Q-K bridge (18/18 Z3)
+  ↓
+DONE: unrestricted realizability negative control (5+3 Z3/hand)
+  ↓
+DONE: base-only decoupling obstruction (meta-theorem)
+  ↓
+DONE: base–fiber compatibility — strict sufficient for SM realizability
+  (tensor-factor discharge: 6/6 Z3)
+  strict compatibility used as hypothesis; POT ⟹ strict still open
+  ↓
+DONE: multiplicity-space localization — SM lives in I_S ⊗ GL(W)
+  (product witness: 12/12 Z3; SM realizability: 12/12 Z3)
+  conditional P-SEC result now concretely instantiated
+  ↓
+DONE: SM gauge realizability — product witness (35/35 Z3)
+  G_{Q,K} ≅ SU(3) × SU(2) × U(1) with Riesz kernel architecture
+  ↓
+DONE: repair P-ADM quantifier architecture (9/9 Z3-verified, 2026-09-05)
+  ↓
+NOW:  derive or refute POT ⟹ strict Clifford compatibility
+  (the decisive arrow: does POT force strict, twisted, projected, or none?)
+  ↓
+NEXT: what independently constrains W?
+  Hermitian / reality / chirality / kernel structure?
+  ↓
+THEN: compactness / unitarity / special-unitarity
+  ↓
+THEN: non-scalar K, G_Q ∩ G_K
+  ↓
+THEN: dynamics
+```
+
+**Four increasingly strong findings:**
+
+1. Unrestricted (V, ρ, Q) ⟹ arbitrary H realizable
+2. Base-only constraints ⟹ no group selection
+3. Base–fiber coupling ⟹ first place genuine restriction can occur
+4. Tensor-factor structure + free principal action ⟹ SM gauge group
+   concretely realizable within the I_S ⊗ GL(W) multiplicity architecture
+
+P-SEC has identified the conditional mathematical form of the restriction:
+A(ξ) = γ(ξ) ⊗ I_W with strict full-Clifford compatibility gives
+Cent(A) = I_S ⊗ GL(W). Clifford structure does not yet select the physical
+gauge group, but it tells us where internal symmetry is allowed to live:
+on the multiplicity factor W, conditional on strict compatibility.
+
+Finding 4 makes this concrete: the SM gauge group fits exactly where
+P-SEC says internal symmetry should live, via
+
+    ρ: SU(3) × SU(2) × U(1) ↪ GL(5, C),
+    ρ(g₃, g₂, z) = diag(z·g₃, z·g₂).
+
+**Division of labor (emerging from findings 1–4):**
+
+    Riesz index / kernel geometry  →  spacetime / scale behavior
+    Clifford structure             →  spinor architecture
+    Projection Q                   →  observable internal equivalence G_Q
+    Multiplicity W                 →  room for internal gauge representations
+
+The Riesz kernel constrains spacetime physics strongly without
+unnecessarily constraining internal physics. The scalar Riesz lift
+K_{α,E} = K_α ⊗ I_W is internally nonselective — its commutant
+includes ALL of GL(W). This is not a weakness; it is complementary
+to the kernel's nontrivial spacetime structure (Newtonian behavior
+in the solar-system sector, flat galactic rotation curves).
+
+Cumulative statement: one kernel family accommodates Newtonian local
+gravity, galactic-scale non-Keplerian behavior, and SM gauge architecture.
+
+**The decisive unresolved arrow:**
+
+  POT sector coherence ⟹? strict / twisted / projected Clifford compatibility
+
+Until that arrow is derived, the I_S ⊗ GL(W) result is conditional P-SEC
+mathematics, not yet a P-ADM-4 selection theorem.
+
+### Corpus Scale
+
+129 POT theory files, ~2,500 axioms, ~1,972 examples, 59 paper sources,
+the book Projected Ontology (11 chapters, 4 parts). The danger is no
+longer lack of mathematical machinery; it is wandering sideways into
+machinery already possessed. The frontier has become unusually narrow.
+
+### Hostile Test Protocol
+
+The hostile test remains: does the new condition actually destroy the
+arbitrary regular-action witness from G-REAL-3/6? If not, record another
+no-selection theorem. If it does, characterize precisely what survives.
+No Standard Model group should appear in the assumptions.
+
+The especially interesting outcome would be if the first genuine restriction
+were not a named group but the factorization E ≅ S ⊗ W with
+G_internal ⊆ I_S ⊗ GL(W). Then POT would have explained something logically
+prior to U(1) × SU(2) × SU(3): why internal symmetry must live in a
+multiplicity space distinct from the spacetime/Clifford degrees of freedom.
+
+Only after that would successively reducing GL(W) ⊃ ? ⊃ U(W) ⊃ SU(W)
+be mathematically justified.
+
+### P-ADM Quantifier Architecture — RESOLVED (2026-09-05)
+
+The quantifier blowouts in `pot_projection_admissibility.kleis` have been
+resolved. All 9 examples now Z3-verify in ~3 seconds total.
+
+**Root cause diagnosis (from z3.log):** `act_compose` is a GENERATIVE axiom —
+each `fib_act` term creates new ones via composition, which cascade through
+orbit/bundle axioms. After the parser fix made `H_compose` mathematically
+correct, it interacted with `act_compose` to produce 26K+ E-matching instances.
+
+**Fix:** Remove `act_compose` from the global `GroupAction` structure. Use the
+LEFT-CANCELLATION LEMMA `fib_act(a,v)=fib_act(b,v)→a=b` as a local premise
+(Pattern 26). This lemma is a TERMINAL fact: it consumes `fib_act` terms
+without generating new ones. Result: 71 instantiations instead of 26,710.
+
+Three distinct failure modes encountered and resolved in this project:
+
+  1. Parser bug concealed semantic mistakes (→ associativity fix)
+  2. Shared-sort encoding let Z3 prove stronger-than-intended results (→ padm_audit)
+  3. Corrected axioms produce solver explosion (→ current situation)
+
+These are methodological evidence that the formal layer itself needs attention.
+
+**Were the quantifier-heavy axioms necessary?**
+
+The mathematics is necessary — group action law ρ(gh,x) = ρ(g,ρ(h,x)) and
+subgroup closure g,h ∈ H ⟹ gh ∈ H are genuine. Their present global
+quantified encoding probably isn't. Replace:
+
+  "load the universal associativity axiom and hope E-matching behaves"
+
+with:
+
+  "instantiate exactly the associativity fact required by this theorem"
+
+This doesn't weaken the mathematics. It changes the proof architecture.
+
+**Attack plan:** theorem-by-theorem. For each of the six blowing-up examples:
+1. Identify the minimal mathematical lemmas it actually needs
+2. Prove those separately as intermediate lemmas
+3. Replace unrestricted interacting quantified axioms with local premises
+4. Where Z3 still cannot handle a mathematically standard result, mark it
+   explicitly hand-proved / solver-incomplete — do NOT weaken the theorem
+
+**Diagnostic opportunity:** After restructuring, rerun the two-sorted audit.
+We want four things simultaneously:
+
+  1. correct parser semantics
+  2. separate mathematical sorts
+  3. controlled quantifier instantiation
+  4. the intended theorem — not an encoding-strengthened cousin
+
+P-ADM-1/2 is now formally settled (9/9 Z3-verified, 2026-09-05).
+
+**The locality/causality negative results have independent mathematical
+arguments using the free regular-action witness, so they don't disappear
+because Z3 currently chokes on the general encoding.**
+
+### ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+### SEQUENCING (updated 2026-09-05)
+### ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+```
+DONE: SM gauge realizability (35/35 Z3) + tensor-factor discharge (6/6 Z3)
+        ↓
+DONE: repair P-ADM quantifier architecture (9/9 Z3-verified, 2026-09-05)
+        ↓
+      clean admissibility baseline established
+        ↓
+NOW:  derive or refute POT ⟹ gauge–Clifford compatibility
+        ↓
+THEN: constrain W
+```
+
+SM gauge realizability is complete. The next question is no longer
+"is the Standard Model gauge group allowed?" — it is.
+
+"What in POT forces gauge–Clifford compatibility?" remains the next
+MATHEMATICAL frontier. The P-ADM quantifier architecture has been repaired
+(9/9 Z3-verified, 2026-09-05). The admissibility foundation is now clean.
+
+We don't want solver engineering to hijack the research question, and now
+we don't have to — the formal layer whose corrected
+semantics currently overwhelm the verifier.
+
+P-ADM is now clean (9/9 Z3-verified). Attack the genuinely interesting arrow:
+
+  POT coherence ⟹? { strict / twisted / projected / none } Clifford compatibility
+
+"None of them" has to remain an acceptable result. If POT cannot force
+that coupling, P-SEC's I_S ⊗ GL(W) result remains conditional rather
+than becoming a gauge-selection theorem.
+
+The genuinely interesting next questions beyond selection are whether
+chirality, representation content, anomaly cancellation, hypercharge
+assignments, generations, or Higgs representations interact with POT
+strongly enough to narrow the realization space.
+
+---
+
+## SESSION STATUS (2026-09-05) — SM Gauge Realizability: Product Witness Assembled
+
+### Standard Model Gauge Realizability: Existence Proof
+
+The SM gauge realizability construction is now formally assembled across
+five theory files with 35 Z3-verified atomic examples and 6 audit tests.
+
+**Target theorem:**
+
+  ∃ POT-compatible realization such that G_{Q,K} ≅ SU(3) × SU(2) × U(1).
+
+Not selected. Not unique. Realizable.
+
+**Construction:**
+
+| Component | Mathematical object | Formal sort |
+|-----------|-------------------|-------------|
+| Matter fiber | S ⊗ W (Clifford + multiplicity) | `Matt` (ADT) |
+| Principal realization | GL(W) with free left action | `Princ` (ADT) |
+| Combined fiber | X = (S ⊗ W) × P | product |
+| Projection | Q_H(ψ, p) = [p]_H (matter-blind) | `prod_ot` |
+| Clifford symbol | A(ξ) = γ(ξ) ⊗ I_W (on S ⊗ W) | `A_map` |
+| Kernel | K_E = K_S ⊗ I_W (on S ⊗ W) | `kernel_op` |
+
+**Layered proof status:**
+
+| Layer | Theorem | Source | Z3 |
+|-------|---------|--------|----|
+| Free orbit quotient | G_Q = H | pot_gauge_product_witness.kleis (PW-2a/2b) | ✅ (cancellation premise) |
+| Tensor-factor Clifford | H ⊆ G_A^strict | pot_tensor_factor_discharge.kleis (TFD-2a/2b) | ✅ |
+| Tensor-factor kernel | H ⊆ G_K | pot_tensor_factor_discharge.kleis (TFD-3a/3b/4) | ✅ |
+| Product assembly | G_{Q,K} = H | pot_gauge_product_witness.kleis (PW-5c) | ✅ (cancellation premise) |
+| SM corollary | H = SU(3)×SU(2)×U(1) | External: ρ(g₃,g₂,z)=diag(zg₃,zg₂) faithful | External |
+
+**File inventory:**
+
+| File | Examples | Status |
+|------|----------|--------|
+| `theories/pot_sm_gauge_realizability.kleis` | 12/12 ✅ | Abstract pieces |
+| `theories/pot_sm_cancellation_lemma.kleis` | 3/3 ✅ | Action steps of cancellation |
+| `theories/pot_sm_group_inverse_lemma.kleis` | 2/2 ✅ | Group inverse recovery |
+| `theories/pot_gauge_product_witness.kleis` | 12/12 ✅ | Product witness assembly |
+| `theories/pot_tensor_factor_discharge.kleis` | 6/6 ✅ | Discharges clifford_fixed, kernel_fixed |
+| **Total** | **35/35 ✅** | **All atomic lemmas Z3-verified** |
+
+**Audit inventory:**
+
+| File | Tests | Status |
+|------|-------|--------|
+| `theories/pgpw_audit.kleis` | 4 tests | OOM / unresolved (inconclusive) |
+| `theories/tfd_audit.kleis` | 1 test | ❌ disproved (load-bearing confirmed) |
+| `theories/tfd_audit_2.kleis` | 1 test | ❌ OOM (no cheap path, load-bearing) |
+
+**Cancellation lemma architecture:**
+
+  CANCEL-1 → CANCEL-2 → CANCEL-3 (action steps, Z3-verified) →
+  CANCEL-4 (group inverse, Z3-verified with assoc premise) →
+  Full cancellation: g·p = h·p ⟹ g = h (hand-composed from verified steps)
+
+Used as local premise in PW-2b, PW-5b, PW-5c, PW-6c, SM-REAL-1b/4b/4c/5a/5d.
+
+**What was axiomatized vs derived:**
+
+| Hypothesis | In product witness | Discharged in |
+|---|---|---|
+| `clifford_fixed`: Ad_h(A(ξ)) = A(ξ) | Axiomatized (CliffordHCompat) | TFD-2a/2b (Z3 ✅) |
+| `kernel_fixed`: Ad_h(K) = K | Axiomatized (KernelHCompat) | TFD-3b + TFD-4 (Z3 ✅) |
+| `riesz_scalar_fixed`: Ad_g(K_α) = K_α | Axiomatized (RieszCompat) | TFD-3a + TFD-4 (Z3 ✅) |
+| Free-action cancellation | Local premise (Pattern 26) | CANCEL-1→4 (Z3 ✅, hand-composed) |
+
+The compatibility hypotheses are derived from the tensor algebra
+(A ⊗ I)(I ⊗ B) = (I ⊗ B)(A ⊗ I), which is K-INT-1 from
+pot_kernel_internal_symmetry.kleis (Z3-verified).
+
+**External mathematics (not Z3-encoded):**
+
+- Faithfulness of ρ(g₃,g₂,z) = diag(z·g₃, z·g₂) on C⁵
+- Tensor-factor commutation: (A ⊗ I)(I ⊗ B) = (I ⊗ B)(A ⊗ I)
+  → Formal status: Z3-verified in K-INT and TFD files
+- Schur multiplicity/commutant: G_A^strict = I_S ⊗ GL(W)
+- Localization, connection, curvature (bridge paper, 18/18 Z3)
+
+**Summary:**
+
+The product-witness architecture is formally assembled: 35 Z3-verified
+atomic examples across five files verify that the projection, matter-sector
+compatibility, kernel compatibility, and intersection theorem coexist.
+The compatibility hypotheses (clifford_fixed, kernel_fixed) are discharged
+from explicit tensor-factor structure (6 additional Z3-verified examples).
+Artifact audits are presently solver-inconclusive (OOM on product witness,
+clean counterexample on tensor-factor), with no rapid shared-sort overproof
+observed.
+
+### Updated Research Tree (2026-09-05)
+
+(Canonical version is in the status report section above. This copy
+kept for local context; see the status report tree for the full version
+including base–fiber and multiplicity-space entries.)
+
+```
+DONE: Q-K bridge → realizability negative → decoupling → base–fiber →
+      multiplicity localization → SM gauge realizability (35/35 Z3)
+      + tensor-factor discharge (6/6 Z3)
+    ↓
+DONE: repair P-ADM quantifier architecture (9/9 Z3-verified, 2026-09-05)
+    ↓
+NOW:  POT ⟹? strict Clifford compatibility → constrain W → dynamics
+```
+
+**# NEXT: What in POT forces gauge–Clifford compatibility?**
+
+### Interpretive Summary (paper-relevant)
+
+The SM gauge realizability result is not "POT predicts a new gauge group."
+It is the stronger foundational claim:
+
+**POT architecture is broad enough to realize the observed Standard Model
+gauge group while preserving the structural results already derived.**
+
+The hierarchy of claims:
+
+    accommodates  <  constrains  <  selects  <  uniquely predicts
+
+The realizability theorem reaches the first level for the full SM gauge
+group. But several pieces of the program are already stronger than mere
+accommodation:
+
+- Connection/curvature kinematics are structurally forced (bridge paper).
+- The projection/kernel bridge is forced under the stated hypotheses.
+- Strict Clifford compatibility confines internal action to the
+  multiplicity factor W.
+- The Riesz tensor-factor structure preserves that internal action.
+
+What is NOT forced: why the realized subgroup should be exactly
+SU(3) × SU(2) × U(1) rather than some other H ⊂ GL(W).
+
+**The Riesz kernel across physical regimes:**
+
+The same Riesz family has now survived several very different regimes:
+
+    Riesz kernel architecture ──→  Newtonian behavior (solar-system sector)
+                               ──→  non-Keplerian / flat-galaxy behavior (galactic sector)
+                               ──→  Standard Model gauge-group realizability
+
+The gauge analysis found that the scalar Riesz lift is internally
+nonselective:
+
+    K_{α,E} = K_α ⊗ I_W   ⟹   [K_{α,E}, I ⊗ ρ(h)] = 0.
+
+So the same object that has interesting spacetime/radial structure is
+permissive in the internal multiplicity direction. Those properties are
+almost complementary, not contradictory.
+
+**The conceptual result:**
+
+    Riesz structure constrains spacetime physics strongly
+    without unnecessarily constraining internal physics.
+
+This was not guaranteed. If the Riesz family had forced a tiny internal
+commutant incompatible with SU(3)×SU(2)×U(1), we'd have a serious
+problem. Conversely, if it were so unconstrained that it told us nothing
+anywhere, its gauge permissiveness wouldn't mean much. But that isn't
+what happened: in the gravitational analysis, different α-sectors produce
+specific radial behavior, while in the internal direction the tensor lift
+leaves room for the familiar gauge structure.
+
+**Division of labor (emerging picture):**
+
+    Riesz index / kernel geometry  →  spacetime / scale behavior
+    Clifford structure             →  spinor architecture
+    Projection Q                   →  observable internal equivalence G_Q
+    Multiplicity W                 →  room for internal gauge representations
+
+The Standard Model result is worth more than a compatibility footnote.
+We started asking whether the kernel would somehow select the gauge
+group. The answer was no — and we learned why it probably shouldn't.
+A componentwise Riesz kernel operates on spacetime structure; internal
+gauge freedom resides on an independent multiplicity factor.
+
+Meanwhile, the gravitational work says the Riesz family isn't
+physically vacuous on spacetime.
+
+**Cumulative statement:**
+
+    One kernel family can accommodate Newtonian local gravity,
+    galactic-scale non-Keplerian behavior, and SM gauge architecture.
+
+This is closer to the original ambition of POT than "we found a new
+gauge group" would have been. The interesting result is increasingly
+not that POT produces unfamiliar mathematics, but that several pieces
+of familiar physics occupy different structural aspects of the same
+kernel–projection architecture without being inserted into the same
+place by hand.
+
+**Strength of the realizability result:**
+
+    POT does not conflict with Standard Model gauge symmetry;
+    it naturally has room for it.
+
+And more importantly:
+
+    The Standard Model gauge group fits into the SAME
+    projection/kernel architecture as the scalar and fermion sectors.
+
+That is stronger than "we can bolt the SM onto POT."
+
+**Next genuinely interesting questions (optional stronger work):**
+
+Whether the extra structure physicists already know about — chirality,
+representation content, anomaly cancellation, hypercharge assignments,
+generations, Higgs representations — interacts with POT strongly enough
+to narrow the realization space. That is where "different physics" might
+eventually appear, if it appears at all.
+
+---
+
 ## SESSION STATUS (2026-09-04, afternoon) — Realizability Negative Result
 
 ### Adversarial Test: Unrestricted Projections Do Not Select Gauge Groups
