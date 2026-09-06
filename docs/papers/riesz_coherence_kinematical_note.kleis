@@ -415,6 +415,46 @@
 // a free kernel. The admissibility constraints on Q ∘ K_B may be
 // where the field equation lives.
 //
+// 4.8 What the paper does NOT claim
+//
+// We do not claim that POT requires an empirical constitutive or
+// response law imported from outside the ontology. The ontological
+// Hilbert space should not contain vocabulary like mass, force,
+// acceleration, charge, current, or stress-energy. Those belong
+// to the projected physical representation, not to the ontology.
+//
+// The theorem separates kernel-family coherence (kinematical) from
+// dynamical response. It leaves open three possibilities:
+//
+// (A) Physical response is already encoded in the admissibility
+//     conditions on Q ∘ K — a consistency condition for the
+//     existence of the projection, not an external postulate.
+//     What appears downstream as F = ma or D^μ C_{μν} = J_ν
+//     would then be a representation-dependent expression of a
+//     representation-independent operator relation.
+//
+// (B) A deeper relation between kernel and projection imposes
+//     the response law. For example, if Q is not arbitrary
+//     information destruction but a coherent projection of
+//     ontological structure (the Zeroth Postulate: nothing falls
+//     off the universe), then demanding that the entire kernel
+//     action survive projection consistently may impose relations
+//     that become dynamical laws in the projected description.
+//
+// (C) An independent principle is needed. This is the least
+//     desirable option and should be explored only after (A) and
+//     (B) are exhausted.
+//
+// The research question:
+//
+//   Can a representation-independent condition on Q ∘ K descend,
+//   after projection, to the familiar laws of response?
+//
+// Design criterion for the next phase: if the proposed fundamental
+// principle contains m, F, a, J_μ, or T_{μν}, we are probably
+// already too far downstream. The projected theory may contain them.
+// The ontology should not have to.
+//
 // =============================================================================
 // 5. METHODOLOGICAL LESSONS
 // =============================================================================

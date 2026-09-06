@@ -89,19 +89,21 @@ in a constraint on K alone, rather than in the admissible composite.
 
 Redirected question:
 
-  Given the POT constraints on Q ∘ K, what operators K are admissible?
-  Does local equivariance + projection admissibility force K to be
-  the Green object of a connection-dependent operator K_B = P_B^{-1}?
-  Do the compatibility conditions on Q ∘ K_B then constrain B?
+  Can a representation-independent condition on Q ∘ K descend,
+  after projection, to the familiar laws of response?
+
+Three possibilities (investigate in order):
+  (A) Response already encoded in admissibility of Q ∘ K
+  (B) Coherent projection (Zeroth Postulate) forces response laws
+  (C) Independent principle needed (least desirable, last resort)
+
+Design criterion: if the proposed principle contains m, F, a, J_μ,
+T_{μν}, we are too far downstream. The ontology should not need them.
 
 Common architecture:
   Gravity:     K_g = P_g^{-1}    → P_g     → field dynamics
   Maxwell:     K_EM = P_EM^{-1}  → P_EM    → Maxwell equations
   Yang-Mills:  K_B =? P_B^{-1}   → P_B[B]  → Yang-Mills?
-
-Non-Abelian challenge: P_B depends on B, so K_B is not a free kernel.
-The admissibility constraints on Q ∘ K_B may be where the field
-equation lives.
 
 ### Established results
 
@@ -132,12 +134,12 @@ Both vanish before imposing Bianchi, Yang–Mills, or commuted-D identities.
      π₂=0 (368-term cancellation) → all-orders operator theorem →
      coherence is kinematical → gravity puzzle → where dynamics lives
 
-2. **Research: admissibility of Q ∘ K_B**: The K-Q framework says
-   the composed operator Q ∘ K is the physical object. For gauge sectors:
-   does local equivariance + projection admissibility on Q ∘ K_B force
-   K_B = P_B^{-1} for a connection-dependent P_B, and do the resulting
-   compatibility conditions constrain B? Non-Abelian challenge: P_B
-   depends on B, so K_B is not a free kernel.
+2. **Research: does admissibility of Q ∘ K produce dynamics?**
+   Investigate in order: (A) admissibility conditions on Q ∘ K already
+   encode response, (B) Zeroth Postulate / coherent projection forces
+   response laws, (C) independent principle needed (last resort).
+   Design criterion: the ontological principle should NOT contain
+   m, F, a, J_μ, T_{μν}. Those belong to the projected description.
 
 3. **Optional: Collector precision upgrade**: Change collect_fiber_terms.py
    from float to fractions.Fraction for exact rational arithmetic.
