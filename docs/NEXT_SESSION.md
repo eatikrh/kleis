@@ -60,18 +60,36 @@ APPLICATION:
 
 CONCLUSION: S_R[D^n E_α]_Δ = 0 for all n ≥ 1.
 
-### What this means
+### What was and was not ruled out
 
-Riesz-family coefficient coherence is KINEMATICAL — automatically
-satisfied for any connection, without imposing Yang-Mills or any
-field equation. The withdrawn paper was extracting "dynamics" from
-an identity.
+RULED OUT: Yang-Mills cannot be obtained as a coincidence obstruction
+to transporting the FREE scalar Riesz recursion.
 
-Gauge dynamics within POT must come from a different mechanism:
-- Action / self-adjointness principle
-- Coupling between Riesz sectors (not just the scalar channel)
-- Boundary conditions / projection admissibility
-- Non-coincidence (off-diagonal) constraints
+NOT RULED OUT: Kernels encoding dynamics in general. Maxwell's
+□ G_ret = δ shows that kernels CAN be the inverse of the dynamical
+operator (K = P^{-1}). The theorem rules out one specific route,
+not all kernel-based dynamics.
+
+The corrected conclusion: the dynamical information likely resides in
+the operator for which the kernel is fundamental, not in demanding that
+an independently defined Riesz recursion remain coherent after
+transporter insertion.
+
+### Next research direction
+
+The genuinely non-Abelian question:
+
+  What is the connection-dependent kernel K_B = P_B^{-1} whose
+  defining inverse relation P_B K_B = I constrains the connection?
+
+Common architecture:
+  Gravity:     K_g = P_g^{-1}    → P_g     → field dynamics
+  Maxwell:     K_EM = P_EM^{-1}  → P_EM    → Maxwell equations
+  Yang-Mills:  K_B =? P_B^{-1}   → P_B[B]  → Yang-Mills?
+
+This is much closer to POT's native language: characteristic geometry
+fixes the principal symbol, Riesz/Hadamard data constrain the normally
+hyperbolic operator, the operator identifies the field equation.
 
 ### Established results
 
@@ -102,13 +120,12 @@ Both vanish before imposing Bianchi, Yang–Mills, or commuted-D identities.
      π₂=0 (368-term cancellation) → all-orders operator theorem →
      coherence is kinematical → gravity puzzle → where dynamics lives
 
-2. **Reassess POT dynamics**: Riesz scalar-channel coherence is kinematical.
-   Where do gauge dynamics actually come from in POT? Candidates:
-   - Self-adjointness / action principle on the Riesz family
-   - Non-scalar Riesz channels (vector, tensor)
-   - Off-diagonal (non-coincidence) constraints
-   - Projection admissibility beyond coefficient extraction
-   - Coupling between kernel sectors
+2. **Research: connection-dependent kernel K_B = P_B^{-1}**: The Maxwell
+   analogy suggests dynamics resides in the operator P_B for which
+   the kernel is fundamental. In POT terms: characteristic geometry
+   fixes P's principal symbol, Riesz/Hadamard data constrain the full
+   operator, P identifies the field equation. The non-Abelian challenge:
+   P_B depends on B, so K_B is not a free kernel.
 
 3. **Optional: Collector precision upgrade**: Change collect_fiber_terms.py
    from float to fractions.Fraction for exact rational arithmetic.

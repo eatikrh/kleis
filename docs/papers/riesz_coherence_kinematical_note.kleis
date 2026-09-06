@@ -239,116 +239,118 @@
 // equation is imposed or derived. □
 //
 // =============================================================================
-// 4. THE GRAVITY PUZZLE
+// 4. WHAT WAS AND WAS NOT RULED OUT
 // =============================================================================
 //
-// 4.1 The apparent tension
+// 4.1 Precise scope of the result
 //
-// Earlier POT work assigns physical significance to Riesz sectors.
-// In gravitational applications, the appropriate Riesz kernel produces
-// a Newtonian-type potential:
+// The all-orders theorem establishes:
 //
-//   K(r) ~ -GM/r.
+//   Preserving the Riesz recursion □R_{α+2} = R_α under transported
+//   coefficient extraction does not generate an additional equation
+//   for B_μ.
 //
-// Once interpreted as a gravitational potential, ordinary mechanics
-// supplies F = -∇K and F = ma, hence a = -∇K. The Riesz kernel
-// appears to have dynamical consequences: its spatial dependence
-// determines trajectories.
+// It does NOT establish:
 //
-// This raised a natural question: if Riesz kernels generate
-// gravitational dynamics, why does Riesz-family coherence fail to
-// generate gauge dynamics?
+//   Riesz kernels contain no dynamical content.
 //
-// 4.2 The resolution
+// This distinction is crucial, and Maxwell electrodynamics makes the
+// point undeniable.
 //
-// The gravitational example does not derive dynamics from the Riesz
-// kernel alone. The kernel supplies the potential K(r). Differentiation
-// supplies the associated field -∇K. But neither statement says how
-// a physical body responds to that field. To obtain motion, one
-// separately introduces
+// 4.2 The Maxwell counterexample to naive kernel/dynamics separation
 //
-//   m ẍ = -m ∇K,
+// In electrodynamics, the retarded Green kernel satisfies
 //
-// or an appropriate geodesic/field equation or action principle.
+//   □ G_ret(x-y) = δ(x-y).
 //
-// The logical chain is not
+// After gauge fixing, Maxwell propagation can be written as
 //
-//   Riesz kernel ⟹ dynamics,
+//   □ A_μ = J_μ,    A_μ(x) = ∫ G_ret(x-y) J_μ(y) d⁴y.
 //
-// but rather
+// Here the kernel IS the inverse of the dynamical operator:
 //
-//   Riesz kernel ⟹ potential/geometry
-//     + dynamical response principle ⟹ motion.
+//   K = P^{-1},    PK = I.
 //
-// 4.3 The gauge analogue
+// The causal support of the kernel determines propagation. The kernel
+// does not merely supply geometry waiting for a separately provided
+// "F = ma." The dynamical differential equation P φ = J is already
+// identified by the requirement PK = I.
 //
-// The gauge construction exhibits precisely the same separation.
-// Local kernel equivariance gives
+// So it would be wrong to conclude from today's theorem that
+// "kernels supply geometry but not dynamics."
 //
-//   W(x,y) → B_μ → C_{μν}.
+// 4.3 What we actually tested
 //
-// These are substantial geometric results. The transporter determines
-// a connection, the connection determines curvature. But none of
-// these statements says that the curvature must satisfy
+// Our construction was:
 //
-//   D^μ C_{μν} = 0.
+//   R_α (free scalar Riesz family)
+//     + W (transporter with arbitrary connection B_μ)
+//     → transported product R_α · W
+//     → measure defect E_α = D²(R·W) - (□R)·W
+//     → extract scalar Riesz-channel coefficient at coincidence
+//     → ask: does S_R[D^n E_α]_Δ = 0 impose a constraint on B_μ?
 //
-// That equation is the gauge analogue of the dynamical response law,
-// not of the existence of the potential or curvature.
+// Answer: No. The coefficient extraction is kinematically trivial.
 //
-// 4.4 What the all-orders theorem adds
+// But this procedure took the FREE scalar Riesz recursion □R_{α+2} = R_α
+// and merely multiplied it by a transporter. That is quite different from
+// asking what kernel structure is associated with the gauge-covariant
+// operator itself.
 //
-// This distinction is no longer merely philosophical. The Zero-Order
-// Coefficient Operator Theorem proves that the natural candidate for
-// obtaining dynamics — preservation of the Riesz recursion through
-// the entire coincidence-jet hierarchy — is identically kinematical.
+// 4.4 The correct framework: K ↔ P^{-1}
 //
-// Going to higher jets cannot rescue the attempted Yang-Mills
-// derivation. The hierarchy does not merely fail at low order.
-// Its coefficient coherence is structurally incapable of producing
-// a dynamical equation.
+// Maxwell works because the kernel is tied to the differential operator:
 //
-// The comparison:
+//   K_EM = P_EM^{-1},    P_EM = □.
 //
-//   GRAVITY                        GAUGE
-//   K (potential)                   W (transporter)
-//   -∇K (field)                    B_μ (connection)
-//                                  C_{μν} (curvature)
-//   kinematical structure           kinematical structure
-//   + F=ma / geodesic law           + ???
-//   dynamics                        gauge dynamics
+// For Yang-Mills, the operator is nonlinear / connection-dependent:
 //
-// The question mark is the scientifically interesting object.
+//   P_B[A] = D^μ C_{μν}[A],
 //
-// 4.5 Consequence for POT
+// with C_{μν} = ∂_μ B_ν - ∂_ν B_μ + [B_μ, B_ν].
 //
-// The failed Yang-Mills derivation identifies a boundary in the
-// ontology:
+// There is no single field-independent Green kernel K = P^{-1} because
+// the operator P_B itself depends on the connection.
 //
-//   Kernel structure can determine the geometry in which dynamics
-//   occurs without determining the dynamical law itself.
+// The proper non-Abelian question may therefore not be
 //
-// This is consistent with the gravitational case rather than being
-// in tension with it. It suggests that some earlier statements about
-// Riesz gravity should be phrased carefully: if a potential is
-// kernel-derived, motion obtained after imposing F=ma or an action
-// principle is not thereby kernel-derived unless POT independently
-// derives that additional principle.
+//   "does transporting the free Riesz recursion by W constrain B?"
+//
+// (We have shown: no.)
+//
+// It may instead be:
+//
+//   "What is the connection-dependent kernel K_B = P_B^{-1} whose
+//    defining inverse relation P_B K_B = I constrains the connection?"
+//
+// The common architecture is then:
+//
+//   Gravity:   K_g = P_g^{-1}  →  P_g  →  field dynamics
+//   Maxwell:   K_EM = P_EM^{-1}  →  P_EM  →  Maxwell equations
+//   Yang-Mills:  K_B =? P_B^{-1}  →  P_B[B]  →  Yang-Mills?
+//
+// And that is much closer to POT's native language: characteristic
+// geometry fixes the principal symbol, Riesz/Hadamard data constrain
+// the normally hyperbolic operator, the operator identifies the
+// field equation.
+//
+// 4.5 What the all-orders theorem contributes
+//
+// The theorem is a precise no-go result:
+//
+//   Yang-Mills cannot be obtained merely as a coincidence obstruction
+//   to transporting the FREE scalar Riesz recursion.
+//
+// This redirects the search. The dynamical information likely resides
+// in the operator for which the kernel is fundamental — not in
+// demanding that an independently defined Riesz recursion remain
+// coherent after transporter insertion.
 //
 // The research question produced by the negative result:
 //
-//   What additional POT principle turns kernel-derived geometry
-//   into dynamics?
-//
-// For gravity, familiar external answers include force response,
-// geodesic motion, or field equations. For gauge theory, the
-// familiar answer is the Yang-Mills action
-//
-//   S_YM ∝ ∫ tr(C_{μν} C^{μν}) d⁴x.
-//
-// The POT question is not to insert that action but to determine
-// whether the ontology already contains a general principle playing
-// the same role across sectors.
+//   What is the genuinely non-Abelian, connection-dependent analogue
+//   of the Maxwell/Riesz Green kernel, and does POT's kernel structure
+//   naturally produce it?
 //
 // =============================================================================
 // 5. METHODOLOGICAL LESSONS
