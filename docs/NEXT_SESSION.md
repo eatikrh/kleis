@@ -75,21 +75,33 @@ the operator for which the kernel is fundamental, not in demanding that
 an independently defined Riesz recursion remain coherent after
 transporter insertion.
 
-### Next research direction
+### Next research direction: Q ∘ K carries dynamics
 
-The genuinely non-Abelian question:
+The K-Q framework's central insight: the physically meaningful object
+is not K alone but the composed operator Q ∘ K. The composed kernel
+carries geometry + propagation/dynamics + observable projection.
 
-  What is the connection-dependent kernel K_B = P_B^{-1} whose
-  defining inverse relation P_B K_B = I constrains the connection?
+The bare Riesz-family relation □R_{α+2} = R_α is kinematical.
+The physical Q ∘ K need not be. (Maxwell and QED confirm this.)
+
+The conceptual error in the YM attempt was searching for dynamics
+in a constraint on K alone, rather than in the admissible composite.
+
+Redirected question:
+
+  Given the POT constraints on Q ∘ K, what operators K are admissible?
+  Does local equivariance + projection admissibility force K to be
+  the Green object of a connection-dependent operator K_B = P_B^{-1}?
+  Do the compatibility conditions on Q ∘ K_B then constrain B?
 
 Common architecture:
   Gravity:     K_g = P_g^{-1}    → P_g     → field dynamics
   Maxwell:     K_EM = P_EM^{-1}  → P_EM    → Maxwell equations
   Yang-Mills:  K_B =? P_B^{-1}   → P_B[B]  → Yang-Mills?
 
-This is much closer to POT's native language: characteristic geometry
-fixes the principal symbol, Riesz/Hadamard data constrain the normally
-hyperbolic operator, the operator identifies the field equation.
+Non-Abelian challenge: P_B depends on B, so K_B is not a free kernel.
+The admissibility constraints on Q ∘ K_B may be where the field
+equation lives.
 
 ### Established results
 
@@ -120,12 +132,12 @@ Both vanish before imposing Bianchi, Yang–Mills, or commuted-D identities.
      π₂=0 (368-term cancellation) → all-orders operator theorem →
      coherence is kinematical → gravity puzzle → where dynamics lives
 
-2. **Research: connection-dependent kernel K_B = P_B^{-1}**: The Maxwell
-   analogy suggests dynamics resides in the operator P_B for which
-   the kernel is fundamental. In POT terms: characteristic geometry
-   fixes P's principal symbol, Riesz/Hadamard data constrain the full
-   operator, P identifies the field equation. The non-Abelian challenge:
-   P_B depends on B, so K_B is not a free kernel.
+2. **Research: admissibility of Q ∘ K_B**: The K-Q framework says
+   the composed operator Q ∘ K is the physical object. For gauge sectors:
+   does local equivariance + projection admissibility on Q ∘ K_B force
+   K_B = P_B^{-1} for a connection-dependent P_B, and do the resulting
+   compatibility conditions constrain B? Non-Abelian challenge: P_B
+   depends on B, so K_B is not a free kernel.
 
 3. **Optional: Collector precision upgrade**: Change collect_fiber_terms.py
    from float to fractions.Fraction for exact rational arithmetic.

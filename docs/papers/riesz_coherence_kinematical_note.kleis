@@ -334,23 +334,86 @@
 // the normally hyperbolic operator, the operator identifies the
 // field equation.
 //
-// 4.5 What the all-orders theorem contributes
+// 4.5 The K-Q framework: composed kernels carry dynamics
 //
-// The theorem is a precise no-go result:
+// The Projected Ontology framework regards the physically meaningful
+// object not as K alone but as the composed operator Q ∘ K, where
+// K is a kernel/propagation operator and Q is an observable projection.
+// The composed kernel carries several layers simultaneously:
 //
-//   Yang-Mills cannot be obtained merely as a coincidence obstruction
-//   to transporting the FREE scalar Riesz recursion.
+//   q ∘ k  →  causal/metric geometry
+//              + propagation/dynamics
+//              + observable projection
 //
-// This redirects the search. The dynamical information likely resides
-// in the operator for which the kernel is fundamental — not in
-// demanding that an independently defined Riesz recursion remain
-// coherent after transporter insertion.
+// Maxwell makes this transparent. The retarded Green kernel is
+// P^{-1}, and an observable is
 //
-// The research question produced by the negative result:
+//   O = (Q ∘ P^{-1}) J.
 //
-//   What is the genuinely non-Abelian, connection-dependent analogue
-//   of the Maxwell/Riesz Green kernel, and does POT's kernel structure
-//   naturally produce it?
+// So Q ∘ K carries the information needed to say how a source
+// produces an observable response. Calling that merely "geometry"
+// would miss half of what the operator does.
+//
+// QED makes the point stronger: the dressed propagator
+//
+//   D_eff^{-1} = D_0^{-1} - Π
+//
+// shows that interaction/dynamical information modifies the kernel
+// itself. An observable projection applied afterward sees the
+// resulting dressed response.
+//
+// 4.6 The conceptual error in the Yang-Mills attempt
+//
+// We were asking whether the free scalar Riesz relation inside K,
+//
+//   □ R_{α+2} = R_α,
+//
+// when decorated by transporter W, would force the nonlinear
+// field equation. The all-orders theorem says this particular
+// coherence condition is automatically invisible to the coefficient
+// projection.
+//
+// But if POT fundamentally regards Q ∘ K as the physically meaningful
+// transformation, then the conceptual error was made before any
+// algebra: we searched for Yang-Mills dynamics in a constraint on K
+// alone, rather than asking what dynamical information is contained
+// in the admissible composite operator.
+//
+// The precise no-go result:
+//
+//   The bare Riesz-family relation is kinematical.
+//   The physical Q ∘ K need not be.
+//
+// This reconciles the apparent contradictions:
+//
+//   Riesz gravity:  apparently dynamical information
+//   Maxwell:        definitely dynamical Green kernel
+//   QED:            dressed propagator carries interaction information
+//   Our YM test:    Riesz-recursion coherence is identically kinematical
+//
+// There is no contradiction if the bare Riesz recursion □R = R is
+// kinematical while the composed operator Q ∘ K_B carries dynamics.
+//
+// 4.7 The redirected research question
+//
+// The negative theorem suggests a sharper problem:
+//
+//   Given the POT constraints on Q ∘ K, what operators K are admissible?
+//
+// For a gauge sector, the question becomes whether local equivariance
+// plus projection admissibility forces the relevant kernel to be the
+// Green object of some connection-dependent operator K_B = P_B^{-1},
+// and whether the compatibility conditions on Q ∘ K_B then constrain B.
+//
+// The common architecture:
+//
+//   Gravity:     K_g = P_g^{-1}    → P_g     → field dynamics
+//   Maxwell:     K_EM = P_EM^{-1}  → P_EM    → Maxwell equations
+//   Yang-Mills:  K_B =? P_B^{-1}   → P_B[B]  → Yang-Mills?
+//
+// And the non-Abelian challenge: P_B depends on B, so K_B is not
+// a free kernel. The admissibility constraints on Q ∘ K_B may be
+// where the field equation lives.
 //
 // =============================================================================
 // 5. METHODOLOGICAL LESSONS
