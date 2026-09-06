@@ -1,234 +1,408 @@
 // =============================================================================
-// All-Orders Coefficient-Leibniz Triviality — Proof
+// All-Orders Coefficient-Leibniz Triviality — Proof Architecture
 // =============================================================================
 //
-// THEOREM (Coefficient-Leibniz Triviality for R·f blocks):
-//
-//   S_R[ D_{μ_n} ⋯ D_{μ_1}(R · f) ]_Δ = M_n(μ_n,...,μ_1) · f(0)
-//
-// where M_n is a fiber endomorphism built entirely from connection jets
-// at coincidence, independent of f and its derivatives.
-//
-// COROLLARY: If f(0) = 0, then S_R[D^n(R·f)]_Δ = 0 for all n ≥ 0.
-//
-// Since both blocks of E_α have f(0) = 0:
-//   B-block: f = D²W,    [D²W]_Δ = 0
-//   A-block: f = D_σ W,  [D_σ W]_Δ = 0
-// the all-orders triviality follows:
-//
-//   S_R[ D^n E_α ]_Δ = 0    for all n ≥ 1.
+// STATUS: The proof reduces to ONE operator-theoretic statement.
 //
 // =============================================================================
-// CRITICAL WARNING (learned from false positive at π₃)
+// THE SINGLE THEOREM TO PROVE
 // =============================================================================
 //
-// The operator S_R ∘ D_μ CANNOT be iterated after projection.
+// ZERO-ORDER COEFFICIENT OPERATOR THEOREM:
 //
-// The identity
-//   S_R[D_μ((∂^I R)·f)]_Δ = (-1)^{|I|} [∂_I(B_μ f)]_Δ
-// is correct for ONE application of D_μ to ONE Riesz channel.
+// Define the coefficient operator (before evaluating at coincidence):
 //
-// But after D_μ acts, the object is a SUM of channels:
-//   D_μ((∂^I R)·f) = (∂^{I,μ} R)·f + (∂^I R)·(D_μ f)
+//   Φ̂_n[f](z) := Σ_{S⊆[n]} (-1)^{|S|} ∂_S D_{S̄} f(z)
 //
-// Projecting with S_R discards the higher-channel piece, which can
-// cancel derivative-of-f terms on the NEXT differentiation.
+// where ∂_S = ordinary derivatives for indices in S,
+//       D_{S̄} = covariant derivatives for indices in the complement,
+//       both applied in the original index ordering.
 //
-// The correct method: evolve the full channel state under all D's,
-// then project with S_R once at the end.
+// CLAIM: Φ̂_n is a differential operator of ORDER ZERO in f.
 //
-// This is exactly what the mechanized π₁, π₂ machinery does correctly.
+// Equivalently: all coefficients multiplying ∂f, ∂²f, ..., ∂ⁿf
+// cancel identically. The result is:
 //
-// =============================================================================
-// LAYER 1: Pure Distribution Lemma
-// =============================================================================
+//   Φ̂_n[f](z) = M_n(z) · f(z)
 //
-// For smooth fiber-valued f and multi-index I:
-//
-//   S_R[ (∂^I R) · f ]_Δ = (-1)^|I| [∂_I f]_Δ
-//
-// Proof: Repeated distributional Leibniz inversion.
-// Mechanized: R0, R1, R2, R3 self-tests all pass.
+// where M_n is a zeroth-order fiber endomorphism built from B and
+// its derivatives.
 //
 // =============================================================================
-// LAYER 2: The 2^n Leibniz Expansion
+// THE S_R PROJECTION IS SIMPLY EVALUATION AT COINCIDENCE
 // =============================================================================
 //
-// By the covariant Leibniz rule on R·f (R scalar, f fiber-valued):
-//
-//   D_{μ_n}...D_{μ_1}(R·f) = Σ_{S⊆[n]} (∂_S R)·(D_{\bar{S}} f)
-//
-// where S is the set of indices assigned to R (each D → ∂ on the scalar),
-// and D_{\bar{S}} applies the remaining D's to f in the original order.
-//
-// Apply Layer 1:
-//
-//   Φ_n(μ_n,...,μ_1; f) := S_R[D^n(R·f)]_Δ
-//     = Σ_{S⊆[n]} (-1)^{|S|} [∂_S (D_{\bar{S}} f)]_Δ
-//
-// This is a sum of 2^n terms. Each term evaluates ordinary derivatives
-// ∂_S of the smooth function D_{\bar{S}} f at coincidence z = 0.
+//   S_R[D^n(R·f)]_Δ = [Φ̂_n[f]]_Δ = M_n(0) · f(0)
 //
 // =============================================================================
-// LAYER 3: The Cancellation Theorem
+// VERIFIED CASES
 // =============================================================================
-//
-// CLAIM: In the 2^n-term sum, all terms involving derivatives of f at
-// coincidence cancel. The result depends only on f(0):
-//
-//   Φ_n(f) = M_n · f(0)
-//
-// where M_n is a fiber endomorphism built from ∂^k B_μ(0) for k ≤ n-1.
-//
-// ----- Verified cases -----
 //
 // n = 1 (2 terms):
 //
-//   Φ₁(ν; f) = -[∂_ν f] + [D_ν f] = [B_ν f]_Δ = B_ν(0)·f(0)
+//   Φ̂₁[f] = -∂_ν f + D_ν f = B_ν · f
 //
-//   M₁ = B_ν(0) = 0.
-//   No derivatives of f appear. Vanishes unconditionally.        ✓
+//   M₁(z) = B_ν(z).     Zeroth order.                           ✓
+//   M₁(0) = 0.
 //
 // n = 2 (4 terms):
 //
-//   Φ₂(ρ,ν; f) = [∂_ρ∂_ν f] - [∂_ν(D_ρ f)] - [∂_ρ(D_ν f)] + [D_ρ D_ν f]
+//   Φ̂₂[f] = ∂_ρ∂_ν f - ∂_ν(D_ρ f) - ∂_ρ(D_ν f) + D_ρ D_ν f
 //
-//   After expanding D = ∂ + B· and using B(0) = 0:
+//   Expanding D = ∂ + B·:
+//     = ∂_ρ∂_ν f - ∂_ν(∂_ρ f + B_ρ f) - ∂_ρ(∂_ν f + B_ν f)
+//       + (∂_ρ + B_ρ)(∂_ν f + B_ν f)
+//     = -(∂_ν B_ρ)f - B_ρ(∂_ν f) - (∂_ρ B_ν)f - B_ν(∂_ρ f)
+//       + (∂_ρ B_ν)f + B_ν(∂_ρ f) + B_ρ(∂_ν f) + B_ρ B_ν f
+//     = -(∂_ν B_ρ)f + B_ρ B_ν f
 //
-//   All (∂f)(0) terms cancel (coefficient: +1 -1 = 0 for each).
-//   Surviving term: -(∂_ν B_ρ)(0)·f(0)
+//   M₂(z) = -(∂_ν B_ρ)(z) + B_ρ(z) B_ν(z).   Zeroth order.   ✓
+//   M₂(0) = -(∂_ν B_ρ)(0) = -(1/2) C_{νρ}.
 //
-//   M₂ = -(∂_ν B_ρ)(0) = -(1/2)C_{νρ}.
-//   Depends only on f(0). Vanishes when f(0) = 0.               ✓
+//   NOTE: M₂ is NOT just -(∂_ν B_ρ). It contains the B_ρ B_ν term,
+//   which vanishes at coincidence but is present away from Δ.
+//   The simple formula M_n = (-1)^{n+1} ∂^{n-1}B is INCOMPLETE
+//   beyond low order. M_n will contain noncommutative products:
+//     (∂B)(∂B), B(∂²B), B²(∂B), ...
+//   This is expected from the J₄ calculation (C² terms).
+//   We do NOT need a closed form for M_n — only zeroth order.
 //
 // n = 3 (8 terms):
 //
-//   Φ₃(λ,ρ,ν; f) = -[∂³f] + [∂²(Df)] ×3 - [∂(D²f)] ×3 + [D³f]
+//   All six (∂_a B_b)(∂_c f) cross-terms verified to cancel:
+//     Each combination sums to 0 across the 8 Leibniz terms.
+//     (See explicit coefficient table in prior analysis.)
 //
-//   After expanding D = ∂ + B· and using B(0) = 0:
-//
-//   ALL SIX (∂_a B_b)(0)·(∂_c f)(0) combinations cancel:
-//     (∂_ν B_λ)(∂_ρ f): +1(T2) -1(T4) = 0
-//     (∂_ρ B_λ)(∂_ν f): +1(T2) -1(T6) = 0
-//     (∂_ν B_ρ)(∂_λ f): +1(T3) -1(T4) = 0
-//     (∂_λ B_ρ)(∂_ν f): +1(T3) -1(T4) -1(T7) +1(T8) = 0
-//     (∂_ρ B_ν)(∂_λ f): +1(T5) -1(T6) -1(T7) +1(T8) = 0
-//     (∂_λ B_ν)(∂_ρ f): +1(T5) -1(T6) -1(T7) +1(T8) = 0
-//
-//   Surviving term: +(∂_ρ ∂_ν B_λ)(0)·f(0)
-//
-//   M₃ = (∂_ρ ∂_ν B_λ)(0).
-//   Depends only on f(0). Vanishes when f(0) = 0.               ✓
-//
-// ----- Pattern -----
-//
-//   Φ₁(ν; f)       =      B_ν(0)         · f(0)     = 0
-//   Φ₂(ρ,ν; f)     = -(∂_ν B_ρ)(0)      · f(0)     = -(1/2)C_{νρ}·f(0)
-//   Φ₃(λ,ρ,ν; f)   = +(∂_ρ∂_ν B_λ)(0)  · f(0)     = ...·f(0)
-//
-// The connection-jet endomorphism M_n has:
-//   - The outermost D-index (μ_n) labels which B_μ
-//   - The inner indices (μ₁,...,μ_{n-1}) label ordinary derivatives of B
-//   - Sign: (-1)^{n+1}
-//
-// Conjectured general formula:
-//
-//   Φ_n(μ_n,...,μ_1; f) = (-1)^{n+1}(∂_{μ_{n-1}}...∂_{μ_1} B_{μ_n})(0) · f(0)
+//   Surviving at coincidence: +(∂_ρ ∂_ν B_λ)(0) · f(0).        ✓
+//   Full M₃(z) contains additional B·∂B, ∂B·B, B³ terms
+//   (zeroth order, vanishing at coincidence).
 //
 // =============================================================================
-// LAYER 4: Why the Cross-Terms Cancel (Structural Argument)
+// HOW THE R¹ BLOCK (A-BLOCK) FOLLOWS
 // =============================================================================
 //
-// The cancellation of (∂^j B)(∂^k f) terms for k ≥ 1 is not accidental.
-// It follows from the channel-mixing structure of the Leibniz expansion.
+// For the channel beginning with ∂_α R:
 //
-// When we split Φ_{n+1}^{(0)} using the innermost D:
+//   Ψ_n^α[f] := S_R[D^n((∂_α R)·f)]_Δ
 //
-//   Φ_{n+1}^{(0)}(μ_{n+1},...,μ_1; f)
-//     = Ψ_n^{(1)}(μ_{n+1},...,μ_2; (μ_1); f)
-//     + Φ_n^{(0)}(μ_{n+1},...,μ_2; D_{μ_1} f)
+// The pure-channel formula gives:
 //
-// where Ψ_n^{(1)} is the n-fold residual starting from the R¹ channel.
+//   Ψ_n^α[f] = -[∂_α(Φ̂_n[f])]_Δ
 //
-// The second term, Φ_n^{(0)}(D_{μ_1} f), contributes M_n · [D_{μ_1} f]_Δ
-// = M_n · (∂_{μ_1} f)(0), which depends on ∂f.
+// PROOF: By Layer 1, S_R[(∂_α R)·g] = -[∂_α g]_Δ for smooth g.
+// The 2^n Leibniz expansion of D^n((∂_α R)·f) produces terms of
+// the form (∂^{I,α} R)·(D^J f) for various splits. After S_R,
+// these become (-1)^{|I|+1} [∂_{I,α}(D^J f)]_Δ. The extra ∂_α
+// factors through the entire sum, giving -[∂_α Φ̂_n[f]]_Δ.
 //
-// The first term, Ψ_n^{(1)}, ALSO contributes a (∂f)-dependent piece
-// that exactly cancels it. This is because the R¹ channel carries
-// the "memory" of the derivative that was moved onto R, and when the
-// next D acts, it can move it back.
+// If Φ̂_n[f] = M_n · f, then:
 //
-// Explicitly verified at n = 3:
-//   Φ_2^{(0)}(D_ν f) contributes -(∂_ρ B_λ)(0)·(∂_ν f)(0)
-//   Ψ_2^{(1)}(f) contributes     +(∂_ρ B_λ)(0)·(∂_ν f)(0) + ...
-//   Sum: the (∂_ρ B_λ)(∂_ν f) terms cancel exactly.
+//   Ψ_n^α[f] = -[(∂_α M_n)·f + M_n·(∂_α f)]_Δ
 //
-// This is the distributional Leibniz duality in action: the channel
-// decomposition and reassembly automatically restore the cancellations
-// that projection alone would destroy.
+// Apply to the A-block: A = 2 η^{σα}(∂_α R)·D_σ W:
+//
+//   S_R[D^n A]_Δ = 2 η^{σα} Ψ_n^α[D_σ W]
+//     = -2 η^{σα} [(∂_α M_n)·D_σ W + M_n·∂_α(D_σ W)]_Δ
+//
+// First term: (∂_α M_n)(0)·[D_σ W]_Δ = (∂_α M_n)(0)·0 = 0     ✓
+//
+// Second term: M_n(0)·η^{σα}[∂_α(D_σ W)]_Δ
+//   = M_n(0)·η^{σα}(1/2)C_{ασ}
+//   = M_n(0)·0                   (C antisymmetric, η symmetric) ✓
+//
+// Therefore: S_R[D^n A]_Δ = 0 for all n.                        ✓
 //
 // =============================================================================
-// LAYER 5: Application to E_α
+// HOW THE R⁰ BLOCK (B-BLOCK) FOLLOWS
 // =============================================================================
 //
-// E_α = A + B where:
-//   A = 2(∂^μ R)(D_μ W) = 2 η^{σα}(∂_α R)·D_σ W    [starts in R¹ channel]
-//   B = R · D²W                                        [starts in R⁰ channel]
+// B = R · D²W:
 //
-// FOR THE B-BLOCK:
-//   f = D²W, and f(0) = [D²W]_Δ = η^{μν}(1/2)C_{μν} = 0 (antisymmetry).
-//   By the theorem: S_R[D^n(R·D²W)]_Δ = M_n · 0 = 0 for all n.        ✓
+//   S_R[D^n B]_Δ = [M_n · D²W]_Δ = M_n(0) · [D²W]_Δ
 //
-// FOR THE A-BLOCK:
-//   Each term has the form (∂_α R)·f_σ where f_σ = D_σ W.
-//   This starts in the R¹ channel, not R⁰.
+// And [D²W]_Δ = η^{μν}(1/2)C_{μν} = 0 (antisymmetry).
 //
-//   The analogous claim is:
-//     S_R[D^n((∂_α R)·f)]_Δ = M̃_n · f(0)
-//   where M̃_n depends only on f(0), not derivatives.
+// Therefore: S_R[D^n B]_Δ = 0 for all n.                        ✓
 //
-//   Since f_σ(0) = [D_σ W]_Δ = 0, this would give A_n = 0 for all n.
-//
-//   Verification:
-//     n = 0: S_R[(∂_α R)·f]_Δ = -[∂_α f]_Δ. Depends on ∂f, NOT just f(0).
-//            BUT this is the BASE projection, not after further D's.
-//     n = 1: S_R[D_ν((∂_α R)·f)]_Δ = (-1)¹[∂_α(B_ν f)]_Δ
-//            = -(∂_α B_ν)(0)·f(0) - B_ν(0)·(∂_α f)(0)
-//            = -(∂_α B_ν)(0)·f(0).    Depends only on f(0).             ✓
-//     n = 2: Must verify by expanding the 4-term sum for
-//            S_R[D_ρ D_ν((∂_α R)·f)]_Δ. Expected: depends only on f(0).
-//
-//   STATUS: The R¹ analogue of the cancellation theorem needs explicit
-//   verification at n = 2, then induction. The mechanism should be the
-//   same: channel mixing between R¹, R², R³ cancels the ∂f terms.
-//
-// IF BOTH R⁰ AND R¹ CANCELLATION THEOREMS HOLD:
-//
-//   S_R[D^n E_α]_Δ = 0    for all n ≥ 1.
+// =============================================================================
+// THE COMPLETE THEOREM
+// =============================================================================
 //
 //   ┌─────────────────────────────────────────────────────────────┐
 //   │  ALL-ORDERS COEFFICIENT-LEIBNIZ TRIVIALITY THEOREM         │
 //   │                                                             │
-//   │  Riesz-family coherence in the scalar channel is           │
-//   │  KINEMATICAL, not DYNAMICAL.                                │
+//   │  For E_α = D²(R_{α+2} W) - (□R_{α+2}) W:                 │
 //   │                                                             │
-//   │  The source of gauge dynamics must come from elsewhere.     │
+//   │    S_R[D_{μ₁}⋯D_{μₙ} E_α]_Δ = 0    for all n ≥ 1        │
+//   │                                                             │
+//   │  provided:                                                  │
+//   │    (i)  Φ̂_n is zeroth order in f (the single theorem)     │
+//   │    (ii) [D_σ W]_Δ = 0            (transporter coincidence) │
+//   │    (iii) η^{ασ} C_{ασ} = 0       (curvature antisymmetry) │
+//   │    (iv) [D²W]_Δ = 0              (traced curvature = 0)   │
+//   │                                                             │
+//   │  Conditions (ii)-(iv) are kinematical identities.          │
+//   │  Condition (i) is the remaining mathematical content.      │
+//   │                                                             │
+//   │  CONCLUSION: Riesz-family coefficient coherence is         │
+//   │  kinematical to all jet orders. Gauge dynamics must come   │
+//   │  from a different mechanism within POT.                     │
 //   └─────────────────────────────────────────────────────────────┘
 //
 // =============================================================================
-// REMAINING WORK
+// REMAINING WORK: Prove Φ̂_n is zeroth order
 // =============================================================================
 //
-// 1. PROVE the R⁰ cancellation theorem for general n by induction,
-//    using the channel-mixing recursion and showing (∂^k f) terms
-//    cancel between Ψ_n^{(k+1)} and Φ_n^{(k)}(D f) at each level.
+// What we need to show:
 //
-// 2. PROVE the R¹ analogue for the A-block (or find a reduction to R⁰).
+//   Φ̂_n = Σ_{S⊆[n]} (-1)^{|S|} ∂_S D_{S̄}
 //
-// 3. VERIFY the conjectured formula M_n = (-1)^{n+1} ∂^{n-1} B(0).
+// is a zeroth-order operator for every n.
 //
-// 4. The mechanized π₁, π₂ results serve as REGRESSION TESTS of the
-//    abstract theorem, not as part of the proof.
+// Approach: Induction on n.
+//
+// The operator satisfies the recursion:
+//
+//   Φ̂_{n+1} = ∂_{μ_{n+1}} Φ̂_n - Φ̂_n ∂_{μ_{n+1}} + Δ_{μ_{n+1}} Φ̂_n
+//
+// where Δ_μ = D_μ - ∂_μ = B_μ· (left multiplication by connection).
+//
+// Wait — that needs to be verified. Actually, from the definition:
+//
+//   Φ̂_{n+1}[f] = Σ_{S⊆[n+1]} (-1)^{|S|} ∂_S D_{S̄} f
+//
+// Split according to whether μ_{n+1} ∈ S or not:
+//
+//   = Σ_{S⊆[n]} (-1)^{|S|+1} ∂_{μ_{n+1}} ∂_S D_{S̄} f
+//     + Σ_{S⊆[n]} (-1)^{|S|} ∂_S D_{S̄} D_{μ_{n+1}} f
+//
+// Wait, that's not quite right — the ordering matters. Let me be
+// precise. If μ_{n+1} is the OUTERMOST index:
+//
+//   D_{μ_{n+1}} acts first (outermost), and each inner D_μ_j either
+//   becomes ∂_j (if j ∈ S) or stays D_j (if j ∉ S).
+//
+// When μ_{n+1} ∈ S (goes to ∂ on R):
+//   Contribution: -∂_{μ_{n+1}} · Φ̂_n[f]
+//
+// When μ_{n+1} ∉ S (stays as D on f):
+//   Contribution: Φ̂_n[D_{μ_{n+1}} f]
+//
+// So:
+//   Φ̂_{n+1}[f] = -∂_{μ_{n+1}}(Φ̂_n[f]) + Φ̂_n[D_{μ_{n+1}} f]
+//
+// If Φ̂_n[f] = M_n f (zeroth order by induction), then:
+//
+//   Φ̂_{n+1}[f] = -∂_{μ_{n+1}}(M_n f) + M_n D_{μ_{n+1}} f
+//     = -(∂_{μ_{n+1}} M_n)f - M_n(∂_{μ_{n+1}} f) + M_n(∂_{μ_{n+1}} f + B_{μ_{n+1}} f)
+//     = -(∂_{μ_{n+1}} M_n)f + M_n B_{μ_{n+1}} f
+//     = [-(∂_{μ_{n+1}} M_n) + M_n B_{μ_{n+1}}] f
+//
+// THE ∂f TERMS CANCEL IDENTICALLY.
+//
+// Therefore:
+//
+//   M_{n+1} = -(∂_{μ_{n+1}} M_n) + M_n B_{μ_{n+1}}
+//
+// This is zeroth order in f.  QED by induction.                  ✓
+//
+// The induction step is actually trivial once the recursion is
+// correctly identified!
+//
+// =============================================================================
+// THE RECURSION FOR M_n
+// =============================================================================
+//
+//   M₁ = B_{μ₁}
+//   M_{n+1} = -(∂_{μ_{n+1}} M_n) + M_n · B_{μ_{n+1}}
+//
+// Check:
+//   M₂ = -(∂_ρ M₁) + M₁ · B_ρ = -(∂_ρ B_ν) + B_ν B_ρ
+//       = -(∂_ν B_ρ) + B_ρ B_ν ?
+//
+// Wait — index ordering. Let me be careful. With outermost index
+// μ_{n+1} = ρ and μ₁ = ν (inner):
+//
+//   M₁(ν) = B_ν
+//   M₂(ρ,ν) = -(∂_ρ B_ν) + B_ν · B_ρ
+//
+// Hmm, this gives -(∂_ρ B_ν) + B_ν B_ρ. But earlier we derived
+// M₂ = -(∂_ν B_ρ) + B_ρ B_ν.
+//
+// The discrepancy is in the index ordering convention. Let me
+// re-derive carefully.
+//
+// Convention: D_{μ_n}...D_{μ_1}(R·f), so μ₁ is innermost.
+//
+// For n+1, the NEW outermost D is μ_{n+1}:
+//   Φ̂_{n+1}[f] = -∂_{μ_{n+1}}(Φ̂_n[f]) + Φ̂_n[D_{μ_{n+1}} f]
+//
+// Wait — this is wrong! If μ_{n+1} is outermost, it acts FIRST.
+// Let me re-derive the splitting.
+//
+// D_{μ_{n+1}} D_{μ_n}...D_{μ_1}(R·f)
+//   = D_{μ_{n+1}}[(∂_{μ_1}R)·g₁ + R·(D_{μ_1}...stuff...)]
+//
+// Actually, the cleanest way is: split on the OUTERMOST index μ_{n+1}.
+// It either goes to R (becomes ∂) or to f (stays D):
+//
+// When μ_{n+1} → R:  ∂_{μ_{n+1}} applied to R, rest = D_{μ_n}...D_{μ_1}
+//   Inner sum becomes: (∂_{μ_{n+1}}∂_S R)·(D_{S̄} f) with S ⊆ {μ_n,...,μ_1}
+//   After S_R: extra (-1) from the additional ∂ on R.
+//   Contribution to Φ̂: -∂_{μ_{n+1}}(Φ̂_n[f])   ← acts on the RESULT
+//
+// When μ_{n+1} → f:  D_{μ_{n+1}} applied to f, rest = inner splits
+//   But D_{μ_{n+1}} is outermost, so: (∂_S R)·(D_{μ_{n+1}} D_{S̄} f)
+//   After S_R: Φ̂_n applied to (D_{μ_{n+1}} ∘ ...), but D_{μ_{n+1}}
+//   is OUTSIDE all the inner D's...
+//
+// Hmm, the ordering is: μ_{n+1} acts on the WHOLE inner expression.
+// So D_{μ_{n+1}}[(∂_S R)·(D_{S̄} f)] = (∂_{μ_{n+1}}∂_S R)·(D_{S̄} f)
+//                                       + (∂_S R)·D_{μ_{n+1}}(D_{S̄} f)
+//
+// After S_R, the S_{n+1} sum splits into:
+//   S' = S ∪ {μ_{n+1}}: contributes (-1)^{|S|+1} [∂_S ∂_{μ_{n+1}} (D_{S̄} f)]
+//   S' = S:              contributes (-1)^{|S|} [∂_S D_{μ_{n+1}}(D_{S̄} f)]
+//
+// So Φ̂_{n+1}[f] = Σ_S (-1)^{|S|+1} ∂_{μ_{n+1}} [∂_S D_{S̄} f]
+//                + Σ_S (-1)^{|S|} ∂_S [D_{μ_{n+1}} D_{S̄} f]
+//
+// The first sum: -∂_{μ_{n+1}} Φ̂_n[f]   ← ∂ on outer, applied to value
+// The second sum: Φ̂_n evaluated with D_{μ_{n+1}} prepended to D_{S̄}
+//
+// But D_{μ_{n+1}} is OUTSIDE D_{S̄}, so D_{μ_{n+1}} D_{S̄} f means
+// D_{μ_{n+1}} acts first. This is NOT the same as D_{S̄}(D_{μ_{n+1}} f)
+// because D's don't commute!
+//
+// However, the second sum IS literally Φ̂_n[D_{μ_{n+1}} f] if we
+// interpret Φ̂_n as acting on D_{μ_{n+1}} f with the same inner indices.
+//
+// Wait — no. The second sum has ∂_S · D_{μ_{n+1}} D_{S̄} f.
+// The ∂_S acts on the outermost positions, then D_{μ_{n+1}} acts,
+// then D_{S̄} acts on f.
+//
+// But ∂_S commutes with D_{μ_{n+1}} because ∂ commutes with everything?
+// NO! ∂ does not commute with D because D = ∂ + B(z)· and ∂ acts
+// on B(z) as well.
+//
+// OK, I think the issue is that when μ_{n+1} ∉ S', the D_{μ_{n+1}}
+// sits at the outermost position in the D_{S̄'} chain. Since S' ranges
+// over subsets of [n], and μ_{n+1} is always in the complement S̄',
+// we have:
+//
+// D_{S̄'} = D_{μ_{n+1}} (followed by other D's from [n]\S)
+//
+// and the ∂_S' = ∂_S acts on the inner indices only, which sit
+// INSIDE D_{μ_{n+1}}.
+//
+// The evaluation at coincidence [∂_S · D_{μ_{n+1}} · D_{[n]\S} · f]_Δ
+// is generally NOT the same as [D_{μ_{n+1}} · ∂_S · D_{[n]\S} · f]_Δ.
+//
+// Let me try a different splitting: on the INNERMOST index μ₁.
+//
+// D_{μ_n}...D_{μ_1}(R·f)
+//   = D_{μ_n}...D_{μ_2}[(∂_{μ_1} R)·f + R·(D_{μ_1} f)]
+//
+// So: Φ̂_{n+1}[f] = Φ̂_n^{(1)}[f;μ₁] + Φ̂_n^{(0)}[D_{μ_1} f]
+//
+// where Φ̂_n^{(1)}[f;μ₁] is the operator Φ̂ for the inner n indices
+// acting on the R¹ channel (∂_{μ_1} R)·f.
+//
+// For R¹: S_R[(∂_{μ_1} R)·g] = -[∂_{μ_1} g]. So the S_R projection
+// introduces an extra ∂_{μ_1} with sign.
+//
+// At the operator level:
+//   Φ̂_n^{(1)}[f;μ₁](z) = -∂_{μ_1}(Φ̂_n[f](z))
+//
+// Wait, I'm conflating two things. Let me be very precise.
+//
+// The 2^{n+1} expansion of D^{n+1}(R·f) with respect to S_R:
+//
+//   Φ̂_{n+1}[f] = Σ_{S⊆[n+1]} (-1)^{|S|} ∂_S D_{S̄} f
+//
+// Split by whether μ_1 (innermost) is in S or not:
+//
+// μ₁ ∈ S: S = S' ∪ {1} with S' ⊆ {2,...,n+1}
+//   term = (-1)^{|S'|+1} ∂_{μ_1} ∂_{S'} D_{\bar{S}' ∩ {2,...,n+1}} f
+//   = -∂_{μ_1} · [Σ_{S'} (-1)^{|S'|} ∂_{S'} D_{\bar{S}'} f]
+//   = -∂_{μ_1} · Φ̂_n^{outer}[f]
+//
+// where Φ̂_n^{outer} uses indices {μ_2,...,μ_{n+1}}.
+//
+// μ₁ ∉ S: S ⊆ {2,...,n+1}, and μ₁ is in the complement
+//   The innermost operator on f is D_{μ_1}.
+//   term = (-1)^{|S|} ∂_S D_{{2,...,n+1}\S} D_{μ_1} f
+//   = Φ̂_n^{outer}[D_{μ_1} f]
+//
+// So:
+//   Φ̂_{n+1}[f] = -∂_{μ_1}(Φ̂_n[f]) + Φ̂_n[D_{μ_1} f]
+//
+// where Φ̂_n uses the outer n indices {μ_2,...,μ_{n+1}}.
+//
+// NOW: if Φ̂_n is zeroth order (by induction), Φ̂_n[g] = M_n · g.
+//
+//   Φ̂_{n+1}[f] = -∂_{μ_1}(M_n · f) + M_n · D_{μ_1} f
+//     = -(∂_{μ_1} M_n)·f - M_n·(∂_{μ_1} f) + M_n·(∂_{μ_1} f + B_{μ_1} f)
+//     = -(∂_{μ_1} M_n)·f + M_n · B_{μ_1} · f
+//
+// THE ∂_{μ_1} f TERMS CANCEL.   QED.
+//
+// M_{n+1} = -(∂_{μ_1} M_n) + M_n · B_{μ_1}
+//
+// where μ₁ is the innermost new index and M_n uses the outer indices.
+//
+// =============================================================================
+// COMPLETE PROOF: All-Orders Triviality
+// =============================================================================
+//
+// Theorem (Zero-Order Coefficient Operator):
+//
+//   By induction on n.
+//   Base: Φ̂₁[f] = B_ν · f. Zeroth order. M₁ = B_ν.
+//   Step: Φ̂_{n+1}[f] = -∂_{μ_1}(M_n f) + M_n D_{μ_1} f
+//         = [-(∂_{μ_1} M_n) + M_n B_{μ_1}] · f.
+//         Zeroth order. M_{n+1} = -(∂_{μ_1} M_n) + M_n B_{μ_1}.  □
+//
+// Theorem (B-block triviality):
+//
+//   S_R[D^n(R · D²W)]_Δ = M_n(0) · [D²W]_Δ = M_n(0) · 0 = 0.    □
+//
+// Theorem (A-block triviality):
+//
+//   S_R[D^n A]_Δ = 2η^{σα} S_R[D^n((∂_α R)·D_σ W)]_Δ
+//
+//   For the R¹ channel:
+//     S_R[D^n((∂_α R)·f)] = -[∂_α(Φ̂_n[f])]_Δ = -[∂_α(M_n f)]_Δ
+//     = -[(∂_α M_n)f + M_n(∂_α f)]_Δ
+//
+//   With f = D_σ W:
+//     First term: -(∂_α M_n)(0)·[D_σ W]_Δ = 0  (since [D_σ W]_Δ = 0)
+//     Second term: -M_n(0)·[∂_α(D_σ W)]_Δ = -M_n(0)·(1/2)C_{ασ}
+//
+//   After η^{σα} contraction:
+//     -2 M_n(0)·η^{σα}(1/2)C_{ασ} = -M_n(0)·η^{σα}C_{ασ} = 0
+//     (C antisymmetric, η symmetric)                                □
+//
+// Theorem (All-Orders Coefficient-Leibniz Triviality):
+//
+//   S_R[D^n E_α]_Δ = S_R[D^n A]_Δ + S_R[D^n B]_Δ = 0 + 0 = 0.   □
+//
+// =============================================================================
+// WHAT THIS MEANS FOR POT
+// =============================================================================
+//
+// Riesz-family coefficient coherence (the condition that E_α has
+// vanishing scalar Riesz channel at all coincidence jet orders)
+// is KINEMATICAL — automatically satisfied for any connection,
+// without imposing Yang-Mills or any other field equation.
+//
+// The source of gauge dynamics within POT must come from a different
+// mechanism: action/self-adjointness, coupling between Riesz sectors,
+// boundary conditions, projection admissibility beyond the scalar
+// channel, or non-coincidence (off-diagonal) constraints.
+//
+// The withdrawn paper's central lemma was not merely "wrong by a sign."
+// It was attempting to extract dynamics from an identity.
 //
 // =============================================================================
 
