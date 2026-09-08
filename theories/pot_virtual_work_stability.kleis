@@ -3658,6 +3658,71 @@ example "G1.7: complete objecthood formula" {
         I_g1(T_g1(T_g1(m, a), b)) = I_g1(m))
 }
 
+// ─────────────────────────────────────────────────────────────
+// FINAL SYNTHESIS: STABILITY, IDENTITY, AND SECTOR CONTENT
+// ─────────────────────────────────────────────────────────────
+//
+// The trajectory of this theory file resolves the original
+// "stable what?" question.
+//
+// Early stability results establish legitimate predicates:
+//   spectral / variational / bounded-response stability.
+//
+// These predicates do not themselves determine the identity
+// of the object whose manifestations are being tested.
+//
+// D1–D2 calibrate known physical identity:
+//   sector content supplies persistent invariants I
+//   (topological charge, spectral/constituent labels, etc.).
+//
+// E1–F3 establish the separation of responsibilities:
+//   POT is not required to derive every sector-specific
+//   potential, field equation, vacuum manifold, or invariant.
+//   Their absence from the universal kernel architecture is
+//   therefore not an ontological defect.
+//
+// G1 supplies the POT-native relational part:
+//   admissible transport T composes and preserves a
+//   sector-supplied invariant I.
+//
+// Hence:
+//
+//   sector → I
+//   POT    → T
+//
+//   I(T(m)) = I(m)
+//        ↓
+//   persistent identity
+//        ↓
+//   stability of manifestations
+//
+// Therefore:
+//
+//   identity ≠ stability
+//
+// Stability asks whether a manifestation of an already
+// identified persistent class remains viable under perturbation.
+//
+// Final answer to "stable what?":
+//
+//   THE SECTOR-DEFINED INVARIANT CLASS CARRIED THROUGH
+//   POT-ADMISSIBLE TRANSPORT.
+//
+// For individual identity, I must be sufficiently separating;
+// intrinsically identical constituents remain identifiable only
+// up to permutation (D2.7).
+//
+// Architectural conclusion:
+//
+//   SECTOR SUPPLIES IDENTITY CONTENT;
+//   POT FAITHFULLY TRANSPORTS THAT CONTENT.
+//
+// Stability does not create identity;
+// it tests the robustness of its manifestations.
+//
+// 83 Z3-verified examples. Investigation closed.
+// ─────────────────────────────────────────────────────────────
+
 // =============================================================================
 // Steps 1–3 formalized as structure axioms (not standalone examples)
 // =============================================================================
