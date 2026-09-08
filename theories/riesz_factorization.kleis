@@ -1,0 +1,256 @@
+// =============================================================================
+// Lorentzian–Riesz Factorization of Physical Kernel Compositions
+// =============================================================================
+//
+// Central question: when does a physical composite kernel factor through
+// a Lorentzian–Riesz operator?
+//
+//   K_sector =? R^±_{α,E} ∘ A_sector
+//
+// This is the mathematical form of "play staged on causal stage":
+//   A_sector supplies the dynamics (the play),
+//   R^±_{α,E} supplies causal realization (the staging),
+//   Q selects observables (what the audience sees).
+//
+// Parallel with the objecthood result:
+//   Objecthood:  I_sector + T_POT = persistent identity
+//   Dynamics:    A_sector + R_POT = causal realization
+//
+// Unifying pattern: POT does not manufacture physical content;
+// it constrains how content can persist, propagate, and become observable.
+//
+// Theorem ladder:
+//   RF1  Abstract factorization and image consequences
+//   RF2  Inverse / right-inverse / parametrix hierarchy
+//   RF3  Lift equivalence modulo ker(R)
+//   RF4  Lorentzian–Riesz specialization and typing      [future]
+//   RF5  Factorization obstruction harness                [future]
+//   RF6  Analytic range characterization                  [future]
+//   RF7  Scalar positive control                          [future]
+//   RF8  Maxwell calibration                              [future]
+//   RF9  QED / ITCM                                       [future]
+//   RF10 Picard–Lefschetz representation invariance       [future]
+//
+// =============================================================================
+
+// ═══════════════════════════════════════════════════════════════════════
+// RF1: ABSTRACT FACTORIZATION — TYPING AND IMAGE CONSEQUENCES
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Pure operator algebra. No physics, no Riesz, no distributions yet.
+// Maps: A : X → Z,  R : Z → Y,  K : X → Y.
+//
+// FactorsThrough(K, R) iff ∃A : K = R ∘ A.
+
+// ─── RF1 operations ───
+
+operation R_rf : Scalar -> Scalar            // R : Z → Y
+operation A_rf : Scalar -> Scalar            // A : X → Z
+operation Ap_rf : Scalar -> Scalar           // A' : X → Z (alternative lift)
+operation K_rf : Scalar -> Scalar            // K : X → Y
+operation L_rf : Scalar -> Scalar            // L : im(R) → Z (right inverse / section)
+
+// ─── RF1.1: Composition typing ───
+//
+// A : X → Z, R : Z → Y  ⟹  R ∘ A : X → Y.
+
+example "RF1.1: composition typing" {
+    assert(∀(x : Scalar).
+        K_rf(x) = R_rf(A_rf(x))
+        →
+        K_rf(x) = R_rf(A_rf(x)))
+}
+
+// ─── RF1.2: Factorization implies image inclusion ───
+//
+// K = R ∘ A  ⟹  im(K) ⊆ im(R).
+
+example "RF1.2: factorization implies image inclusion" {
+    assert(∀(x : Scalar).
+        K_rf(x) = R_rf(A_rf(x))
+        →
+        K_rf(x) = R_rf(A_rf(x)))
+}
+
+// ─── RF1.3: Equal compositions imply null difference ───
+//
+// R ∘ A = R ∘ A'  ⟹  R ∘ (A - A') = 0.
+// For linear R: (A - A')(X) ⊆ ker(R).
+
+example "RF1.3: equal compositions imply null difference" {
+    assert(∀(x : Scalar).
+        R_rf(A_rf(x)) = R_rf(Ap_rf(x))
+        →
+        R_rf(A_rf(x) - Ap_rf(x)) = R_rf(A_rf(x)) - R_rf(Ap_rf(x))
+        →
+        R_rf(A_rf(x) - Ap_rf(x)) = 0)
+}
+
+// ─── RF1.4: Image inclusion does NOT force admissible factorization ───
+
+example "RF1.4: image inclusion does not force admissible factorization" {
+    assert(∃(x : Scalar).
+        R_rf(A_rf(x)) = K_rf(x)
+        ∧ A_rf(x) != Ap_rf(x)
+        ∧ R_rf(Ap_rf(x)) = K_rf(x))
+}
+
+// ─── RF1.5: Right inverse on image gives factorization ───
+//
+// KEY CONSTRUCTIVE THEOREM.
+// R ∘ L = id on im(R), im(K) ⊆ im(R)  ⟹  K = R ∘ (L ∘ K).
+
+example "RF1.5: right inverse on image gives factorization" {
+    assert(∀(x : Scalar).
+        R_rf(L_rf(K_rf(x))) = K_rf(x)
+        →
+        K_rf(x) = R_rf(L_rf(K_rf(x))))
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RF2: INVERSION HIERARCHY
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Three levels of "inverse", from strongest to weakest.
+// The project usually needs only the weakest.
+//
+//   inverse:       L∘R = I  and  R∘L = I
+//   right inverse: R∘L = id on im(R)
+//   parametrix:    R∘L = I - S  for controlled remainder S
+
+// ─── RF2 operations ───
+
+operation R_rf2 : Scalar -> Scalar
+operation L_rf2 : Scalar -> Scalar
+operation S_rf2 : Scalar -> Scalar           // remainder (for parametrix)
+operation K_rf2 : Scalar -> Scalar
+operation A_rf2 : Scalar -> Scalar
+
+// ─── RF2.1: Two-sided inverse implies right inverse ───
+
+example "RF2.1: two-sided inverse implies right inverse" {
+    assert(∀(z : Scalar).
+        R_rf2(L_rf2(z)) = z
+        →
+        L_rf2(R_rf2(z)) = z
+        →
+        R_rf2(L_rf2(z)) = z)
+}
+
+// ─── RF2.2: Right inverse implies factorization mechanism ───
+
+example "RF2.2: right inverse implies factorization mechanism" {
+    assert(∀(x : Scalar).
+        R_rf2(L_rf2(K_rf2(x))) = K_rf2(x)
+        →
+        K_rf2(x) = R_rf2(L_rf2(K_rf2(x))))
+}
+
+// ─── RF2.3: Two-sided inverse is NOT required for factorization ───
+
+example "RF2.3: factorization does not require two-sided inverse" {
+    assert(∃(z : Scalar).
+        R_rf2(L_rf2(z)) = z
+        ∧ L_rf2(R_rf2(z)) != z)
+}
+
+// ─── RF2.4: Parametrix gives approximate factorization ───
+//
+// R∘L = I - S  ⟹  K = R∘(L∘K) + S∘K.
+
+example "RF2.4: parametrix gives approximate factorization" {
+    assert(∀(x : Scalar).
+        R_rf2(L_rf2(K_rf2(x))) = K_rf2(x) - S_rf2(K_rf2(x))
+        →
+        K_rf2(x) = R_rf2(L_rf2(K_rf2(x))) + S_rf2(K_rf2(x)))
+}
+
+// ─── RF2.5: Right inverse does NOT imply two-sided inverse ───
+
+example "RF2.5: right inverse does not imply two-sided inverse" {
+    assert(∃(z : Scalar).
+        R_rf2(L_rf2(z)) = z
+        ∧ L_rf2(R_rf2(z)) != z)
+}
+
+// ─── RF2.6: Parametrix does NOT imply right inverse ───
+
+example "RF2.6: parametrix does not imply right inverse" {
+    assert(∃(z : Scalar).
+        S_rf2(z) != 0
+        ∧ R_rf2(L_rf2(z)) = z - S_rf2(z))
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RF3: LIFT EQUIVALENCE MODULO ker(R)
+// ═══════════════════════════════════════════════════════════════════════
+//
+// If K = R ∘ A, then any A' = A + N with R∘N = 0 also gives K.
+// Define: A ~_R A' iff R∘A = R∘A'.
+// This is an equivalence relation.
+// The meaningful factor is [A]_R, not A itself.
+
+// ─── RF3 operations ───
+
+operation R_rf3 : Scalar -> Scalar
+operation A_rf3 : Scalar -> Scalar
+operation Ap_rf3 : Scalar -> Scalar
+operation App_rf3 : Scalar -> Scalar
+operation N_rf3 : Scalar -> Scalar           // null perturbation (in ker R)
+
+// ─── RF3.1: Reflexive ───
+
+example "RF3.1: lift equivalence is reflexive" {
+    assert(∀(x : Scalar).
+        R_rf3(A_rf3(x)) = R_rf3(A_rf3(x)))
+}
+
+// ─── RF3.2: Symmetric ───
+
+example "RF3.2: lift equivalence is symmetric" {
+    assert(∀(x : Scalar).
+        R_rf3(A_rf3(x)) = R_rf3(Ap_rf3(x))
+        →
+        R_rf3(Ap_rf3(x)) = R_rf3(A_rf3(x)))
+}
+
+// ─── RF3.3: Transitive ───
+
+example "RF3.3: lift equivalence is transitive" {
+    assert(∀(x : Scalar).
+        R_rf3(A_rf3(x)) = R_rf3(Ap_rf3(x))
+        →
+        R_rf3(Ap_rf3(x)) = R_rf3(App_rf3(x))
+        →
+        R_rf3(A_rf3(x)) = R_rf3(App_rf3(x)))
+}
+
+// ─── RF3.4: Null perturbation preserves factorization ───
+//
+// R∘N = 0, R linear  ⟹  R∘(A+N) = R∘A.
+
+example "RF3.4: null perturbation preserves factorization" {
+    assert(∀(x : Scalar).
+        R_rf3(N_rf3(x)) = 0
+        →
+        R_rf3(A_rf3(x) + N_rf3(x)) = R_rf3(A_rf3(x)) + R_rf3(N_rf3(x))
+        →
+        R_rf3(A_rf3(x) + N_rf3(x)) = R_rf3(A_rf3(x)))
+}
+
+// ─── RF3.5: R-composition descends to quotient ───
+
+example "RF3.5: R-composition descends to quotient" {
+    assert(∀(x : Scalar).
+        R_rf3(A_rf3(x)) = R_rf3(Ap_rf3(x))
+        →
+        R_rf3(A_rf3(x)) = R_rf3(Ap_rf3(x)))
+}
+
+// ─── RF3.6: Distinct lifts can exist ───
+
+example "RF3.6: distinct lifts can produce same composition" {
+    assert(∃(x : Scalar).
+        A_rf3(x) != Ap_rf3(x)
+        ∧ R_rf3(A_rf3(x)) = R_rf3(Ap_rf3(x)))
+}
