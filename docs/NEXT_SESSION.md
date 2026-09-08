@@ -452,6 +452,40 @@ Distributional singularity ≠ divergent observable.
 Working title: "Lorentzian–Riesz Factorization of Physical Kernel
 Compositions"
 
+Paper-driven attack plan (theorem ladder):
+  1. Freeze abstract factorization problem: K_S ∈ F_R iff ∃A_S: K_S = R∘A_S
+  2. Prove abstract factorization theorem (image/lifting problem)
+     - Necessary: im(K_S) ⊆ im(R)
+     - Uniqueness: A ~ A' iff R(A-A') = 0 (factor mod ker R)
+  3. Characterize im(R) before constructing any inverse
+     - Invariants: causal support, Lorentz covariance, □-recursion,
+       homogeneity, wavefront structure, bundle equivariance
+  4. Investigate partial inverses / parametrices (not global inverses)
+     - Riesz recursion □R_{α+2} = R_α as ladder structure
+  5. Scalar wave: sanity check / unit test
+  6. Maxwell: first physical calibration theorem
+     - Linear, causal, geometrically transparent
+     - Forces bundle/gauge handling without loop complications
+  7. QED/ITCM: first nontrivial interacting test
+     - K_QFT = FP ∘ K_ren ∘ K_path (explicit kernel from ITCM)
+     - Test: K_QED^ITCM =? R ∘ A_QED
+  8. Picard–Lefschetz: nonuniqueness stress test
+     - K = R∘A = R∘A' under what transformations?
+     - Connection to formulation-fiber
+  9. Yang–Mills: sequel / final outlook only
+
+Parallel with objecthood result:
+  Objecthood:  I_sector + T_POT = persistent identity
+  Dynamics:    A_sector + R_POT = causal realization
+  Unifying pattern: POT does not manufacture physical content;
+  it constrains how content can persist, propagate, and become observable.
+
+Safe initial thesis: "Lorentzian–Riesz factorability provides a precise
+criterion for when a physical kernel admits a causal-stage decomposition."
+Stronger thesis (if Maxwell + QED factor): "Distinct physical sectors
+admit a common Lorentzian–Riesz causal factor while retaining
+sector-specific dynamical factors."
+
 **83 total Z3-verified examples in authoritative theory file.**
 
 Conceptual payoff: persistent identity has led directly to the

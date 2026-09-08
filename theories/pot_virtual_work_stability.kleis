@@ -3832,6 +3832,35 @@ example "G1.7: complete objecthood formula" {
 //
 // Riesz is upstream, not a cleanup operation on infinities.
 // Distributional singularity ≠ divergent observable.
+//
+// PAPER-DRIVEN ATTACK PLAN
+//
+// Right Riesz-factorability:
+//   K_S ∈ F_R iff ∃ A_S : K_S = R^±_{α,E} ∘ A_S
+//
+// Necessary condition: im(K_S) ⊆ im(R).
+// Uniqueness: A ~ A' iff R(A - A') = 0. Factor mod ker(R).
+//
+// Theorem ladder:
+//   1. Abstract factorability (image/lifting)
+//   2. im(R) characterization (support, covariance, □-recursion,
+//      homogeneity, wavefront, bundle equivariance)
+//   3. Partial inverse / parametrix (not global inverse)
+//   4. Scalar wave (unit test)
+//   5. Maxwell (calibration theorem)
+//   6. QED/ITCM (first interacting target)
+//   7. Picard–Lefschetz (nonuniqueness / formulation-fiber)
+//   8. Yang–Mills (sequel)
+//
+// PARALLEL WITH OBJECTHOOD
+//
+//   Objecthood:  I_sector + T_POT = persistent identity
+//   Dynamics:    A_sector + R_POT = causal realization
+//
+// Unifying pattern:
+//   POT does not manufacture physical content;
+//   it constrains how content can persist, propagate,
+//   and become observable.
 // ─────────────────────────────────────────────────────────────
 
 // =============================================================================
