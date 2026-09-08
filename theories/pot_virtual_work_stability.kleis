@@ -3735,6 +3735,29 @@ example "G1.7: complete objecthood formula" {
 // But the script remains contingent.
 //
 // Many plays can be written; only some are actually staged.
+//
+// But some plays are so perfectly matched to the theatre that
+// they feel almost architecturally inevitable.
+//
+// Maxwell's equations on a Lorentzian stage:
+//   dF = d²A = 0 is pure geometry (Bianchi identity).
+//   The Hodge star * uses exactly the Lorentzian metric.
+//   The causal Green structure tells disturbances how to propagate.
+//   The dynamical content (d*F = *J) is minimal additional commitment.
+//
+// This suggests a hierarchy among admissible sectors:
+//
+//   possible ⊃ admissible ⊃ structurally natural ⊃ realized
+//
+// "Structurally natural" = requires the least additional structure
+// beyond the stage itself.
+//
+// Not forced, not arbitrary: structurally natural.
+//
+// Open question: can POT define a formal notion of structural
+// naturalness among admissible sectors? Maxwell would be the
+// benchmark — a play where, after seeing it performed, you think:
+// of course this belongs here.
 // ─────────────────────────────────────────────────────────────
 
 // =============================================================================
