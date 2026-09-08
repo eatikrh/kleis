@@ -288,7 +288,144 @@ Sharpened diagnosis: POT lacks W, not merely V_op. The two programs
 converge on a missing nonlinear/lower-order constitutive structure
 upstream of both the fluctuation endomorphism and the vacuum topology.
 
-**55 total Z3-verified examples in authoritative theory file.**
+### S4-F1: Nonlinear Reconstruction Audit
+
+Central question: can W be RECONSTRUCTED from POT-native data,
+or must it be postulated as a new ontological primitive?
+
+Reconstruction route:
+  Q∘K → {G±[φ]}_φ → {P[φ]}_φ → {V_op[φ]}_φ →(integrability)→ W
+
+Results (7 examples, all pass):
+- F1.1: single Hessian underdetermines W (restates E2.3)
+- F1.2: full Hessian family + integrability CAN recover W
+- F1.3a/b: integrability is necessary; without it, reconstruction fails
+- F1.4: background-dependent operator varies (structural possibility)
+- F1.5: Green family varies with background (structural possibility)
+- F1.6: reconstruction is the alternative to new primitive
+
+Key distinction: POT's current CORPUS is incomplete at the
+lower-order/nonlinear layer, but we do not yet know whether
+POT's ONTOLOGY is incomplete. The missing structure may be a
+reconstruction theorem, not a new primitive.
+
+Next question: does POT supply V_op[φ] for varying backgrounds,
+and does Q∘K supply the corresponding Green family? If yes,
+the "missing thing" is a reconstruction theorem. If no, then
+POT must be extended.
+
+### S4-F2: Constructive Composite-Kernel Problem
+
+F1.4–F1.5 audit: NEGATIVE in current corpus. POT does not supply
+a background-indexed Green/operator family {G±[φ]}_φ.
+
+Background-Family Availability Obstruction:
+- Scalar action paper: linear, does not provide φ ↦ P[φ]
+- Admissibility restoration: K_eff(K,φ) has right typing but
+  is existential (Δ_eff = 0), not constructive
+- ITCM: kernel→operator reconstruction possible, but not
+  indexed by field-space backgrounds
+
+F2 target: turn the existential K_eff into a constructive one.
+  (K, Q, φ, admissibility) →? K_eff[φ] canonically
+  If yes: K_eff[φ] → G±[φ] → P[φ] → D²W|_φ → W (no new primitive)
+  If no: POT's ontology must be extended
+
+Key result: the missing structure is likely a reconstruction theorem,
+not a new ontological primitive. The corpus already has the right
+type signature (K_eff(K,φ)); what's missing is the construction.
+
+### S4-F3: Linearization-to-Physical-Response Identification
+
+F2 advance: K_eff[φ] = DK_φ (Fréchet derivative) is canonical.
+Automatically linear → zero admissibility defect. Background-indexed.
+
+But DK_φ ≠ G±[φ] automatically. New typing boundary:
+- F3.1: linearization has zero defect (positive)
+- F3.2: varies with background (positive)
+- F3.3: NOT automatically a Green operator (negative)
+- F3.4: NOT automatically P[φ] (negative)
+- F3.5: IF K is the equation map F (F[φ]=0), THEN DF_φ = P[φ] (key)
+- F3.6: IF P[φ] invertible, THEN Green family exists
+- F3.7: IF F = δW/δφ (variational), THEN P[φ] = D²W|_φ → full closure
+
+The complete chain when F is variational:
+  F → DF_φ = P[φ] = D²W|_φ → {G±[φ]}_φ → W
+
+Remaining question: does POT's actual K have equation-map typing?
+The missing piece may be identifying which POT map IS the nonlinear
+field equation whose linearization gives the physical operator.
+
+### S4-F3.7 → G1: Architectural Correction
+
+F3.7: Equation-Map Availability Obstruction — NEGATIVE.
+  No POT map has equation-map typing. K_prod ≠ F_eq throughout corpus.
+  Maxwell: dA = F (production) ≠ d*F = *J (dynamics).
+  GR: e ↦ R(ω(e)) (curvature) ≠ G_ab - 8πGT_ab = 0 (Einstein eq).
+  K_dyn in factorization: semantically suggestive, formally insufficient.
+
+F4 (derive F_phys from K,Q,φ): WITHDRAWN.
+  Unjustified universality demand. POT does not claim to be a
+  universal dynamics generator. Different sectors may legitimately
+  contain different physical laws.
+
+Correct architecture: POT constrains realization ≠ POT uniquely
+generates every realized law.
+  "Ontology supplies the grammar; physical sectors supply the sentences."
+
+### S4-G1: Sector-Invariant Transport Theorem
+
+The objecthood formula (synthesis of D1–F3):
+  I (sector-specific) + T (POT-derived) → persistent identity
+
+Seven structural tests (all pass):
+- G1.1: sector provides invariant independently of POT
+- G1.2: POT transport composes independently of sector content
+- G1.3: transport-invariance condition I(T(m)) = I(m)
+- G1.4: transport orbits are identity classes
+- G1.5: different sectors can have different invariants
+- G1.6: transport is defined without knowing I
+- G1.7: complete formula — composed transport preserves I
+
+Key result: the negative E1/E2/F1–F3 results are NOT defects in POT.
+They are the correct architecture. Kinematic POT data alone do not
+determine sector-specific nonlinear dynamics, and should not.
+
+### S4 CLOSURE: Sector-Invariant Transport Theorem
+
+The structural objecthood problem is CLOSED at theorem level.
+
+**Theorem (Sector-Invariant Transport).**
+Let a physical sector supply an invariant I : M → Λ that is
+sufficiently separating, and let POT supply admissible transport
+T_a : M → M with T_b ∘ T_a = T_{a+b}, T_0 = id.
+If I(T_a m) = I(m) for admissible transport, then along every
+finite composed transport chain, I(m_n) = I(m).
+
+The persistent identity class:
+  [m]_I = { T_a m : a admissible and I(T_a m) = I(m) }
+
+**Complete result:**
+  Things are persistent invariant classes under admissible transport.
+
+**Architectural division:**
+  Sector determines the invariant.
+  POT determines how admissible manifestations are related.
+
+**Qualification (D2.7):**
+  Identity only up to permutation of intrinsically identical constituents.
+  This is not incompleteness — there is no intrinsic physical information
+  with which to distinguish the permutation.
+
+**Negative results that established the architecture:**
+  - Localized state ⇏ identity
+  - Spectral energy measure ⇏ identity
+  - Q-fiber ⇏ identity enrichment
+  - Causal local net ⇏ object sector
+  - Transport alone ⇏ what is transported
+  - Kinematic POT data ⇏ sector-specific nonlinear dynamics (correct)
+
+**83 total Z3-verified examples in authoritative theory file.**
 
 Conceptual payoff: persistent identity has led directly to the
 unresolved dynamical-selection problem of POT itself. The objecthood

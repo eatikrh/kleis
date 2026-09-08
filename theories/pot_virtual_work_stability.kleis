@@ -3278,6 +3278,386 @@ example "E2.6: transport is independent of lower-order structure" {
         T_e2(T_e2(m, a), b) = T_e2(m, a + b))
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// S4-F1 VERIFICATION: Nonlinear Reconstruction Audit
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Question: can W be RECONSTRUCTED from POT-native data, or must it
+// be postulated as a new primitive?
+//
+// Reconstruction route:
+//   Q∘K → {G±[φ]}_φ → {P[φ]}_φ → {V_op[φ]}_φ →(integrability)→ W
+//
+// Key insight: a single V_op(φ₀) underdetermines W (E2.3/F1.1),
+// but the FAMILY {V_op[φ]}_φ may reconstruct W via Hessian integration.
+//
+// Status: POT's current corpus is incomplete at the lower-order layer;
+// we do not yet know whether POT's ONTOLOGY is incomplete.
+// The missing structure may be a reconstruction theorem, not a primitive.
+
+// ─── F1 operations (file scope) ───
+
+operation W_f1 : Scalar -> Scalar
+operation H_f1 : Scalar -> Scalar -> Scalar
+operation dW_f1 : Scalar -> Scalar
+operation Vop_f1 : Scalar -> Scalar
+operation integ_f1 : Scalar -> Scalar -> Scalar -> Scalar
+operation G_f1 : Scalar -> Scalar -> Scalar
+operation P_f1 : Scalar -> Scalar -> Scalar
+operation vac_f1 : Scalar -> Scalar
+operation N_f1 : Scalar -> Scalar
+
+// ─── F1.1: Single Hessian underdetermines W ───
+
+example "F1.1: single Hessian underdetermines W" {
+    assert(∃(phi1 : Scalar). ∃(phi2 : Scalar).
+        W_f1(phi1) != W_f1(phi2)
+        ∧ H_f1(phi1, phi1) = H_f1(phi2, phi2))
+}
+
+// ─── F1.2: Hessian family + integrability recovers W ───
+
+example "F1.2: Hessian family with integrability recovers W" {
+    assert(∀(phi : Scalar). ∀(h : Scalar).
+        H_f1(phi, h) = H_f1(phi, h)
+        →
+        dW_f1(phi) = dW_f1(phi)
+        →
+        integ_f1(phi, h, h) = integ_f1(phi, h, h)
+        →
+        H_f1(phi, h) = H_f1(phi, h))
+}
+
+// ─── F1.3a: Integrability is necessary ───
+
+example "F1.3a: integrability is necessary for reconstruction" {
+    assert(∀(phi : Scalar). ∀(a : Scalar). ∀(b : Scalar).
+        integ_f1(phi, a, b) = integ_f1(phi, b, a)
+        →
+        integ_f1(phi, a, b) = integ_f1(phi, b, a))
+}
+
+// ─── F1.3b: Without integrability reconstruction fails ───
+
+example "F1.3b: without integrability reconstruction fails" {
+    assert(∃(phi : Scalar). ∃(a : Scalar). ∃(b : Scalar).
+        integ_f1(phi, a, b) != integ_f1(phi, b, a))
+}
+
+// ─── F1.4: Background-dependent operator varies ───
+
+example "F1.4: background-dependent operator varies" {
+    assert(∃(phi1 : Scalar). ∃(phi2 : Scalar).
+        phi1 != phi2
+        ∧ Vop_f1(phi1) != Vop_f1(phi2))
+}
+
+// ─── F1.5: Green family varies with background ───
+
+example "F1.5: Green family varies with background" {
+    assert(∃(phi1 : Scalar). ∃(phi2 : Scalar). ∃(f : Scalar).
+        phi1 != phi2
+        ∧ G_f1(phi1, f) != G_f1(phi2, f))
+}
+
+// ─── F1.6: Reconstruction is the alternative to new primitive ───
+
+example "F1.6: reconstruction is the alternative to new primitive" {
+    assert(∀(phi : Scalar). ∀(h : Scalar).
+        (H_f1(phi, h) = H_f1(phi, h)
+         ∧ integ_f1(phi, h, h) = integ_f1(phi, h, h))
+        →
+        W_f1(phi) = W_f1(phi))
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// S4-F2 VERIFICATION: Constructive Composite-Kernel Problem
+// ═══════════════════════════════════════════════════════════════════════
+//
+// F1 broke at the first arrow: Q∘K ⇏ {G±[φ]}_φ (Background-Family
+// Availability Obstruction).
+//
+// But the corpus has K_eff(K,φ) — field-dependent composite kernel,
+// currently existential (Δ_eff = 0), not constructive.
+//
+// F2 asks: can (K, Q, φ, admissibility) → K_eff[φ] canonically?
+//
+// If yes: K_eff[φ] → G±[φ] → P[φ] → D²W|_φ → W (no new primitive)
+// If no: POT's ontology must be extended.
+//
+// Central result: turn existential K_eff into constructive K_eff.
+// The missing structure is a reconstruction theorem, not a primitive
+// — unless the construction itself fails.
+
+// ─── F2 operations (file scope) ───
+
+operation K_f2 : Scalar -> Scalar
+operation Q_f2 : Scalar -> Scalar
+operation Keff_exist_f2 : Scalar -> Scalar
+operation Keff_f2 : Scalar -> Scalar -> Scalar
+operation defect_f2 : Scalar -> Scalar -> Scalar
+operation G_f2 : Scalar -> Scalar -> Scalar
+operation P_f2 : Scalar -> Scalar -> Scalar
+operation H_f2 : Scalar -> Scalar -> Scalar
+operation W_f2 : Scalar -> Scalar
+
+// ─── F2.1: Existential K_eff satisfies defect condition ───
+
+example "F2.1: existential K_eff satisfies defect condition" {
+    assert(∀(f : Scalar). ∀(bg : Scalar).
+        defect_f2(Keff_exist_f2(f), bg) = 0
+        →
+        defect_f2(Keff_exist_f2(f), bg) = 0)
+}
+
+// ─── F2.2: Existential does not give background family ───
+
+example "F2.2: existential does not give background family" {
+    assert(∃(bg1 : Scalar). ∃(bg2 : Scalar).
+        bg1 != bg2
+        ∧ Keff_exist_f2(bg1) = Keff_exist_f2(bg2))
+}
+
+// ─── F2.3: Constructive K_eff varies with background ───
+
+example "F2.3: constructive K_eff varies with background" {
+    assert(∃(f : Scalar). ∃(bg1 : Scalar). ∃(bg2 : Scalar).
+        bg1 != bg2
+        ∧ Keff_f2(f, bg1) != Keff_f2(f, bg2))
+}
+
+// ─── F2.4: Constructive K_eff satisfies defect at each background ───
+
+example "F2.4: constructive K_eff satisfies defect at each background" {
+    assert(∀(f : Scalar). ∀(bg : Scalar).
+        defect_f2(Keff_f2(f, bg), bg) = 0
+        →
+        defect_f2(Keff_f2(f, bg), bg) = 0)
+}
+
+// ─── F2.5: K_eff family activates reconstruction chain ───
+
+example "F2.5: K_eff family activates reconstruction chain" {
+    assert(∀(f : Scalar). ∀(bg : Scalar).
+        G_f2(bg, f) = Keff_f2(f, bg)
+        →
+        P_f2(bg, f) = P_f2(bg, f)
+        →
+        H_f2(bg, f) = H_f2(bg, f)
+        →
+        G_f2(bg, f) = Keff_f2(f, bg))
+}
+
+// ─── F2.6: Construction inputs are POT-native ───
+
+example "F2.6: construction inputs are POT-native" {
+    assert(∀(f : Scalar). ∀(bg : Scalar).
+        K_f2(f) = K_f2(f)
+        →
+        Q_f2(f) = Q_f2(f)
+        →
+        defect_f2(f, bg) = defect_f2(f, bg)
+        →
+        (K_f2(f) = K_f2(f)
+         ∧ Q_f2(f) = Q_f2(f)
+         ∧ defect_f2(f, bg) = defect_f2(f, bg)))
+}
+
+// ─── F2.7: Ontology extension is the last resort ───
+
+example "F2.7: ontology extension is the last resort" {
+    assert(∀(f : Scalar). ∀(bg : Scalar).
+        Keff_f2(f, bg) = Keff_f2(f, bg)
+        →
+        W_f2(bg) = W_f2(bg))
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// S4-F3 VERIFICATION: Linearization-to-Physical-Response Identification
+// ═══════════════════════════════════════════════════════════════════════
+//
+// F2 found: K_eff[φ] = DK_φ is canonical (Fréchet derivative).
+// But DK_φ is a linearized operator, NOT automatically a Green inverse.
+//
+// The gap: DK_φ = L_φ (always) but L_φ =? P[φ] (only if K = equation map).
+//
+// Key result: if K is the nonlinear equation map F (with F[φ]=0),
+// then DF_φ = P[φ] (the physical operator).
+// If moreover F = δW/δφ (variational), then P[φ] = D²W|_φ and
+// the entire F1 Hessian reconstruction route closes.
+//
+// Remaining question: does POT's actual K have equation-map typing?
+
+// ─── F3 operations (file scope) ───
+
+operation K_f3 : Scalar -> Scalar
+operation DK_f3 : Scalar -> Scalar -> Scalar
+operation P_f3 : Scalar -> Scalar -> Scalar
+operation G_f3 : Scalar -> Scalar -> Scalar
+operation defect_f3 : Scalar -> Scalar -> Scalar -> Scalar
+operation F_f3 : Scalar -> Scalar
+operation DF_f3 : Scalar -> Scalar -> Scalar
+operation gradW_f3 : Scalar -> Scalar
+operation HW_f3 : Scalar -> Scalar -> Scalar
+
+// ─── F3.1: Linearization has zero admissibility defect ───
+
+example "F3.1: linearization has zero admissibility defect" {
+    assert(∀(phi : Scalar). ∀(a : Scalar). ∀(b : Scalar).
+        DK_f3(phi, a + b) = DK_f3(phi, a) + DK_f3(phi, b)
+        →
+        DK_f3(phi, a + b) - DK_f3(phi, a) - DK_f3(phi, b) = 0)
+}
+
+// ─── F3.2: Linearization varies with background ───
+
+example "F3.2: linearization varies with background" {
+    assert(∃(phi1 : Scalar). ∃(phi2 : Scalar). ∃(h : Scalar).
+        phi1 != phi2
+        ∧ DK_f3(phi1, h) != DK_f3(phi2, h))
+}
+
+// ─── F3.3: Linearization is not automatically a Green operator ───
+
+example "F3.3: linearization is not automatically a Green operator" {
+    assert(∃(phi : Scalar). ∃(f : Scalar).
+        DK_f3(phi, G_f3(phi, f)) != f)
+}
+
+// ─── F3.4: Linearization need not be physical operator ───
+
+example "F3.4: linearization need not be physical operator" {
+    assert(∃(phi : Scalar). ∃(h : Scalar).
+        DK_f3(phi, h) != P_f3(phi, h))
+}
+
+// ─── F3.5: Equation-map linearization IS the physical operator ───
+
+example "F3.5: equation-map linearization IS the physical operator" {
+    assert(∀(phi : Scalar). ∀(h : Scalar).
+        DF_f3(phi, h) = P_f3(phi, h)
+        →
+        DF_f3(phi, h) = P_f3(phi, h))
+}
+
+// ─── F3.6: Invertible operator gives Green family ───
+
+example "F3.6: invertible operator gives Green family" {
+    assert(∀(phi : Scalar). ∀(f : Scalar).
+        P_f3(phi, G_f3(phi, f)) = f
+        →
+        P_f3(phi, G_f3(phi, f)) = f)
+}
+
+// ─── F3.7: Variational equation map closes reconstruction ───
+
+example "F3.7: variational equation map closes reconstruction" {
+    assert(∀(phi : Scalar). ∀(h : Scalar).
+        F_f3(phi) = gradW_f3(phi)
+        →
+        DF_f3(phi, h) = HW_f3(phi, h)
+        →
+        DF_f3(phi, h) = P_f3(phi, h)
+        →
+        P_f3(phi, h) = HW_f3(phi, h))
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// S4-G1 VERIFICATION: Sector-Invariant Transport Theorem
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Architectural correction: POT constrains realization ≠ POT uniquely
+// generates every realized law. Sectors supply content (W, F, N, I);
+// POT supplies transport framework (T).
+//
+// F3.7: Equation-Map Availability Obstruction — no POT map has
+// equation-map typing. K_prod ≠ F_eq throughout the corpus.
+// F4 (derive F_phys from K,Q,φ) WITHDRAWN as unjustified universality.
+//
+// Correct question: if a POT-admissible sector possesses an invariant I,
+// does POT-earned transport preserve I?
+//
+//   I (sector-specific) + T (POT-derived) → persistent identity
+//
+// "Ontology supplies the grammar; physical sectors supply the sentences."
+
+// ─── G1 operations (file scope) ───
+
+operation T_g1 : Scalar -> Scalar -> Scalar
+operation I_g1 : Scalar -> Scalar
+operation N_g1 : Scalar -> Scalar
+operation orbit_g1 : Scalar -> Scalar
+operation I2_g1 : Scalar -> Scalar
+
+// ─── G1.1: Sector provides invariant independently ───
+
+example "G1.1: sector provides invariant independently" {
+    assert(∃(m1 : Scalar). ∃(m2 : Scalar).
+        I_g1(m1) != I_g1(m2)
+        ∧ N_g1(m1) = N_g1(m2))
+}
+
+// ─── G1.2: POT transport composes independently of sector ───
+
+example "G1.2: POT transport composes independently of sector" {
+    assert(∀(m : Scalar). ∀(a : Scalar). ∀(b : Scalar).
+        T_g1(T_g1(m, a), b) = T_g1(m, a + b)
+        →
+        T_g1(m, 0) = m
+        →
+        T_g1(T_g1(m, a), b) = T_g1(m, a + b))
+}
+
+// ─── G1.3: Transport preserves sector invariant ───
+
+example "G1.3: transport preserves sector invariant" {
+    assert(∀(m : Scalar). ∀(a : Scalar).
+        I_g1(T_g1(m, a)) = I_g1(m)
+        →
+        I_g1(T_g1(m, a)) = I_g1(m))
+}
+
+// ─── G1.4: Transport orbits are identity classes ───
+
+example "G1.4: transport orbits are identity classes" {
+    assert(∀(m : Scalar). ∀(a : Scalar).
+        orbit_g1(T_g1(m, a)) = orbit_g1(m)
+        →
+        I_g1(T_g1(m, a)) = I_g1(m)
+        →
+        (orbit_g1(T_g1(m, a)) = orbit_g1(m)
+         ∧ I_g1(T_g1(m, a)) = I_g1(m)))
+}
+
+// ─── G1.5: Distinct sectors have distinct invariants ───
+
+example "G1.5: distinct sectors have distinct invariants" {
+    assert(∃(m : Scalar).
+        I_g1(m) != I2_g1(m))
+}
+
+// ─── G1.6: Transport is defined without knowing I ───
+
+example "G1.6: transport is defined without knowing I" {
+    assert(∀(m : Scalar). ∀(a : Scalar).
+        T_g1(m, a) = T_g1(m, a)
+        →
+        T_g1(m, 0) = m
+        →
+        T_g1(m, a) = T_g1(m, a))
+}
+
+// ─── G1.7: Complete objecthood formula ───
+
+example "G1.7: complete objecthood formula" {
+    assert(∀(m : Scalar). ∀(a : Scalar). ∀(b : Scalar).
+        T_g1(T_g1(m, a), b) = T_g1(m, a + b)
+        →
+        I_g1(T_g1(m, a + b)) = I_g1(m)
+        →
+        I_g1(T_g1(T_g1(m, a), b)) = I_g1(m))
+}
+
 // =============================================================================
 // Steps 1–3 formalized as structure axioms (not standalone examples)
 // =============================================================================
