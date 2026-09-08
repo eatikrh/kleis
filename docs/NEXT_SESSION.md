@@ -1,8 +1,765 @@
 # Next Session
 
-## SESSION STATUS (2026-09-06) — ALL-ORDERS TRIVIALITY PROVED
+## SESSION STATUS (2026-09-08) — S4-C CONSTRUCTIVE PHASE REACHED
 
-### Headline result
+### APOT Closure (2026-09-07)
+
+**11/11 examples pass** in `theories/pot_virtual_work_stability.kleis`.
+All 7 APOT results Z3-verified via local-premise architecture:
+
+| Theorem | Content | Dependencies |
+|---------|---------|-------------|
+| APOT-1a | quotient descent (left) | B7, B8, B2 |
+| APOT-1b | quotient descent (right) | B7, B11, B1, B9, B10 |
+| APOT-2 | antisymmetry of ω | B7, B3 |
+| APOT-3 | global symplectic nondegeneracy | B7, B3(add), B5-S, B4 |
+| APOT-L1 | ω left-additivity | B7, B8 |
+| APOT-4 | regional isotony | R1 |
+| APOT-5 | causal independence | B7, B6, R2 |
+
+Epistemic decomposition: POT-derived P + imported Green-hyperbolic
+facts (Layer B) + Kleis/Z3-verified causal-net consequences (Layer C).
+
+**Solver architecture improvements (Pattern 3, verified empirically):**
+- Operations at file scope; `GreenHyperbolicData(Dummy)` parameterized
+  so axioms never auto-load (non-param structures ALWAYS auto-load;
+  param structures NEVER auto-load — no selective mechanism exists).
+- Each APOT example carries exactly its dependency cone as local premises.
+- B5 Skolemized to B5-S (nested-∀ → Skolem witness for e-matching).
+- B3 restated in additive form for APOT-3 (native Real arithmetic).
+- Pre-fix: 278K instances, 37s timeout, 1 failure.
+- Post-fix: 11 total instances for APOT-3, 1.5s total, 11/11 pass.
+- Kleis patterns skill updated with empirical structure loading rules.
+
+### S4-A1: Scalar Objecthood Obstruction (named result, 2026-09-07)
+
+**(P, E, σ, {V(O)}) ≠> persistent object sector.**
+
+The canonically derived causal local net determines local observable
+relations but does not determine a nontrivial localized and
+transportable sector capable of carrying persistent object identity.
+
+The structure that suffices to define what can causally affect what
+does not, by itself, suffice to define what counts as the same thing
+through change.
+
+Obstruction sequence (six consecutive failures):
+  field value → spectral content → Q-quotient → fiber algebra
+  → causal localization → **still no persistent object**.
+
+A genuine identity carrier must supply: localization + equivalence
+across localization (transport) + composition + dynamical persistence.
+The scalar net gives only the first.
+
+### Next: S4-B — Identity-Generating Structure Audit
+
+Question: which additional POT-derived structures, if any, supply
+the missing relation that identifies distinct localized manifestations
+as instances of one persistent class?
+
+Candidate sources (each tested against the same criterion):
+  - Q/projection structure → fiber/quotient relations
+  - K structure → kernel-induced sectors
+  - Internal transporter → charge/holonomy classes
+  - Topology → global relational classes
+  - Nonlinearity → stable coherent/bound structures
+
+**S4-B2: Q/fiber → net — CLOSED NEGATIVE at B1 (typing).**
+Projection-to-Net Typing Obstruction: all Q's in corpus act on spaces
+distinct from V = C∞_c/PC∞_c. No descent theorem bridges Q-fibers
+to endomorphisms or gradings of the scalar causal net.
+
+**S4-B3: Kernel equivariance → net identity (CURRENT).**
+The kernel side is typologically adjacent (K acts on C∞_c(M, S⊗W)).
+Kernel equivariance theorem (pot_kernel_gauge_geometry) forces the
+covariance law M'(x,y) = U(x)M(x,y)U(y)⁻¹ — a transport-covariance
+candidate. But the covariance LAW is earned, not a canonical M.
+And descent to the enriched quotient V_E = C∞_c(M,E)/P_E C∞_c(M,E)
+is not yet proved.
+
+**S4-B3a: Green-Intertwining Descent — KLEIS-VERIFIED (14/14).**
+Three conditional theorems verified by Z3:
+  B3a-1: G'U = UG + Green inversions ⟹ P'U = UP
+  B3a-2: P'U = UP + U-additivity ⟹ quotient descent [f] ↦ [Uf]
+  B3b:   ⟨Uf,Uh⟩ = ⟨f,h⟩ + E'U = UE ⟹ σ-preservation
+
+**Kernel-Green Identification Obstruction (named result).**
+The corpus does NOT identify bare kernel K with Green operator G±.
+Riesz-coherence paper: G± assembled from Riesz/Hadamard data.
+Non-Abelian discussion: K = G±_B is a "possible realization," not
+a derived identity. K-LOC alone does not supply G'± U = U G±.
+
+**Pairing-Preservation Obstruction (named result).**
+Kernel equivariance transports the quotient structure but does not
+select the subgroup preserving the symplectic pairing. U†hU = h
+is additional structure unless derived from G_Q.
+
+The SINGLE MISSING ARROW:
+  equivariant Riesz/Hadamard construction ⟹? equivariant G±.
+i.e., is the Hadamard parametrix construction functorial under
+bundle transformation? If yes, the verified descent chain fires.
+
+**S4-B3c: Zeroth-Order Transport Obstruction — KLEIS-VERIFIED (18/18).**
+Four additional conditional theorems verified:
+  B3c-0: P'U = UP + Green inversions ⟹ G'U = UG (REVERSAL!)
+  B3c-1: connection law ⟹ D'U = UD
+  B3c-2: D-cov + V-cov ⟹ P'U = UP (but V-cov is a PREMISE)
+  B3c-3: V-cov independent of D-cov (Z3 countermodel: ∃f. D'f=Df ∧ V'f≠Vf)
+Named result: Zeroth-Order Transport Obstruction.
+
+**S4-B3d: Lower-Order Source Audit — CLOSED.**
+Named result: Lower-Order Source Obstruction.
+No presently earned upstream POT structure determines V.
+Characteristic/projection geometry fixes principal/kinetic structure;
+zeroth-order term remains additional lower-order physics.
+
+POSITIVE LOOPHOLE: Hadamard data can IDENTIFY V.
+  Action paper: G± → {V_k} → P, and V_0, V_1 recover full P.
+  BUT: standard construction is P → {V_k} → P (circular).
+  Non-circular possibility: K_physical → singularity data → V.
+
+**S4-B3e: Hadamard-Data Availability — CLOSED NEGATIVE.**
+Named result: Hadamard-Data Availability Obstruction.
+K_E^earned (free Riesz kernel + fiber transport) ≠> {V_0,V_1}_E.
+The Hadamard coefficients V_k are recursively determined BY P;
+using them to recover V is circular. The free R_α W kernel is
+too poor to carry the missing lower-order physics.
+
+**S4-B3f: Physical-Kernel Availability — CLOSED NEGATIVE.**
+Named result: Physical-Kernel Availability Obstruction.
+Full corpus audit (15 papers, kleis.io/papers):
+  K_dyn: placeholder (never constructed)
+  K_eff: abstract defect condition (requires dynamical choices)
+  K_QFT: ITCM composite (needs w_YM for YM)
+  Q∘K: classifies observability, nowhere recovers P or V
+  K(β)=e^{-βH}: encodes H (Ising only, stat-mech)
+  Action paper: ℰ(G±)=P, but U only constrained real, not determined
+  Operator constraints note: "constrains form, not content"
+Compressed: K_E^free ≠> V, Q∘K ≠> V, ℰ(G±)=P only after G± supplied.
+
+SURVIVING ESCAPE ROUTE (Riesz coherence §9, open question):
+  A(Q∘K) →? G±_phys → P_E → V
+  "Which Green operators are permitted by admissibility on Q∘K?"
+  This is the ONLY live route. Stated as open problem, not earned.
+
+Live chain:
+  A(Q∘K) →? G±_phys → P_E → V → P-cov → G-cov → transport identity
+
+### S4-C: Constructive Phase — Admissibility-Constrained Dynamics
+
+The B3 availability sequence is closed (four independent negatives:
+B3c-3, B3d, B3e, B3f). The objecthood problem has reduced to the
+dynamical-selection problem of POT itself.
+
+**S4-C1: Admissibility-Constrained Green Selection (ACTIVE).**
+
+Question: What intrinsic condition A on Q∘K, stated without importing
+representation-specific physical vocabulary, restricts the admissible
+causal Green operators G±?
+
+Deliberately weaker target: distinguish operators sharing principal
+geometry/connection but differing in zeroth-order V:
+  P₁ = □_∇ + V₁,  P₂ = □_∇ + V₂.
+
+Smallest useful theorem:
+  V₁ ≠ V₂ → at most one of Q∘G±_{P₁}, Q∘G±_{P₂} satisfies A.
+
+C1 ACCEPTANCE CRITERION:
+  A(Q∘K) must be SENSITIVE to zeroth-order operator data.
+  If A is insensitive to V → V + ΔV, reject immediately.
+
+Workflow:
+  1. Candidate admissibility condition A
+  2. Typing on Q∘G±
+  3. Test sensitivity to V
+  4. Test covariance / representation independence
+  5. Only then attempt Green selection
+
+**C1 harness: 5 structural tests verified (C1-reject-1/2, sensitive-1,
+insufficient-1, gates).**
+
+**Candidate A₁: Projection-stability via resolvent identity — BLOCKED AT C1.1.**
+  A₁: Q G±_{V+ΔV} = Q G±_V for "Q-null" deformations ΔV.
+  Resolvent form: Q ∘ G_{V+ΔV} ∘ ΔV ∘ G_V = 0.
+  Algebraic skeleton verified (4 examples).
+  But requires independently typed null class N_V ⊆ Γ(End E).
+  Null-Class Availability Obstruction (named result):
+    ker(K): wrong domain (TheorySpec, not Γ(End E))
+    G_Q: classifies invisible transformations, not ΔV deformations;
+         central ΔV = λI commutes with G_Q but changes response (Z3-verified)
+    Admissibility: measures linearity; both G±_{V₁}, G±_{V₂} linear;
+         defect = 0 for both — V-blind (Z3-verified)
+  A₁ itself is not mathematically bad; its required primitive N_V
+  is not presently earned.
+
+**A₂ (direct selection on response family): SUSPENDED.**
+  Valid abstract route, but C1 typing obstructions suggest a
+  more productive strategy.
+
+### S4-D: Positive-Control Calibration (NEXT)
+
+**Strategic pivot**: the free linear real scalar is almost the worst
+possible sector for objecthood (contractible target ℝ, linear dynamics,
+no winding/topological sectors, no nonlinear coherent structures).
+
+Known physics has theories with unquestionable persistent objects.
+Use them as calibration targets:
+
+  Theory              | Candidate "thing"    | Persistence carrier
+  --------------------|----------------------|-----------------------------
+  Free Maxwell        | EM wave packet       | probably nothing canonical
+  Maxwell + matter    | charged particle     | conserved current + worldline
+  Soliton theory      | kink/vortex/monopole | topological sector + transport
+
+Hypothesis: PERSISTENT OBJECTHOOD REQUIRES A CONSERVED/TRANSPORTED
+CLASS, NOT MERELY A LOCALIZED STATE.
+
+What the scalar sector taught us (not wasted):
+  causality + localization + linear dynamics + symplectic structure
+  ≠> objects. Boundary Kleis-verified (29 examples).
+
+First target: topological soliton (kink).
+  Cleanest answer to "what makes this the same thing after it moves?"
+  No quantum theory required. Topological charge N is the invariant.
+Second target: Maxwell + conserved current.
+  Conserved charge Q_Σ as persistence carrier.
+
+Question for each: which of these structures can POT reproduce
+without importing the object label?
+
+### S4-D1/D2: Positive-Control Calibration Results
+
+**D1 (kink topological persistence): 7 examples, all pass.**
+  D1.1–D1.5 positive: topology supplies persistent sector identity.
+  D1.6 positive (separation audit): sector ≠ individual identity.
+  First positive result in the objecthood program.
+
+**D2 (transported individual-class): 7 examples, all pass.**
+  D2.1–D2.4 (φ⁴ moduli): transport composes, preserves sector,
+    changes localization, connects history. Conditional individual
+    persistence on the one-kink manifold.
+  D2.5–D2.7 (sine-Gordon/IST): constituent invariant separates
+    within sector, persists under transport, and permutation
+    obstruction for identical objects.
+
+Emerging objecthood formula:
+  sector invariant + constituent-resolving invariant + transport morphisms
+  = persistent individual identity (up to permutation of identical objects).
+
+Individual identity is not a state label; it is an invariant
+carried along admissible transport.
+
+### S4-E1: POT Objecthood-Carrier Availability Audit
+
+Live-corpus audit of the four D-series ingredients against POT:
+
+| Carrier | POT status |
+|---------|-----------|
+| \(\mathcal{M}_{\rm vac}\) | ❌ not derived (V-gap prevents vacuum topology) |
+| \(N\) | ❌ holonomy/topology candidates exist, no persistent classifier |
+| \(I\) | ❌ no constituent-resolving persistent invariant |
+| \(T\) | ✅ kernel-equivariant transport earned |
+
+Key structural result: **transport alone cannot identify objects.**
+The V-gap does double duty — blocks BOTH dynamics AND objecthood.
+
+If V were earned, the two programs unify into one:
+  V → M_vac → N (sector identity)
+  V → P → G± → spectral I (constituent identity)
+  K → T (already earned)
+
+Current status: "morphisms without an earned object-label invariant."
+
+### S4-E2: Lower-Order Structure Typing Audit
+
+Critical correction: V_op (zeroth-order endomorphism) ≠ U (nonlinear potential).
+- V_op = U''(φ₀) = Hessian at background (linearized data)
+- M_vac = argmin U (global minimizers of full potential)
+- V_op ⇏ U ⇏ M_vac without inverse/reconstruction theorem
+
+The richer missing object is W (nonlinear constitutive structure):
+  W → V_op (via linearization, forward map exists)
+  W → M_vac → N (via global minimizers + topology)
+  V_op ⇏ W (inverse problem underdetermined: E2.3)
+  I requires additional structure beyond W (E2.5)
+  T remains independently POT-earned (E2.6)
+
+Sharpened diagnosis: POT lacks W, not merely V_op. The two programs
+converge on a missing nonlinear/lower-order constitutive structure
+upstream of both the fluctuation endomorphism and the vacuum topology.
+
+**55 total Z3-verified examples in authoritative theory file.**
+
+Conceptual payoff: persistent identity has led directly to the
+unresolved dynamical-selection problem of POT itself. The objecthood
+problem did not need a new ontology; it exposed exactly where the
+existing ontology stops determining physics.
+
+Road map (updated, post full corpus audit):
+  enriched fibers                    earned
+  → transport covariance law         earned
+  → K = G± identification           NEGATIVE (obstruction)
+  → connection law → D'U = UD       KLEIS-VERIFIED (B3c-1)
+  → D² covariance                   KLEIS-VERIFIED (B3c-2)
+  → V'U = UV (zeroth-order)         OBSTRUCTION (B3c-3)
+  → B3d: what determines V?         CLOSED (nothing earned does)
+  → B3e: K_E^free → Hadamard → V?   CLOSED NEGATIVE (circular)
+  → B3f: K_E^phys / Q∘K / ITCM?     CLOSED NEGATIVE (15-paper audit)
+  → SURVIVING: A(Q∘K) →? G±_phys    OPEN (Riesz coherence §9)
+  → P'U = UP                        KLEIS-VERIFIED conditional (B3c-2)
+  → G'U = UG                        KLEIS-VERIFIED (B3c-0, REVERSAL)
+  → quotient/local-net isomorphism   KLEIS-VERIFIED (B3a-1, B3a-2)
+  → pairing compatibility            KLEIS-VERIFIED conditional (B3b)
+  → symplectic transport
+  → sector/object test (B3–B7)
+
+Methodology: type first → availability second → construction only
+if earned.
+
+### Published
+
+**Riesz kinematical coherence paper** published to kleis.io:
+- `riesz_kinematical_coherence_paper.pdf` + 4 companion theory files
+- `pot_operator_constraints_note.pdf` updated with [Atik2026i] status changes
+- Both deployed to Cloudflare Pages (Production)
+
+### New research direction: Virtual Work and Stability in POT
+
+**Theory files:**
+- `theories/pot_virtual_work_stability.kleis` (framework + Step 1 result)
+- `theories/pot_tangent_space_step1.kleis` (Z3-verified structures)
+
+Key insight: POT's δS[φ;η]=0 is structurally analogous to the principle
+of virtual work δW=0. This provides a four-layer separation from
+mechanics of materials: admissibility → stationarity → constitutive → stability.
+
+**Central question:** Can POT define a stable observable structure without
+adding dynamics?
+
+**Steps 1–3 RESOLVED (scalar sector)**
+
+Step 1: ker(dQ) route CLOSED (Q ill-typed on field space).
+  Induced-constraint audit NEGATIVE (no field constraint beyond test space).
+  RESULT: T_{φ₀} A_POT = V_test for every φ₀ ∈ F_action.
+  Typing: φ₀ ∈ F_action = C∞(M,ℝ), η ∈ V_test = C∞_c(M,ℝ).
+  Physical solutions need NOT have compact support.
+
+Step 2: P = □_g - U is linear and φ-independent.
+  RESULT: L_{φ₀} = P (Jacobi operator = operator itself).
+  Base point drops out entirely.
+
+Step 3: L G± = P G± = I — ALGEBRAICALLY INHERITED.
+  Consequence of L = P + action paper's Green inversion.
+  Not a new theorem.
+
+Conceptual result (POT/variation mathematics finished through linearization):
+  POT constrains P → derives δS = 0 → variations unrestricted
+  → L_{φ₀} = P → all ALGEBRAIC properties transfer
+  → OPEN: functional-analytic properties (boundedness, stability)
+
+**Steps 3A–4A CLOSED (inherited functional analysis)**
+
+Step 3A CLOSED (Bär §3.3): smooth mapping properties.
+  G+ : C∞_c → C∞_spc,  G- : C∞_c → C∞_sfc
+  Extensions Ḡ± on past/future-compact classes (two-sided inverses).
+  Continuous in LF/Fréchet topologies. No new mathematics.
+
+Step 3B CLOSED (Bär–Tagne Wafo): finite-energy Sobolev completion.
+  FE^k_sc(M,t) = C⁰_sc(t(M), H^k(Σ_•)) ∩ C¹_sc(t(M), H^{k-1}(Σ_•))
+  E_k(u,t) = ||u|_{Σ_t}||²_{H^k} + ||∇_ν u|_{Σ_t}||²_{H^{k-1}}
+  Forcing: L²_loc,sc(t(M), H^{k-1}(Σ))
+  Thm 13: u ↦ (u|_Σ, ∇_ν u|_Σ, Pu) is TVS isomorphism.
+  Bridge: G+ f (smooth) = unique FE solution with zero past Cauchy data;
+  by uniqueness + density → continuous Sobolev extension.
+
+Step 4A CLOSED (Bär–TW Thm 8 + Cor 17): finite-slab energy estimate.
+  E_k(u,t₁) ≤ e^{C(t₁-t₀)} E_k(u,t₀) + ∫ e^{C(t₁-s)} ||Pu||²_{H^{k-1}} ds
+  For zero retarded data:
+    sup E_k(η,t)^{1/2} ≤ e^{CT/2} ||f||_{L²_t H^{k-1}_x}
+  Literature-native mapping (corrects provisional L¹→L∞):
+    G+ : L²_t H^{k-1}_x → C⁰_t H^k_x ∩ C¹_t H^{k-1}_x
+  Input-to-state: f ∈ L²_t H^{k-1} → (η,∇_ν η) ∈ L∞_t(H^k × H^{k-1})
+  Genuine finite-horizon input-to-state boundedness theorem.
+
+Inherited chain CLOSED:
+  POT → P → L=P → G± → FE^k_sc completion → energy bound
+
+**NEXT TARGET: Step 4B (Global Stability — Splits Three Ways)**
+
+Global stability is NOT one question. Homogeneous and forced stability
+are fundamentally different.
+
+**4B-H: RESOLVED — Spectral–Coercivity Classification Theorem**
+
+  Static splitting: P = □_g - U  →  ü + Au = 0, A = A† on H.
+  (A is Laplace-type + potential with lapse/measure structure;
+  NOT generically -Δ + U — that is flat/ultrastatic only.)
+
+  FOUR-CASE CLASSIFICATION by σ(A):
+
+    I.   inf σ(A) = μ² > 0       → coercive, uniformly bounded (||U||=1)
+    IIa. A ≥ 0, ker A ≠ 0       → exact zero-mode drift u(t) = u₀ + tv₀
+                                   → Step 5 quotient may restore coercivity
+    IIb. A ≥ 0, ker A = 0,      → gapless; sin(t√λ)/√λ → t as λ→0
+         inf σ(A) = 0              → no mode to quotient; needs decay/dispersion
+    III. inf σ(A) < 0            → exponential instability (e^{κt})
+
+  Flat witness: A_m = -Δ + m².  m² > 0 → I, m² = 0 → IIb, m² < 0 → III.
+  Recovers massive/massless/tachyonic as DERIVED trichotomy.
+
+  CAUTION: A = -Δ + m² is flat/ultrastatic only. On general static (M,g):
+    - U < 0 somewhere ⇏ inf σ(A) < 0 (kinetic term may compensate)
+    - U > 0 without uniform bound ⇏ spectral gap
+
+  LOWER-ORDER FREEDOM OBSTRUCTION (negative result):
+    POT kinematics ⇏ sign(inf σ(A)).
+    The action paper states characteristic geometry determines the principal
+    symbol but NOT the zeroth-order term U(x). It lists U=0, U=m², and
+    curvature-coupled alternatives as different theories with the same
+    POT-derived causal structure. Flat witness: A_m for m² ≷ 0 all share
+    the same principal symbol.
+    Therefore: current scalar POT cannot universally imply A ≥ 0 or A ≥ μ²I.
+    Stability is SECTOR-DEPENDENT:
+      POT → causal geometry + A=A† → U (sector physics) → σ(A) → class
+
+  4B-H is a CONDITIONAL classification theorem, not a universal stability
+  result. This is consistent with the permissiveness thesis.
+
+**4B-F: Forced input-output stability**
+  CRITICAL COUNTEREXAMPLE: even spectrally stable, positive-energy
+  conservative systems fail global L²-BIBO under resonant forcing.
+    Harmonic oscillator: f(t)=sin(ωt) → q(t) grows linearly.
+    ||output||_{L∞_t E} / ||f||_{L²_t} ~ √(T/2) → ∞.
+  Therefore: G+ : L²(ℝ_t; H^{k-1}) ↛ L∞(ℝ_t; E^k) globally.
+  The failure is NOT instability — it is resonant energy pumping.
+  Natural global estimate via Duhamel: L¹_t → L∞_t (not L²→L∞).
+
+**4B-D: Dispersive/damping improvements**
+  When does local energy decay improve L¹_t to L² or L^p?
+  Requires spectral/scattering analysis beyond abstract estimates.
+
+**THE OLD STABILITY HIERARCHY IS KILLED:**
+  "variational ⟹ spectral ⟹ BIBO" does NOT hold in general.
+  Harmonic oscillator: spectrum on imaginary axis ✓, δ²S > 0 ✓,
+  conserved energy ✓, but global BIBO fails ✗.
+  These are DIFFERENT AXES, not a linear chain.
+
+For POT objecthood, the right primitive is:
+  BOUNDED HOMOGENEOUS EVOLUTION OF IDENTIFYING PERTURBATIONS
+  (forced robustness is a separate question).
+
+Three-layer separation:
+  Layer 1 (POT): P=P†, G±, causal geometry — DERIVED
+  Layer 2 (PDE): G± : X → Y, energy estimate — INHERITED (Bär–TW)
+    X = L²_t H^{k-1}_x,  Y = C⁰_t H^k_x ∩ C¹_t H^{k-1}_x
+  Layer 3 (global stability — three axes):
+    3a. Homogeneous: sup ||U(t,s)|| < ∞
+    3b. Forced: L¹_t → L∞_t via Duhamel
+    3c. Dispersive: improvements from local energy decay
+
+**Step 5A/5B CLOSED (standard spectral theory):**
+
+  5A. Hilbert quotient: A = A† ≥ 0, N = ker A. H = N ⊕ N⊥.
+      H/N ≅ N⊥. A_phys = A|_{D(A) ∩ N⊥}.
+
+  5B. Quotient coercive ⟺ spectral gap:
+      ⟨Au,u⟩ ≥ μ²||u||² ∀u ⊥ ker A  ⟺  σ(A) ⊂ {0} ∪ [μ²,∞).
+      Quotienting does NOT create a gap — it reveals one.
+
+      Case IIa splits:
+        σ(A) = {0} ∪ [μ²,∞)  → quotient restores Case I
+        0 accumulation point  → inf σ(A_phys) = 0, collapses to IIb
+
+**Step 5C CLOSED (NEGATIVE — Scalar Gauge-Identification Obstruction):**
+
+  Current POT supplies no nontrivial scalar gauge action
+    G_gauge ↷ F_action = C∞(M,ℝ).
+  The expression T_{φ₀}(G_gauge · φ₀) is not an established scalar object.
+  ker A =? T_{φ₀}(G_gauge · φ₀) cannot be proved.
+  No scalar zero mode may be discarded as gauge from current theory.
+
+  RELATED STANDARD THEOREM:
+    If g_ε preserves action/source: P(g_ε φ₀)=J, then P ξ=0.
+    So T_{φ₀}(G_sym · φ₀) ⊆ ker P. But converse FALSE.
+
+  KEY DISTINCTION: symmetry ≠ gauge.
+    Scalar shift φ→φ+c may be a symmetry, but calling it gauge
+    requires POT to prove φ and φ+c observationally identical.
+    Translational zero mode: position is not gauge — one studies
+    ORBITAL stability instead.
+
+**NEXT TARGET: Step 5D — Identity and Persistence (4 sub-steps)**
+
+  PersistentClass.project was using Q on scalar fields — but Step 1
+  proved Q does not act on F_action. That smuggles in a missing map.
+  PersistentClass rewritten as candidate vocabulary only.
+
+  THREE DISTINCT RELATIONS (do not conflate):
+    gauge equivalence (φ,φ+c undetectable) ≠
+    symmetry relation (φ→φ(x-a) = different state) ≠
+    object-identity equivalence (same "kind" of object)
+
+  5D1. IDENTITY MAP — I_spec CLOSED (persistent, non-separating)
+       5D1a: ✓ j^μ(φ,φ)=0 → not identity map. E too coarse.
+       5D1b: ✓ I_spec = spectral energy measure μ_z(Δ).
+       5D1c: ✓ I_spec ∘ U_t = I_spec (spectral rotation).
+       5D1d: ✗ CLOSED NEGATIVELY. S¹ counterexample:
+             u₁ = cos x + cos 2x  vs  u₂ = cos x + sin 2x.
+             Same μ_z but z₂ ∉ O(2)·z₁.
+             Defect: loses eigenspace orientation + cross-sector phase.
+       5D1e: fibers too coarse for identity.
+       5D1f: relational-invariant ladder (I₁,I₂,I₃) noted.
+             Bispectrum (I₃) restores relative phase modulo
+             translations, BUT we have not earned translation
+             as identity relation. Don't promote prematurely.
+
+       Requirements for ANY candidate I:
+         Persistence, Nontriviality, Rep-independence,
+         Separation, Stability-compatibility, Composition-sensitivity.
+
+       LITERATURE SURVEY COMPLETED. Two programs:
+         INVARIANT ROUTE: G known → separating invariants
+           (invariant theory, bispectrum/Kakarala, scattering/Mallat,
+            orbital stability/GSS). All require G as input.
+         SECTOR ROUTE: G unknown → derive sectors first
+           (AQFT/DHR: observables → sectors → composition → G,
+            Koopman: state evolution → coherent structures,
+            Groupoids/stacks: when coarse quotient inadequate).
+         POT needs the SECTOR ROUTE.
+
+       DHR is the closest conceptual match:
+         observable algebra → inequivalent representations →
+         superselection sectors → composition/statistics →
+         tensor category → gauge group (DR reconstruction).
+       Compare POT: structure → ??? classes → composites → ??? G.
+       The group appears DOWNSTREAM in both.
+
+       5D-S1: OBSERVABLE-ALGEBRA AUDIT — COMPLETED.
+
+       RESULT: Observable-Algebra Obstruction theorem.
+
+       Q is not one object. Five distinct Q-like maps in corpus:
+         Abstract K-Q: FormalExpr → Observable (Level 0, set quotient)
+         Projection-gauge: V → O (Level 0+, fiber-preserving group)
+         Renormalization Bridge: Laurent V → V (Level 1, linear quotient)
+         Riesz S_α: C_α → End(V) (Level 1, module quotient)
+         Factorization: Q as kernel factor (Level 0, congruence untested)
+
+       Level 1 (linear/module quotient) EARNED.
+       Level 2+ (algebra/monoid quotient) BLOCKED.
+
+       EXPLICIT COUNTEREXAMPLE (Laurent multiplication):
+         f(ε) = ε⁻¹, g(ε) = ε.
+         Q(f) = 0 (f ~_Q 0), but Q(fg) = Q(1) = 1 ≠ 0.
+         ker Q is NOT an ideal under ordinary Laurent product.
+
+       Key negatives from full corpus audit:
+         - No "observable algebra" phrase anywhere
+         - ker Q never called ideal/Lie ideal/normal subgroup
+         - Factorization monoid congruence untested
+         - Projection-gauge quotient lattice explicitly OPEN
+         - Action paper does not use K-Q's Q at all
+
+       NAIVE QUOTIENT-ALGEBRA ROUTE TO DHR: BLOCKED.
+
+       5D-S2: FIBER-INVARIANT ALGEBRA — COMPLETED.
+
+       KEY ISOMORPHISM: O_Q ≅ Fun(X/~_Q, ℂ).
+       Every F ∈ O_Q factors uniquely through Q.
+
+       S2a: ✓ well-typed for any set map Q : X → O.
+       S2b: ✓ separates distinct Q-fibers (corrected).
+            Q(x)≠Q(y) ⟹ ∃F ∈ O_Q with F(x)≠F(y).
+       S2c: ✓ equivalence: T*O_Q ⊆ O_Q ⟺ ~_Q respected by T_t
+            (collapses exactly onto Step 5D2; no new dynamics).
+       S2d: ✗ representation theory = evaluation functionals
+            = quotient points back. No new sectors.
+       S2e: OPEN — localization/composition (→ S3).
+       S2f: ✗ O_Q ≅ Fun(X/~_Q, ℂ). Tautological rewriting.
+
+       FIBER-ALGEBRA NON-ENRICHMENT THEOREM:
+         Manufacturing a *-algebra from fibers is always possible
+         but adds no identity information beyond the quotient.
+
+       TWO SHORTCUTS KILLED:
+         S1: quotient algebra → blocked (congruence fails)
+         S2: invariant functions → tautological (no new info)
+
+       5D-S3: CAUSAL LOCALIZATION AUDIT — ACTIVE.
+
+       TWO ROUTES:
+
+       S3-Q: localization through projection Q — ALREADY NEGATIVE.
+         Projection-gauge paper: Q may be nonlocal. Fiberwise
+         locality (Qf)(x) = q_x(f(x)) is an ADDITIONAL HYPOTHESIS.
+         By derived-vs-postulated criterion: Q-locality not earned.
+
+       S3-PG: localization through P and causal propagator — PROMISING.
+         POT already has: P = □_g - U (self-adjoint), G±,
+         E = G⁺-G⁻ with supp(Ef) ⊆ J(supp f), E† = -E.
+
+         CONSTRUCTION (to be proved rigorously):
+           D(O) = C∞_c(O)
+           V = C∞_c(M) / P C∞_c(M)
+           V(O) = im( C∞_c(O) → V )
+           σ([f],[g]) = ∫ f · Eg · dvol_g  (presymplectic form)
+           O ↦ (V(O), σ) = local presymplectic net
+
+         ISOTONY: O₁⊆O₂ ⟹ V(O₁)⊆V(O₂). Inherited.
+         CAUSAL INDEPENDENCE: O₁⊥O₂ ⟹ σ=0. From supp E.
+
+         LOCAL POISSON ALGEBRA: A_cl(O) = Sym(V(O)), {·,·} from σ.
+         CCR/Weyl quantization = optional representation layer.
+
+       SCORECARD:
+         S3a: causal support from Riesz/Green              ✓
+         S3b_Q: Q-locality derived                         ✗
+         S3b_PG: regional presymplectic structure           PROMISING
+         S3c: isotony                                       appears inherited
+         S3d: causal independence                           appears inherited
+         S3e: CCR quantization                              optional layer
+
+       KEY INSIGHT: APOT emerges from P/G±/E causal propagator,
+       NOT from Q-fibers. This explains why S1 and S2 kept dying.
+       The algebra was in the CAUSAL PROPAGATOR all along.
+
+       S3-PG RESULT: Scalar Causal-Net Theorem (math derived).
+         Global symplecticity (not merely presymplectic):
+           σ([f],[g])=0 ∀g ⟹ Ef=0 ⟹ f∈im P ⟹ [f]=0.
+         Consistent with Step 5C (no scalar gauge degeneracy).
+         V(O) = localized linear observables on solution space.
+
+       EPISTEMIC LAYERING:
+         Layer A (POT-derived):    P = P†, P = □_g - U
+         Layer B (external PDE):   G±, E, ker E = im P, support
+         Layer C (Kleis-derived):  quotient well-def, symplecticity,
+                                   isotony, causal independence
+         Layer D (algebra net):    O ↦ A_cl(O) = Sym(V(O))
+
+       ScalarCausalNet STRUCTURE CREATED in pot_virtual_work_stability.kleis
+       with APOT-1 through APOT-6:
+         APOT-1: quotient well-definedness (both arguments)
+         APOT-2: antisymmetry (from E† = -E)
+         APOT-3: nondegeneracy / global symplecticity
+         APOT-4: isotony (test-function support inclusion)
+         APOT-5: causal independence (E support + disjointness)
+         APOT-6: Poisson locality (Leibniz extension; structural)
+
+       TYPING CORRECTION APPLIED:
+         E : TestFn → ScField  (NOT TestFn → TestFn)
+         ⟨·,·⟩ : TestFn × ScField → Scalar
+         This prevents the input/output-space collapse caught earlier.
+
+       EPISTEMICS CORRECTED:
+         APOT-1 through APOT-5 are NOT axioms — they must be
+         DERIVED from Layer B axioms. Currently stated as proof
+         sketches with derivation chains. When formalized as
+         example blocks, a passing kleis test means Z3 derived them.
+
+       MISSING LAYER B BRIDGES (now added):
+         - Bilinearity of pairing (B8)
+         - Linearity of E (B9)
+         - omega definition as ⟨f, Eg⟩ (B10)
+         - Containment transitivity (R1) — needed for APOT-4
+         - Causal-disjointness heredity (R2) — needed for APOT-5
+
+       DERIVATION CHAINS:
+         APOT-1: ω(f+Ph, g) = ⟨f+Ph,Eg⟩ = ⟨f,Eg⟩+⟨Ph,Eg⟩ = ω(f,g)
+                 (uses B2: ⟨Ph,Eg⟩ = 0 i.e. PE=0 via self-adjointness)
+         APOT-1b: ω(f, g+Pk) = ⟨f, E(g+Pk)⟩ = ⟨f,Eg⟩ (uses B3: EP=0)
+         APOT-2: ω(f,g) = ⟨f,Eg⟩ = -⟨g,Ef⟩ = -ω(g,f)  (B4: E†=-E)
+         APOT-3: ω(f,·)=0 ∀· → ⟨·,Ef⟩=0 ∀· → Ef=0 → [f]=0
+         APOT-4: supp f ⊆ O₁ ⊆ O₂ → supp f ⊆ O₂ (R1: transitivity)
+         APOT-5: O₁⊥O₂ + supp⊆ → supp f ⊥ supp g (R2) → ω=0 (B5)
+
+       NEXT: formalize APOT-1–5 as Kleis example blocks and run
+       kleis test. A PASSING TEST = Z3 DERIVED APOT FROM LAYER B.
+       Then freeze Scalar Causal-Net Theorem.
+       After that: do persistent identity sectors emerge?
+
+  ALGEBRAIC PROJECTED ONTOLOGY THEORY (APOT) — emerging target.
+
+       APOT STATUS: PROGRAMMATIC / UNPROVED.
+
+       The algebraic turn was NOT an initial philosophical assumption.
+       It was FORCED by successive failures:
+         stability math → "stable what?" → spectral identity fails
+         → invariant route needs G → quotient-algebra obstruction
+         → fiber-algebra non-enrichment → local relational structure
+
+       AQFT:     R ↦ A(R)  POSTULATED subject to axioms.
+       candidate APOT:
+         kernel geometry → causal localization → R ↦ A_POT(R)
+         TO BE DERIVED from POT structure.
+
+       DERIVED-vs-POSTULATED CRITERION:
+         "APOT" is earned ONLY if POT/Riesz kernel architecture
+         canonically induces R ↦ A_POT(R) satisfying isotony
+         and causal compatibility. If the net must be independently
+         assumed, APOT is only AQFT-like reformulation.
+
+       S3-SUCCESS: (K, Q, supp R_α, causal geometry) ⟹ {A_POT(R)}
+         with isotony + causal independence.
+         Then: POT → APOT is a derived development.
+
+       S3-FAILURE: regional algebra requires new independent axioms.
+         Then: APOT is inspirational analogy, not a theorem.
+
+  5D2. DYNAMICAL COMPATIBILITY (OPEN)
+       φ ~_id ψ ⟹ S_t φ ~_id S_t ψ
+       Required for evolution to descend to F/~_id.
+       Without this, "stability of identity class" is undefined.
+
+  5D3. GROUP REALIZATION (optional, not assumed)
+       If ~_id = orbit relation of isometric G_id:
+         d_{G_id}(φ,φ₀) = inf_g ||φ - g·φ₀||
+       Orbital stability in the GSS framework.
+       Group is INPUT structure, not automatic.
+
+  5D4. POT DERIVATION (OPEN — the "what is a body?" question)
+       Does current POT derive I, ~_id, or G_id?
+       Conserved pairing says SOMETHING persists.
+       It does NOT say which configurations = "same object."
+
+  THE IDENTITY-MAP PROBLEM:
+    Does current POT derive a map I : F_action → I whose fibers
+    are persistent-structure classes?
+
+  Current state:
+    Stability mathematics: CLOSED (Steps 1–5C).
+    "Stable WHAT?": OPEN (Step 5D).
+  This is exactly where the original "what is a body?" question
+  was hiding.
+
+**Attack sequence:**
+1. ~~Admissible tangent variations~~ ✅ T_{φ₀}A = V_test
+2. ~~Linearized (Jacobi) operator~~ ✅ L_{φ₀} = P
+3. ~~Green-response relation~~ ✅ algebraically inherited
+3A. ~~Smooth mapping properties~~ ✅ Bär §3.3
+3B. ~~Finite-energy completion~~ ✅ Bär–Tagne Wafo (FE^k_sc)
+4A. ~~Finite-slab energy estimate~~ ✅ Bär–TW Thm 8 + Cor 17
+4B-H. ~~Homogeneous stability~~ ✅ conditional spectral classification
+      + Lower-Order Freedom Obstruction (POT ⇏ sign inf σ(A))
+5A. ~~Hilbert quotient~~ ✅ H/ker A ≅ (ker A)⊥
+5B. ~~Quotient coercivity~~ ✅ ⟺ spectral gap
+5C. ~~Scalar gauge identification~~ ✅ NEGATIVE (no gauge action)
+5D. Identity and persistence ← NEXT TARGET (4 sub-steps)
+    5D1: identity map I, 5D2: dynamical compatibility,
+    5D3: group realization (optional), 5D4: POT derivation
+4B-F. Forced I/O stability (L¹_t → L∞_t via Duhamel)
+4B-D. Dispersive/damping improvements (addresses Case IIb)
+6. Prove persistence of observable invariants
+7. Test nonfactorizable coupled kernels
+
+State of play:
+  ✓ Steps 1–5C (entire inherited + negative-result chain CLOSED)
+  ✓ Old stability hierarchy REFUTED (counterexample)
+  ✓ POT stability: sector-dependent (Lower-Order Freedom Obstruction)
+  ✓ Scalar gauge quotient: unavailable (Gauge-Identification Obstruction)
+  ○ Step 5D — orbital stability / G_obs (the "what is a body?" question)
+  ○ Steps 4B-F/D, 6–7 — downstream
+
+### Previous session headline (preserved)
 
 **S_R[ D^n E_α ]_Δ = 0 for ALL n ≥ 1.**
 
