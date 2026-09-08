@@ -71,7 +71,7 @@ Spectral stability, variational stability, and bounded-response conditions are l
 
 The investigation proceeded through five phases:
 
-+ *Obstruction analysis* (S3--B3, C1): Systematic search for POT-native objecthood carriers. Causal localization, spectral measures, $Q$-fiber enrichment, Green covariance, and admissibility conditions were tested and found insufficient. Named obstructions: Causal-Net Theorem (localization $arrow.double.not$ identity), Lower-Order Source Obstruction ($V$-gap), Kernel--Green Identification Obstruction, Hadamard-Data Availability Obstruction, Physical-Kernel Availability Obstruction, Null-Class Availability Obstruction.
++ *Obstruction analysis* (S3--B3, C1): Systematic search for POT-native objecthood carriers. Causal localization, spectral measures, $Q$-fiber enrichment, Green covariance, and admissibility conditions were tested and found insufficient. The Scalar Causal-Net Theorem established the positive result (causal propagation induces the regional presymplectic net), while the Scalar Objecthood Obstruction established the negative (that net does not generate persistent objects). Named obstructions: Scalar Objecthood Obstruction (causal net $arrow.double.not$ identity), Lower-Order Source Obstruction ($V$-gap), Kernel--Green Identification Obstruction, Hadamard-Data Availability Obstruction, Physical-Kernel Availability Obstruction, Null-Class Availability Obstruction.
 
 + *Positive-control calibration* (D1--D2): Classical field theories with known persistent objects (topological solitons, integrable systems) were used to identify the mathematical carriers of identity. D1 established that topological charge gives persistent sector identity but not individual identity. D2 showed that individual identity requires a constituent-resolving invariant plus transport morphisms, with a natural permutation obstruction for identical objects.
 
@@ -89,7 +89,8 @@ define sec_obstructions = ArxivSection("Obstruction Ledger",
 "The following named obstructions were established during the investigation. Each represents a structural impossibility result, verified by Z3 countermodel or conditional proof.
 
 *S3 Obstructions (causal net / scalar sector):*
-- Causal-Net Theorem: causal localization, linear dynamics, and symplectic structure do not generate persistent objects (7 examples).
+- Scalar Causal-Net Theorem: causal propagation canonically induces the regional presymplectic/local observable net (positive, 7 examples).
+- Scalar Objecthood Obstruction: that causal local net, even with linear dynamics and symplectic structure, does not by itself generate a persistent object sector.
 - Enriched descent obstructions: $Q$-fiber restriction does not automatically produce identity-enriched localization (3 examples).
 - Green covariance obstruction: covariance condition $V' U = U V$ is not derivable from presently earned upstream structures (4 examples, including Z3 countermodel).
 
