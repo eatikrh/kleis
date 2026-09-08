@@ -425,6 +425,33 @@ The persistent identity class:
   - Transport alone ⇏ what is transported
   - Kinematic POT data ⇏ sector-specific nonlinear dynamics (correct)
 
+### Next Research Project: Lorentzian–Riesz Factorization
+
+Central question: when does a physical composite kernel factor through
+a Lorentzian–Riesz operator?
+
+  K_sector =? R^±_{α,E} ∘ A_sector
+
+This is the mathematical form of "play staged on causal stage."
+Does NOT require a global inverse of R. Requires:
+  1. Range characterization of im(R)
+  2. Right inverse / parametrix on the physical image
+  3. Distributional inverse where it exists
+
+Test ladder: scalar wave → Maxwell → QED (via ITCM) → Yang–Mills.
+Maxwell is the calibration (clean dynamics, no loops).
+QED via ITCM hypergeometric kernel is the first interacting target.
+
+Alternative approach: characterize im(R) by support, covariance,
+recursion, singularity class, then test K_sector against those.
+
+Corrected renormalization architecture: Riesz is UPSTREAM (the causal
+substrate), not a cleanup operation applied to divergent loops.
+Distributional singularity ≠ divergent observable.
+
+Working title: "Lorentzian–Riesz Factorization of Physical Kernel
+Compositions"
+
 **83 total Z3-verified examples in authoritative theory file.**
 
 Conceptual payoff: persistent identity has led directly to the

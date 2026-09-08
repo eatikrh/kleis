@@ -3784,6 +3784,54 @@ example "G1.7: complete objecthood formula" {
 //
 // The identity-bearing structure need not coincide with the
 // support of either manifestation separately.
+//
+// NEXT RESEARCH PROJECT: LORENTZIAN–RIESZ FACTORIZATION
+//
+// Central question: when does a physical composite kernel
+// factor through a Lorentzian–Riesz operator?
+//
+//   K_sector =? R^±_{α,E} ∘ A_sector
+//
+// This is the mathematical form of "play staged on causal stage":
+//   A_sector supplies the dynamics (the play),
+//   R^±_{α,E} supplies causal realization (the staging),
+//   Q selects observables (what the audience sees).
+//
+// The problem does NOT require a global inverse (R^±)^{-1}.
+// It requires:
+//   1. Range characterization: im(R) ⊇ im(K_sector)?
+//   2. Right inverse / parametrix on the physical image
+//   3. Distributional inverse where it exists
+//
+// Factorization uniqueness: A ~ A' iff R∘A = R∘A',
+// so A - A' ∈ ker(R). A POT-natural quotient structure.
+//
+// Test ladder:
+//   scalar wave → Maxwell → QED (via ITCM) → Yang–Mills
+//
+// Maxwell is the calibration: clean dynamics, no loops.
+// QED is the first nontrivial interacting target.
+//
+// Alternative to explicit inversion: characterize im(R) by
+// support, covariance, recursion, singularity class. Then test
+// whether K_sector satisfies those invariants.
+//
+// Corrected renormalization architecture (supersedes old SVG):
+//
+//   Lorentzian–Riesz causal geometry        (stage)
+//            ↓
+//   well-defined causal/distributional propagation
+//            ↓
+//   sector-specific dynamics / interactions  (play)
+//            ↓
+//   possible divergent representation
+//            ↓
+//   Q / K-Q composition                     (observation)
+//            ↓
+//   finite observable if divergence is Q-null
+//
+// Riesz is upstream, not a cleanup operation on infinities.
+// Distributional singularity ≠ divergent observable.
 // ─────────────────────────────────────────────────────────────
 
 // =============================================================================
