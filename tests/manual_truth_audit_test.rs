@@ -77,7 +77,8 @@ fn ch14_complex_abs() {
 
 #[test]
 fn ch19_matrix_add() {
-    let result = eval_concrete("matrix_add(Matrix(2, 2, [1, 2, 3, 4]), Matrix(2, 2, [5, 6, 7, 8]))");
+    let result =
+        eval_concrete("matrix_add(Matrix(2, 2, [1, 2, 3, 4]), Matrix(2, 2, [5, 6, 7, 8]))");
     assert_eq!(result, "matrix([[6, 8], [10, 12]])");
 }
 
@@ -164,4 +165,3 @@ fn ch12_concrete_eval_computes() {
     assert_eq!(eval_concrete("2 + 2"), "4");
     assert_eq!(eval_concrete("let x = 5 in x * x"), "25");
 }
-

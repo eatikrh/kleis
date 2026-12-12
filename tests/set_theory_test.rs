@@ -390,7 +390,9 @@ fn test_z3_quantified_set_variables() {
     )
     .expect("parse set union quantified formula");
 
-    let result = backend.verify_axiom(&expr).expect("Z3 should handle Set(ℤ) typed variables");
+    let result = backend
+        .verify_axiom(&expr)
+        .expect("Z3 should handle Set(ℤ) typed variables");
     assert!(
         matches!(result, VerificationResult::Valid),
         "De Morgan union definition should be valid, got {result:?}"
@@ -405,12 +407,12 @@ fn test_z3_set_complement_quantified() {
     let registry = StructureRegistry::new();
     let mut backend = Z3Backend::new(&registry).expect("create Z3 backend");
 
-    let expr = parse_kleis(
-        "∀(A : Set(ℤ), x : ℤ). in_set(x, complement(A)) ↔ ¬in_set(x, A)",
-    )
-    .expect("parse set complement formula");
+    let expr = parse_kleis("∀(A : Set(ℤ), x : ℤ). in_set(x, complement(A)) ↔ ¬in_set(x, A)")
+        .expect("parse set complement formula");
 
-    let result = backend.verify_axiom(&expr).expect("Z3 should verify complement");
+    let result = backend
+        .verify_axiom(&expr)
+        .expect("Z3 should verify complement");
     assert!(
         matches!(result, VerificationResult::Valid),
         "set complement definition should be valid, got {result:?}"
@@ -430,7 +432,9 @@ fn test_z3_set_subset_quantified() {
     )
     .expect("parse subset definition");
 
-    let result = backend.verify_axiom(&expr).expect("Z3 should verify subset");
+    let result = backend
+        .verify_axiom(&expr)
+        .expect("Z3 should verify subset");
     assert!(
         matches!(result, VerificationResult::Valid),
         "subset definition should be valid, got {result:?}"

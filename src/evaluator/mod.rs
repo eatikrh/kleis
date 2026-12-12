@@ -1613,7 +1613,11 @@ define result = h(3)
 
         let result = eval.apply_function("constant", vec![Expression::Const("1".to_string())]);
         assert!(result.is_err());
-        assert!(result.unwrap_err().contains("does not evaluate to a lambda"));
+        assert!(
+            result
+                .unwrap_err()
+                .contains("does not evaluate to a lambda")
+        );
     }
 
     #[test]

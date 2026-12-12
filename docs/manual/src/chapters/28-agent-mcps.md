@@ -389,7 +389,7 @@ kleis-policy      kleis-review-rust     kleis-review-python    kleis-theory
 | kleis-policy | `agent_policy.kleis` | `check_*` returns "allow"/"deny" | 5 |
 | kleis-review-rust | `rust_review_policy.kleis` | `check_*` returns "pass"/"fail: reason" (3 tiers: string, structural, Z3) | 7 |
 | kleis-review-python | `python_review_policy.kleis` | `check_*` returns "pass"/"fail: reason" (string + structural via `scan_python`) | 7 |
-| kleis-theory | (none — builds interactively) | `submit_*`, `evaluate`, `save_theory` | 9 |
+| kleis-theory | (none — builds interactively) | `submit_*`, `evaluate`, `simplify*`, `save_theory` | 11 |
 
 Each review MCP is a separate process with its own policy, advisory prompt context, and structural parser. The server name is derived from the policy filename. Adding a new language is: write `<lang>_review_policy.kleis`, add an MCP entry.
 

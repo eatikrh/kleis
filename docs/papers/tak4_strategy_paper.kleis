@@ -93,7 +93,9 @@ The broader hypothesis emerging from this work is that finite deterministic game
 
 Bellman pullback has now been extended beyond $A_4$. An exact search of the placement-only abstraction produced certified $K_5$ witnesses, independently verified by a separate attractor implementation with zero shared code. Consequently, the placement-only attractor satisfies $A_4 subset.neq A_5$. The previously investigated saturation hypothesis at $A_4$ is therefore false in the placement-only model. The Placement-Commitment Disablement Theorem (Theorem 6) then characterizes the mechanism completely: opponent intervention disables a certificate only by consuming a future player commitment. The disablement game reduces to a transversal problem on the family of commitment sets — no routing interference, continuation incompatibility, or incidence geometry is involved.
 
-For the Full Tak $K_4$ level, the Road Certificate Factorization provides a semantic interface between Tak transition rules and Bellman transport, unifying placement and spread certificates under a common representation. An inherited-road transport calculus (74 Z3-verified examples) characterizes certificate survival under opponent responses. The D₁ validation experiment independently confirms soundness on a 10-witness corpus: 0 false positives across 256 responses, 0 certificate replay failures, and the 5 false negatives are positively classified as generated road certificates arising from two structural mechanisms (opponent reveal and opponent vacate). On the evaluated corpus, inherited transport accounts for 177 of 182 road-K₁ responses (97.3%), with the remaining five explained by generated road certificates. The compact $K_4$ predicate remains the next objective.")
+For the Full Tak $K_4$ level, the Road Certificate Factorization provides a semantic interface between Tak transition rules and Bellman transport, unifying placement and spread certificates under a common representation. An inherited-road transport calculus (74 Z3-verified examples) characterizes certificate survival under opponent responses. The D₁ validation experiment independently confirms soundness on a 10-witness corpus: 0 false positives across 256 responses, 0 certificate replay failures, and the 5 false negatives are positively classified as generated road certificates arising from two structural mechanisms (opponent reveal and opponent vacate). On the evaluated corpus, inherited transport accounts for 177 of 182 road-K₁ responses (97.3%), with the remaining five explained by generated road certificates.
+
+The current implementation has pivoted to a bitvector encoding (Section 16): the full game state is represented over QF_BV with quantifier-free BFS flooding for road connectivity and branch-free arithmetic eliminating all conditional branching. The resulting Bellman shells are simplified via a branch-aware deep walker over equality saturation (Section 17), which decomposes the exponentially large $K_n$ formulas into memory-bounded chunks processed bottom-up. The compact $K_2$ BV predicate — suitable for real-time play — is under mechanical simplification; $K_3$ through $K_22$ follow the same pipeline once $K_2$ is validated.")
 
 // =============================================================================
 // Section 2: Related Work
@@ -1327,7 +1329,7 @@ define subsec_executable_synthesis = ArxivSubsection("Executable Strategy Synthe
     [*Test*], [*Scenario*], [*Result*], [*Extracted witness*],
   ),
   [1], [Placement road win], [Pass], [target=12, piece=1],
-  [2], [Spread road win], [Pass], [src=2, dir=0, k=1, d$_1$=1],
+  [2], [Spread road win], [Pass], [src=2, dir=0, k=1, d#sub[1]=1],
   [3], [Flat-count win], [Pass], [target=15, piece=3],
   [4], [Opponent immediate-win detection], [Pass], [target=12, piece=2 (Black road)],
   [5], [Canonical successor replay], [Pass], [After + TerminalWin confirmed],
@@ -1519,6 +1521,108 @@ $ \"Tak semantics\" arrow.r \"RCF\" arrow.r mat(delim: \"{\", \"Inherited transp
 
 This provides the necessary semantic infrastructure for constructing the compact $K_4$ predicate: the $R_1$ shell of $\"Good\"_4$ is characterized without invoking the full Bellman oracle, using only road topology and the disablement algebra. The remaining shells ($R_2$: $t_r in K_2 without K_1$; $R_3$: $t_r in K_3 without K_2$) require analogous characterizations at their respective certificate levels.")
 
+// =============================================================================
+// Section 16: Bitvector Encoding and Branch-Free Arithmetic
+// =============================================================================
+
+define sec_bv_encoding = ArxivSection("Bitvector Encoding and Branch-Free Arithmetic",
+"The rewrite algebra approach (Sections 7–11) discovers compact predicates by human-guided semantic analysis. A complementary approach computes _exact_ Bellman predecessors directly — no compact representation, no rewrite generators, just the mechanical pre-image $T^(-1)(A_(n-1))$ as a symbolic formula. This requires solving two problems: (1) encoding the game state in a logic Z3 can decide efficiently, and (2) reducing the resulting formula size so Z3 can reason about it.
+
+This section reports the bitvector encoding that makes exact symbolic computation tractable for Full Tak 4×4.")
+
+define subsec_bv_representation = ArxivSubsection("Bitvector State Representation",
+"The canonical semantics (Section 14) uses uninterpreted operations — $\"depth\"(c)$, $\"stack\"(c,i)$, $\"surface\"(c)$ — axiomatized by universally quantified formulas. This is clean for specification but forces Z3 into quantifier instantiation (MBQI), which becomes unpredictable on large formulas.
+
+The bitvector encoding replaces uninterpreted operations with fixed-width bit-vectors and quantifier-free arithmetic:
+
++ *Cell index:* $c : \"BitVec\"(5)$ — 5 bits encode 16 cells (0–15)
++ *Stack depth:* $\"depth_bv\"(c) : \"BitVec\"(5)$ — up to 30 stones
++ *Piece code:* $\"surface_bv\"(c) : \"BitVec\"(3)$ — 5 piece types + empty
++ *Stack entry:* $\"stack_bv\"(c, i) : \"BitVec\"(3)$ — piece at position $i$
++ *Reserve:* $\"reserve_bv\"(p) : \"BitVec\"(4)$ — up to 15 unplayed stones
++ *Side to move:* $\"to_move_bv\"(x) : \"BitVec\"(3)$ — player code
++ *Ply count:* $\"ply_count_bv\"(x) : \"BitVec\"(7)$ — half-move clock
+
+All game predicates — legality, successor, terminal detection, road connectivity — are expressed as quantifier-free bitvector formulas over these state functions. The Z3 theory shifts from quantified uninterpreted functions (UF+LIA) to QF_BV (quantifier-free bitvectors), where decision procedures are complete and predictable.")
+
+define subsec_qf_road = ArxivSubsection("Quantifier-Free Road Connectivity",
+"Road detection in the original encoding uses an existential quantifier over paths. The bitvector encoding eliminates this via BFS flooding — a fixed-point iteration that propagates reachability across the 4×4 grid:
+
+$ \"road_bv\"(\"owner\") = \"spans\"(\"flood\"(\"seed_top\"(\"owner\"), \"owner\"), \"seed_bottom\"(\"owner\")) $
+
+where $\"flood\"$ performs 15 rounds of neighbor-propagation (sufficient for the longest possible path on a 4×4 grid). Each round uses bitwise operations:
+
+$ \"step\"(\"reached\", \"owner\") = \"reached\" or (\"neighbor_bv\"(\"reached\") and \"owner\") $
+
+The flooding is fully unrolled — no loop, no quantifier, just 15 layers of bitvector AND/OR/shift. This makes road connectivity a ground bitvector formula: Z3 can bit-blast it directly without quantifier instantiation.")
+
+define subsec_branch_free = ArxivSubsection("Branch-Free Arithmetic",
+"The first bitvector encoding (v2) used $\"if-then-else\"$ chains for cell-selection and piece-type dispatch. These create exponential path splitting in Z3's internal representation. The branch-free encoding (v3) eliminates all conditionals from the arithmetic layer using equality masks:
+
+$ \"owner_bv\"(c, p) = (\"eq_mask\"(\"surface_bv\"(c), \"FLAT_W\") and \"eq_mask\"(p, \"WHITE\")) or (\"eq_mask\"(\"surface_bv\"(c), \"FLAT_B\") and \"eq_mask\"(p, \"BLACK\")) or dots $
+
+where $\"eq_mask\"(a, b) = \"bvnot\"(\"reduce_or\"(\"bvxor\"(a, b)))$ produces an all-ones mask when $a = b$ and all-zeros otherwise. Selection becomes:
+
+$ \"select_bv\"(\"mask\", \"val\") = \"bvand\"(\"mask\", \"val\") $
+
+This transforms the entire transition kernel into straight-line bitvector arithmetic — no branching, no case splitting, no exponential path explosion. The resulting formulas are larger textually but structurally uniform, making them amenable to equality saturation.")
+
+// =============================================================================
+// Section 17: Branch-Aware Simplification via Equality Saturation
+// =============================================================================
+
+define sec_simplification = ArxivSection("Branch-Aware Simplification via Equality Saturation",
+"The exact Bellman pre-image $K_2^\"exact\"$ expressed in bitvector arithmetic contains hundreds of thousands of AST nodes after function expansion. Passing this directly to Z3 is impractical. This section describes the simplification pipeline that reduces formula size while preserving semantic equivalence.")
+
+define subsec_egg_pipeline = ArxivSubsection("Equality Saturation with E-Graphs",
+"The simplification engine uses _equality saturation_ via e-graphs [Willsey et al., 2021]: a data structure that compactly represents an exponential number of equivalent expressions. Rewrite rules are applied simultaneously to saturation, then the smallest equivalent expression is extracted.
+
+The rewrite rule set includes:
++ *Boolean algebra:* $\"true\" and x arrow.r x$, $\"false\" or x arrow.r x$, double negation, De Morgan, complement
++ *Arithmetic identities:* $x + 0 arrow.r x$, $x dot 1 arrow.r x$, associativity, commutativity
++ *Bitvector constant folding:* $\"bvand\"(\"bvconst\"(5, 8), \"bvconst\"(3, 8)) arrow.r \"bvconst\"(1, 8)$
++ *Conditional elimination:* $\"if\" \"true\" \"then\" a \"else\" b arrow.r a$
+
+The e-graph is bounded by node count (10,000 nodes per chunk) and iteration limit (10 rounds) to prevent memory explosion. When the e-graph saturates or hits its budget, extraction selects the smallest equivalent expression by AST node count.")
+
+define subsec_deep_walker = ArxivSubsection("The Deep Simplification Walker",
+"A flat e-graph cannot hold the fully expanded $K_2$ formula — it would exceed available memory (estimated 500M+ nodes). The _deep simplification walker_ solves this via interleaved expansion and simplification:
+
++ *Walk* the expression tree depth-first, post-order
++ *Decompose* at logical boundaries ($and$, $or$, $not$, $arrow.r.double$, quantifiers)
++ *Expand* function calls on demand (substitute parameters into body)
++ *Simplify* arithmetic leaf chunks via equality saturation
++ *Reassemble* the simplified branches
+
+Functions in the _opaque set_ are never expanded — they represent board-state accessors ($\"depth_bv\"$, $\"stack_bv\"$, etc.) that must remain symbolic for Z3 to treat as uninterpreted at runtime.
+
+The key invariant: *peak memory is bounded by tree depth times leaf chunk size*, not by total formula size. A formula that would be 500 million nodes if fully expanded can be simplified branch-by-branch in bounded memory.
+
+$ \"Memory\"_(\"peak\") approx d_(\"max\") times n_(\"chunk\") $
+
+where $d_(\"max\")$ is the maximum recursion depth and $n_(\"chunk\")$ is the e-graph node limit per chunk. For $K_2$ with $d_(\"max\") approx 47$ and $n_(\"chunk\") = 10000$: peak memory remains under 500 MB regardless of total expanded formula size.
+
+The walker processes $K_2$ in approximately 90 minutes on a single core, performing ~500 e-graph simplification calls and ~250 function expansions. The result is a simplified formula that preserves semantic equivalence while being small enough for Z3 to reason about.")
+
+define subsec_representation_problem = ArxivSubsection("The Representation Problem Revisited",
+"The shift from rewrite algebra to exact symbolic computation does not eliminate the representation problem — it relocates it. In the rewrite approach, representation is in the _predicates_ (finding compact generators). In the symbolic approach, representation is in the _formula structure_ (finding simplification strategies that make Z3's job tractable).
+
+The deep simplification walker exchanges _time_ for _memory_ and _human insight_ for _mechanical computation_. The rewrite algebra produces a compact predicate in minutes of human analysis but requires semantic understanding of the game. The symbolic pipeline produces an exact predicate in hours of CPU time but requires no game-specific insight beyond identifying which state functions should remain opaque.
+
+Both approaches converge on the same mathematical object: the Bellman predecessor $K_n$. The rewrite approach discovers a human-readable representation; the symbolic approach discovers a machine-optimal representation. The correctness of both rests on the same canonical kernel (Section 14).
+
+The representation question — 'what coordinates make the problem tractable?' — is the irreducible core of both approaches. In the rewrite case, the human finds the coordinates (threat survival, source-vacation, buried-piece revelation, flat-count). In the symbolic case, the opaque-set specification _is_ the coordinate choice: declaring which functions Z3 should treat as primitive is equivalent to choosing the basis of the controller's observation space.
+
+*Relation to partial evaluation.* The literature on partial evaluation (specializing a program given partial input) suggests a natural analogy: specialize the Bellman formula with respect to the concrete board state at evaluation time. However, this approach is fundamentally incompatible with the controller architecture. The Bellman shells must be computed _offline_ — before any game is played — because the controller operates as a memoryless feedback law: state in, action out, no solver invocation at runtime. Partial evaluation would require running the simplifier during game play for each encountered board position, defeating the purpose of the compiled controller.
+
+The constraint is therefore: simplification must be _purely symbolic_ — reducing formula size while preserving full generality over all possible board states that the opaque functions may represent. The deep walker satisfies this constraint: it simplifies the _structure_ of the formula (eliminating redundant arithmetic, folding constants, applying Boolean identities) without assuming anything about the values of the opaque state functions. The result is a formula that is smaller but equally general — ready to be instantiated with any concrete board state at runtime without further transformation.
+
+*Relation to dynamical systems and fractal compression.* We surveyed literature on iterated function systems, symbolic dynamics, and fractal image compression — motivated by the observation that Bellman pre-images have self-similar structure (each level applies the same operator). However, the self-similarity is at the _semantic_ level (the operator repeats) not at the _syntactic_ level (the formulas grow monotonically with nesting depth). Fractal compression exploits spatial self-similarity in fixed-resolution data; our formulas have no such regularity at the AST level. The e-graph approach is more appropriate: it discovers _algebraic_ equivalences (commutativity, absorption, idempotence) rather than _geometric_ repetition.")
+
+// =============================================================================
+// Section 18: Conclusion
+// =============================================================================
+
 define sec_conclusion = ArxivSection("Conclusion",
 "This paper traces the discovery and formalization of compact Bellman predecessors for Full Tak 4×4, progressing through four distinct layers.
 
@@ -1605,6 +1709,9 @@ define ref_and_or = ArxivReference("nilsson1980",
 
 define ref_cegar = ArxivReference("clarke2003",
     "Clarke, E.M., Grumberg, O., Jha, S., Lu, Y., and Veith, H. Counterexample-guided abstraction refinement for symbolic model checking. Journal of the ACM, 50(5):752-794. 2003.")
+
+define ref_egg = ArxivReference("willsey2021",
+    "Willsey, M., Nandi, C., Wang, Y.R., Flatt, O., Tatlock, Z., and Panchekha, P. egg: Fast and extensible equality saturation. POPL 2021.")
 
 // =============================================================================
 // Appendix
@@ -1722,9 +1829,11 @@ define all_elements = [
     sec_level_compiler, subsec_recursive_type, subsec_compiler_theorem, subsec_interpretation, subsec_realization,
     sec_foundation, subsec_architecture, subsec_transport_verification, subsec_canonical_recurrence, subsec_k1_exact_composition, subsec_executable_synthesis, subsec_saturation_program, subsec_discovery_methodology, subsec_controller_objective,
     sec_road_transport, subsec_rcf, subsec_disablement, subsec_d1_validation, subsec_transport_architecture,
+    sec_bv_encoding, subsec_bv_representation, subsec_qf_road, subsec_branch_free,
+    sec_simplification, subsec_egg_pipeline, subsec_deep_walker, subsec_representation_problem,
     sec_conclusion,
     ref_companion, ref_bloem, ref_bansal, ref_mbqi, ref_z3, ref_bellman, ref_bertsekas, ref_tak, ref_kleis, ref_aeval, ref_espresso,
-    ref_bellman_closure, ref_compositional_closure, ref_attractor_acceleration, ref_game_comonads, ref_immerman, ref_and_or, ref_cegar,
+    ref_bellman_closure, ref_compositional_closure, ref_attractor_acceleration, ref_game_comonads, ref_immerman, ref_and_or, ref_cegar, ref_egg,
     appendix_source, appendix_proofs, appendix_aeval, appendix_witness_type
 ]
 

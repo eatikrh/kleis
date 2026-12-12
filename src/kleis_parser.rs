@@ -1191,40 +1191,41 @@ impl KleisParser {
     }
 
     /// Parse implication: A ⟹ B or A → B or A -> B (right associative)
+    ///
+    /// Right-associativity is achieved by recursing into parse_implication
+    /// for the right-hand side, matching the pattern used by parse_function_type.
+    /// This means A → B → C parses as A → (B → C), which is standard
+    /// mathematical convention for implication.
     fn parse_implication(&mut self) -> Result<Expression, KleisParseError> {
         let start_span = self.current_span();
-        let mut left = self.parse_disjunction()?;
+        let left = self.parse_disjunction()?;
 
-        loop {
-            self.skip_whitespace();
-            // Supports: → (U+2192), ⇒ (U+21D2), ⟹ (U+27F9), -> (ASCII)
-            let is_implies = matches!(self.peek(), Some('→') | Some('⇒') | Some('⟹'));
-            let is_ascii_arrow =
-                !is_implies && self.peek() == Some('-') && self.peek_ahead(1) == Some('>');
+        self.skip_whitespace();
+        // Supports: → (U+2192), ⇒ (U+21D2), ⟹ (U+27F9), -> (ASCII)
+        let is_implies = matches!(self.peek(), Some('→') | Some('⇒') | Some('⟹'));
+        let is_ascii_arrow =
+            !is_implies && self.peek() == Some('-') && self.peek_ahead(1) == Some('>');
 
-            if !is_implies && !is_ascii_arrow {
-                break;
-            }
-
-            if is_ascii_arrow {
-                self.advance(); // consume -
-                self.advance(); // consume >
-            } else {
-                self.advance(); // consume Unicode arrow
-            }
-            let right = self.parse_disjunction()?;
-            let expr_span = left
-                .get_span()
-                .cloned()
-                .unwrap_or_else(|| start_span.clone());
-            left = Expression::Operation {
-                name: "implies".to_string(),
-                args: vec![left, right],
-                span: Some(expr_span),
-            };
+        if !is_implies && !is_ascii_arrow {
+            return Ok(left);
         }
 
-        Ok(left)
+        if is_ascii_arrow {
+            self.advance(); // consume -
+            self.advance(); // consume >
+        } else {
+            self.advance(); // consume Unicode arrow
+        }
+        let right = self.parse_implication()?; // Right-associative recursion
+        let expr_span = left
+            .get_span()
+            .cloned()
+            .unwrap_or_else(|| start_span.clone());
+        Ok(Expression::Operation {
+            name: "implies".to_string(),
+            args: vec![left, right],
+            span: Some(expr_span),
+        })
     }
 
     /// Parse disjunction: A ∨ B or A or B (logical or)
@@ -2663,37 +2664,56 @@ impl KleisParser {
     ///
     /// Note: The condition expression is parsed at comparison precedence level
     /// to avoid ambiguity with infix operators.
+    ///
+    /// Iterative on else-if chains to avoid stack overflow on deeply nested
+    /// conditionals (e.g. 20K+ node Bellman expressions).
     fn parse_conditional(&mut self) -> Result<Expression, KleisParseError> {
-        // Consume 'if' keyword
+        let mut chain: Vec<(Expression, Expression)> = Vec::new();
+
+        // Consume 'if' keyword (already peeked by caller)
         self.expect_word("if")?;
-        self.skip_whitespace();
 
-        // Parse condition expression
-        // We need to parse until we hit 'then', so use a limited expression parse
-        let condition = self.parse_conditional_part("then")?;
-        self.skip_whitespace();
+        loop {
+            self.skip_whitespace();
 
-        // Expect 'then' keyword
-        self.expect_word("then")?;
-        self.skip_whitespace();
+            let condition = self.parse_conditional_part("then")?;
+            self.skip_whitespace();
 
-        // Parse then branch
-        let then_branch = self.parse_conditional_part("else")?;
-        self.skip_whitespace();
+            self.expect_word("then")?;
+            self.skip_whitespace();
 
-        // Expect 'else' keyword
-        self.expect_word("else")?;
-        self.skip_whitespace();
+            let then_branch = self.parse_conditional_part("else")?;
+            self.skip_whitespace();
 
-        // Parse else branch (can be full expression)
-        let else_branch = self.parse_expression()?;
+            self.expect_word("else")?;
+            self.skip_whitespace();
 
-        Ok(Expression::Conditional {
-            condition: Box::new(condition),
-            then_branch: Box::new(then_branch),
-            else_branch: Box::new(else_branch),
-            span: Some(self.current_span()),
-        })
+            chain.push((condition, then_branch));
+
+            // If the else branch starts with another `if`, loop instead of recursing
+            if self.peek_word("if") {
+                self.expect_word("if")?;
+                continue;
+            }
+
+            break;
+        }
+
+        // Parse the final else branch (not an if)
+        let mut result = self.parse_expression()?;
+        let span = Some(self.current_span());
+
+        // Fold the chain right-to-left to build nested Conditional nodes
+        for (condition, then_branch) in chain.into_iter().rev() {
+            result = Expression::Conditional {
+                condition: Box::new(condition),
+                then_branch: Box::new(then_branch),
+                else_branch: Box::new(result),
+                span: span.clone(),
+            };
+        }
+
+        Ok(result)
     }
 
     /// Parse a let binding expression

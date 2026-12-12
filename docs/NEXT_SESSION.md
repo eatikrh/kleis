@@ -1,5 +1,17 @@
 # Next Session
 
+## Working-tree reconciliation — 2026-12-11
+
+See [current implementation status](development/CURRENT_STATUS.md) for the
+uncommitted software, supporting tools, research inventory and validation gaps.
+This is a source/documentation review, not a new solver or test run. The dated
+research record below is preserved, including its obstructions and negative results.
+
+Immediate software follow-up: reconcile the simplifier MCP schema with its
+handler, review quantified simplification soundness, finish strict bit-vector
+width enforcement, then run the full quality gates before preparing commits.
+The new simplifier and regression files must be included with their dependencies.
+
 ## SESSION STATUS (2026-09-08) — S4-C CONSTRUCTIVE PHASE REACHED
 
 ### APOT Closure (2026-09-07)
@@ -486,7 +498,644 @@ Stronger thesis (if Maxwell + QED factor): "Distinct physical sectors
 admit a common Lorentzian–Riesz causal factor while retaining
 sector-specific dynamical factors."
 
-**83 total Z3-verified examples in authoritative theory file.**
+**83 total Z3-verified examples in objecthood theory file.**
+
+### Riesz Factorization — RF1-RF4 (2026-09-08)
+
+**26/26 examples pass** in `theories/riesz_factorization.kleis`.
+
+| Block | Content | Examples | Status |
+|-------|---------|----------|--------|
+| RF1 | Abstract factorization + image consequences | RF1.1–RF1.6 | ✅ |
+| RF2 | Inverse / right-inverse / parametrix hierarchy | RF2.1–RF2.6 | ✅ |
+| RF3 | Lift equivalence modulo ker(R) | RF3.1–RF3.6 | ✅ |
+| RF4 | Lorentzian–Riesz specialization + typing | RF4.1–RF4.8 | ✅ |
+
+**Key semantic strengthening (session 2):**
+- RF1.2: explicit `inImR` predicate for image membership (not tautological rewrite)
+- RF1.4: explicit `admissible_rf` predicate separating set-theoretic from admissible lifts
+- RF1.5: assumptions separated (right-inverse property + image membership → factorization)
+- RF1.6: contrapositive — non-image-element blocks factorization
+- RF3.5: explicit `pred_rf3` applied to R-composition (genuine quotient descent)
+
+**Key RF4 results:**
+- RF4.3: ∃x. Riesz(A(x)) ≠ A(Riesz(x)) — composition order matters
+- RF4.6: wrong order can land outside im(Riesz) — not a factorization
+- RF4.7: support inheritance requires Riesz property on A(f), not f
+- RF4.8: countermodel: A enlarges support, so supp(Kf) ≠ J±(supp(f))
+
+**RF4.7 failure and fix:** original premise stated Riesz support property
+for input f, but the actual Riesz input is A(f). Z3 found the countermodel
+at f = 0. Fixed by applying Riesz support to A(f) directly.
+
+**Frozen distinction:** set-theoretic factorability ≠ admissible operator
+factorability. A sector kernel may trivially admit a pathological lift
+while failing to admit one respecting support, continuity, covariance,
+bundle typing, or distribution class.
+
+**RF4 support strengthening (session 2, second pass):**
+- Replaced equality (=) with `Sub(S1, S2)` inclusion predicate throughout
+- RF4.7: genuine Riesz causal-support inclusion theorem
+- RF4.8: countermodel — factorization alone ⇏ J±(supp(f))
+- RF4.9: three-step chain: support-preserving A + J± monotonicity
+  + Riesz inclusion + Sub transitivity → full supp(Kf) ⊆ J±(supp(f))
+- RF4.10: countermodel — non-support-preserving A breaks the chain
+
+Three-step support distinction (paper-worthy):
+  K = R±∘A              ⟹ supp(Kf) ⊆ J±(supp(Af))
+  K = R±∘A + supp-pres  ⟹ supp(Kf) ⊆ J±(supp(f))
+  K = R±∘A alone        ⇏ supp(Kf) ⊆ J±(supp(f))
+
+**RF5 obstruction harness — 8 examples, all pass:**
+
+| Example | Content | Type |
+|---------|---------|------|
+| RF5.1 | Domain mismatch blocks factorization | ∀ theorem |
+| RF5.2 | Range mismatch blocks factorization | ∀ theorem |
+| RF5.3 | Support violation blocks factorization | ∀ theorem |
+| RF5.4 | Covariance inherited by admissible factorization | ∀ theorem |
+| RF5.5 | Bundle representation mismatch blocks factorization | ∀ theorem |
+| RF5.6 | Riesz regularity class inherited under admissible A | ∀ theorem |
+| RF5.7 | Riesz property does not survive arbitrary precomposition | ∃ countermodel |
+| RF5.8 | Admissible obstruction without set-theoretic obstruction | ∃ countermodel |
+
+RF5.4 and RF5.6 required explicit instantiation at composed arguments
+(R at A(x), R at U_in(A(x))) — Z3 does not automatically instantiate
+universally-quantified premises at compound terms.
+
+Two meta-results frozen:
+- Riesz properties need not survive arbitrary precomposition (RF5.7)
+- Admissible obstruction ≠ set-theoretic obstruction (RF5.8)
+
+**RF4F Riesz family structure — 7 examples, all pass:**
+
+| Example | Content | Type |
+|---------|---------|------|
+| RF-F1 | Pointwise family-member factorization | ∀ theorem |
+| RF-F2 | Different α can have different sector factors | ∃ countermodel |
+| RF-F3 | Single-member factorization ⇏ family | ∃ countermodel |
+| RF-F4 | Family factorization without recursion coherence | ∃ countermodel |
+| RF-F5 | Common A + Riesz recursion ⟹ kernel inherits recursion | ∀ theorem |
+| RF-F6 | Even-tower factorization ⇏ odd-tower factorization | ∃ countermodel |
+| RF-F7 | Factorability may fail at exceptional index | ∃ countermodel |
+
+Three-level factorability hierarchy frozen:
+  (1) Pointwise: ∃α,A. K = R_α ∘ A  (weakest)
+  (2) Family:    ∀α. K_α = R_α ∘ A_α
+  (3) Coherent:  Family + A_α respects □R_{α+2} = R_α  (strongest)
+
+Key imported structures from authoritative Riesz theory:
+- Riesz recursion: □R_{α+2} = R_α (from riesz_dynamics_step2.kleis)
+- Even/odd tower separation (from pot_gravity_lorentzian_riesz.kleis)
+- Galactic result: G_POT = C₁A·R₂ + C₂B·R₃ lives in both towers
+- RieszP, RieszM as curried two-argument operations: RieszP(α)(z)
+
+RF-F5 is common-factor coherence (sufficient, not necessary): if the
+SAME sector factor A works at both α and α+2, kernel inherits recursion.
+
+RF-F8 is quotient-equivalence coherence: A_{α+2} ≠ A_α but
+  R_α(A_{α+2}(x)) = R_α(A_α(x))
+i.e., equivalent modulo ker(R_α). Still implies □K_{α+2} = K_α.
+NOTE: This is quotient-equivalence, not independently-characterized
+intertwiner coherence. The original formulation with C_α was
+redundant — the "transparent to R_α" premise collapsed C_α out.
+
+RF-F9 witnesses that distinct factors can be quotient-equivalent.
+
+RF-F10/F11 formalize multi-tower staging:
+  K = c₁·R₂∘A_even + c₂·R₃∘A_odd  (galactic prototype)
+- RF-F10 is a WITNESS: designated single-channel lifts do not
+  collapse the two-channel representation. This does NOT yet prove
+  staging multiplicity ≥ 2. A sufficiently strange lift A might
+  absorb both contributions into one R_α preimage.
+  Proving m_R(G_POT) ≥ 2 requires channel independence: e.g.,
+  R₃∘A_odd ∉ im(R₂). That is RF6 mathematics.
+- RF-F11: two-tower coherence decomposes into per-tower conditions.
+  Requires □-linearity as explicit premise.
+
+RF-F11 failure and fix: □ is uninterpreted, so Z3 doesn't know it
+distributes over linear combinations. Fixed by adding linearity of □
+as explicit premise. This is an imported analytic fact, not structural.
+
+Three axes of factorization structure now frozen:
+  (1) Member:     single R_α → family R_α → coherent family
+  (2) Tower:      even ⊕ odd (permanently separated by parity)
+  (3) Multiplicity: single channel → sum of Riesz-factor channels
+
+Named concept: RIESZ STAGING MULTIPLICITY = minimum number of
+Riesz-family channels required to represent a sector kernel.
+Galactic kernel has staging multiplicity ≥ 2.
+
+**Total: 47/47 Z3-verified examples (RF1–RF4–RF4F–RF5).**
+
+### RF6-A: Riesz Composition Algebra — CRITICAL CORPUS AUDIT
+
+**The Riesz family satisfies a convolution semigroup law.**
+
+In Fourier space (verified in pot_gravity_lorentzian_riesz.kleis):
+  R̃_α(k) = k^{-α}  ⟹  R̃_α · R̃_β = R̃_{α+β}
+
+The galactic file already proves this:
+  LR-A-1: R₃/R₂ = R₁   (ratio form of R₂·R₁ = R₃)
+  LR-A-2: R₄/R₃ = R₁   (ratio form of R₃·R₁ = R₄)
+
+**CONSEQUENCE FOR STAGING MULTIPLICITY:**
+
+If R₃ = R₂ ∘ R₁ holds as an operator identity, then:
+  c₁·R₂∘A_even + c₂·R₃∘A_odd
+  = c₁·R₂∘A_even + c₂·R₂∘R₁∘A_odd
+  = R₂ ∘ (c₁·A_even + c₂·R₁∘A_odd)
+
+The two-tower representation FORMALLY COLLAPSES to one R₂ channel.
+
+**Three levels of tower independence:**
+  (1) Recursion independence: ESTABLISHED (□ preserves parity)
+  (2) Range independence: LIKELY FALSE (semigroup gives im(R₃) ⊆ im(R₂))
+  (3) Admissible-factor independence: OPEN (may save multiplicity)
+
+The central open question is now whether R₁∘A_odd is admissible —
+does R₁ destroy support, regularity, covariance, or bundle typing?
+If so, the algebraic collapse to one channel is formally possible
+but inadmissible, and staging multiplicity ≥ 2 is genuine.
+
+**Also confirmed: R₀ = δ trivializes multiplicity.**
+Must exclude R₀ from eligible staging factors.
+
+**Provisional definition of causal staging multiplicity:**
+  m^adm_R(K) = min { n : K = Σᵢ R_{αᵢ}∘Aᵢ, αᵢ > 0, Aᵢ ∈ A_adm }
+
+**RF6 research plan (four blocks):**
+
+  RF6-A: Verify full Lorentzian R^±_α * R^±_β = R^±_{α+β}
+         (normalization, domain, support, ±-sector, analytic continuation)
+
+  RF6-B: Map the image poset im(R_α) — determine whether
+         cross-tower inclusion im(R₃) ⊆ im(R₂) holds distributionally
+
+  RF6-C: Define the earned eligible staging class R_stage
+         (exclude R₀ = δ without ad hoc restriction)
+
+  RF6-D: THE DECISIVE QUESTION —
+         Is A_adm closed under R₁-precomposition?
+         Is A_adm closed under linear combination?
+         If both: m^adm_R = 1 and staging multiplicity collapses.
+         If either fails: m^adm_R ≥ 2 survives.
+
+  RF6-E: R₁ operator status in the physical category
+         (exceptional-α structure from Bernstein-Sato analysis)
+
+### Maxwell Calibration — CLOSED (55/55 total, 8 MX examples)
+
+| Example | Content | Type |
+|---------|---------|------|
+| MX1 | Bundle typing: R₂ maps 1-forms to 1-forms, d maps to 2-forms | ∀ theorem |
+| MX2 | Green inversion: □₁(R₂(J)) = J | ∀ theorem |
+| MX3 | Potential factorization: A = R₂∘I (sector factor = identity) | ∀ theorem |
+| MX4 | Causal support: supp(A) ⊆ J±(supp(J)) via RF4.9 | ∀ theorem |
+| MX5a | Abstract d∘R₂ ≢ R₂∘d (non-implication) | ∃ countermodel |
+| MX5b | Differential intertwining: d∘R₂,Λ¹ = R₂,Λ²∘d (conditional) | ∀ theorem |
+| MX6 | Gauge invariance: d²=0 ⟹ d(A+dχ) = dA | ∀ theorem |
+| MX7 | d does not enlarge support → F has full causal support | ∀ theorem |
+
+**Three calibration levels:**
+- M0: J→A via R₂,Λ¹ ∘ I (positive control, MX3)
+- M1: J→F via R₂,Λ² ∘ d (first nontrivial factorization, MX5b)
+- M2: gauge quotient A ~ A+dχ, two gauge equivalence notions (MX6)
+
+**Differential intertwining — three-level scope:**
+- d□_k = □_{k+1}d : algebraic, general pseudo-Riemannian (from d²=0)
+- dG_k± = G_{k+1}±d : general globally hyperbolic (BGP07)
+- G_k± = R_{2,Λ^k}± : flat Minkowski Riesz identification only
+
+**Maxwell sector conditions (not supplied by Riesz stage):**
+  δJ = 0 (source conservation), δA = 0 (Lorenz gauge), d²=0, bundle typing.
+
+**Gauge distinction frozen:**
+- Field-strength gauge: A ~ A+dχ ⟹ F invariant (always, from d²=0)
+- Residual Lorenz gauge: A+dχ in Lorenz sector ⟹ □₀χ=0 (additional)
+
+Key results:
+- MX3 instantiates the simplest Riesz factorization: A_sector = I
+- MX5b gives the first nontrivial physical factorization: K_{J→F} = R₂,Λ² ∘ d
+- MX7 shows d is the first natural sector factor satisfying RF4.9
+
+The objecthood/dynamics parallel is now explicit:
+  Objecthood:  I_sector + T_POT  → persistent identity
+  Maxwell:     d_sector + R₂_POT → causal field realization
+
+  POT supplies structural realization rules;
+  the physical sector supplies its characteristic content.
+
+**Total: 55/55 Z3-verified examples (RF1-RF5, RF4F, RF6 plan, MX1-MX7).**
+
+### QED1 — Riesz Factorability Audit: CATEGORY MISMATCH (decisive)
+
+Applied RF5 obstruction harness to K_QED = FP ∘ K_ren ∘ K_path.
+Result: **QED cannot be posed in the same terms as Maxwell.**
+
+| Gate | Status | Finding |
+|------|--------|---------|
+| QED1.1 Typing | ⚠️ Mismatch | K_QFT: sources→observables (spectral), not Ω^k→Ω^k |
+| QED1.5 Bundle | ⚠️ Reduced | Scalar amplitude after Dirac trace + Ward identity |
+| QED1.3 Causal | ⚠️ Erased | Static radial bridge erases ±-causal orientation |
+
+**Critical finding (from riesz_causal_lift.kleis):**
+The Riesz–ITCM bridge passes through ω=0 static projection:
+  Q_static(R_α⁺) = Q_static(R_α⁻)
+The ITCM channels K_< and K_> are radial ordering, NOT ±-causal.
+
+### QED2 — Reduction-Compatible Riesz Factorization (CLOSED)
+
+The category mismatch splits the factorization into TWO levels:
+
+**Reduced level** (Hankel/radial, same category as ITCM):
+  K_QED^ITCM =? R_α^stat ∘ A_QED^stat
+
+**Pre-reduction level** (Lorentzian, stronger):
+  K_QED^Lor =? R_{α,E}± ∘ A_QED^Lor
+
+**Bridge**: reduction map Π_red (angular + static + Hankel).
+Compatibility question: Π_red(R_α± ∘ A) =? R_α^stat ∘ Π_A(A).
+
+**QED2 examples (10 Z3-verified):**
+
+| # | Name | Status |
+|---|------|--------|
+| QED2.1a | Lorentzian and reduced are disjoint categories | ✅ |
+| QED2.1b | Reduction maps Lorentzian to reduced | ✅ |
+| QED2.2a | Retarded and advanced are distinct (Lorentzian) | ✅ |
+| QED2.2b | Reduction erases causal orientation Π(R⁺)=Π(R⁻) | ✅ |
+| QED2.2c | Reduction is not injective (general) | ✅ |
+| QED2.3 | Factorization descends under compatible reduction | ✅ |
+| QED2.4 | Descent does not preserve causal orientation | ✅ |
+| QED2.5a | Reduced data do not determine unique Lorentzian lift | ✅ |
+| QED2.5b | A reduced factorization witness need not lift | ✅ |
+
+Key results:
+- Factorization descent: K_L=R_L∘A_L ⟹ K_R=R_R∘A_R (QED2.3, positive).
+- Causal erasure: Π(R⁺)=Π(R⁻) (QED2.2b, negative).
+- Lift non-uniqueness: Π many-to-one ⟹ no unique causal lift (QED2.5a).
+- Lift non-existence for specific witnesses: orphan factor (QED2.5b).
+  NB: QED2.5b proves a specific witness doesn't lift, NOT that K_R
+  has no Lorentzian factorization at all (RF3: representatives ≠ unique).
+
+### QED3 — Static QED–Riesz Representation Theorem (CLOSED)
+
+**Key insight**: the ITCM weight (-t²)^s is ALREADY the static Riesz factor:
+  (-t²)^s = (-1)^s · t^{2s} = (-1)^s · R̃_{-2s}^stat(t)
+  (imported from riesz_itcm_bridge.kleis, Level A)
+
+So the ITCM transmutation IS a Hankel-sandwiched Riesz operator:
+  T_{ν,μ}^{(s)} = (-1)^s · H_ν ∘ R_{-2s}^stat ∘ H_μ
+
+TERMINOLOGY: with generally different Hankel orders μ ≠ ν, this is a
+"Hankel-sandwiched" factorization, not a conjugation (which would
+require H_ν = H_μ^{-1}). The output representation change H_ν^{-1}
+converts it to the literal right-Riesz form R_{-2s}^stat ∘ H_μ.
+
+**QED3 examples (6 Z3-verified):**
+
+| # | Name | Status |
+|---|------|--------|
+| QED3.1 | ITCM weight = phase × static Riesz | ✅ |
+| QED3.2 | ITCM is Hankel-sandwiched static Riesz | ✅ |
+| QED3.3 | Output-transformed ITCM has right-Riesz form | ✅ |
+| QED3.4 | Hankel transform is algebraic right factor | ✅ |
+| QED3.5 | Euler exponent encodes the Riesz order | ✅ |
+| QED3.6 | Same operator, Riesz visible vs absorbed | ✅ |
+
+**Static QED–Riesz Representation Theorem:**
+In the established ITCM representation, the QED transmutation kernel
+factors as a Hankel-sandwiched static Riesz multiplier:
+  K_QED^ITCM = (-1)^s · H_ν ∘ R_{-2s}^stat ∘ H_μ
+Where H_ν^{-1} is admissible, the output representation change
+exposes the literal right-Riesz form:
+  H_ν^{-1} K_QED^ITCM = (-1)^s · R_{-2s}^stat ∘ H_μ
+
+**Status hierarchy:**
+  Maxwell Lorentzian Riesz factorization    :  ✓  (R₂± causal)
+  QED static/reduced Riesz factorization    :  ✓  (R_{-2s}^stat spectral)
+  QED Lorentzian causal Riesz factorization :  OPEN
+
+NOTE: QED3 has NOT solved the Lorentzian causal-lift problem.
+R_{-2s}^stat is a static/spectral factor, established after causal
+orientation was erased. For s > 0, the Riesz order -2s is negative,
+making the factor derivative/fractional-operator-like rather than
+propagator-like — a qualitative difference from Maxwell's R₂±.
+
+**Architectural parallel:**
+
+                     sector factor            Riesz structure
+  Objecthood:        I_sector                 T_POT
+  Maxwell:           d  (local)               R₂±  (Lorentzian causal)
+  QED (static):      H_μ (nonlocal)           R_{-2s}^stat (spectral/static)
+
+The nonlocal Hankel factor is characteristic of the reduced
+spectral/loop representation.
+
+### QED4 — Representation-Covariant Riesz Factorization (CURRENT)
+
+**Key distinction:**
+  "Contains THIS literal Riesz operator" is NOT invariant (QED4.2).
+  "Factors through the Riesz CLASS" CAN BE covariant (QED4.3).
+
+**QED4 examples (6 Z3-verified):**
+
+| # | Name | Status |
+|---|------|--------|
+| QED4.1 | Transported factorization is covariant | ✅ |
+| QED4.2 | Literal Riesz visibility is NOT invariant | ✅ |
+| QED4.3 | Riesz-class factorability IS covariant | ✅ |
+| QED4.4 | Admissible rep change exposes sandwiched Riesz | ✅ |
+| QED4.5 | Invertible rep change preserves information | ✅ |
+| QED4.6 | Static reduction does NOT preserve causal info | ✅ |
+
+**Emerging hierarchy:**
+
+  literal visible Riesz factor
+      ↓  representation dependent (QED4.2)
+  Riesz-class factorability
+      ↓  candidate invariant property (QED4.3)
+  static reduction
+      ↓  information loss (QED4.6)
+  Lorentzian lift requires extra data (QED2.5)
+
+The physically interesting property is:
+  [K]_rep admits an admissible representative that factors
+  through the Riesz class.
+Not: K literally contains R.
+
+**Important distinction (QED4.5 vs QED4.6):**
+  Representation changes are invertible (info-preserving).
+  Static reduction Π_red is NOT invertible (erases ± orientation).
+  Therefore: representation transformation ≠ causal reduction.
+
+### QED5 — Admissible Representation Classes and Conditional Lorentzian Lift (CURRENT)
+
+**Purpose**: bridge from the quotient-level statement [K]_rep to the
+still-open Lorentzian lift.
+
+**QED5 examples (8 Z3-verified):**
+
+| # | Name | Status |
+|---|------|--------|
+| QED5.1a | Representation equivalence is reflexive | ✅ |
+| QED5.1b | Representation equivalence is symmetric | ✅ |
+| QED5.1c | Representation equivalence is transitive | ✅ |
+| QED5.2 | Factorability descends to the quotient [K]_rep | ✅ |
+| QED5.3 | Reduction is NOT a representation isomorphism | ✅ |
+| QED5.4 | Compatible sections give Lorentzian factorization | ✅ |
+| QED5.5 | Operator lift ≠ factorization lift | ✅ |
+| QED5.6 | Causal orientation requires extra data (ε) | ✅ |
+
+**Key results:**
+- [K]_rep is well-defined: ~_rep is an equivalence relation (QED5.1).
+- RF_𝔑([K]_rep) is well-defined: factorability descends (QED5.2).
+- Π_red ∉ Iso_rep: reduction is NOT a representation change (QED5.3).
+- Conditional lift: compatible sections give K_L = R_L A_L (QED5.4).
+- Operator lift ≠ factorization lift: factor structure > composite (QED5.5).
+- Causal orientation is extra data: ε ∈ {+,-} required (QED5.6).
+
+**Remaining open problem (maximally precise):**
+Does the actual QED static factorization
+  R_{-2s}^stat ∘ H_μ
+admit an admissible, composition-compatible Lorentzian lift?
+  R_{-2s}^stat ∘ H_μ  ←[Π_red]←  R_{-2s,E}^ε ∘ A_Lor
+with correct typing, causal structure, covariance, bundle data,
+and admissibility of A_Lor.
+
+**Project status:**
+  Maxwell    : manifest Lorentzian Riesz factorization          ✓
+  QED/ITCM   : static Riesz factorization (Hankel-sandwiched)   ✓
+  Rep theory  : factorability survives admissible isos           ✓
+  Quotient    : [K]_rep Riesz-factorable is well-defined         ✓
+  Reduction   : not invertible (Π_red ∉ Iso_rep)                ✓
+  Lift        : requires compatible sections + causal ε          ✓
+  QED Lor lift: OPEN (sharp frontier, all prerequisites earned)
+
+### QED6 — Lorentzian Lift Audit (CURRENT)
+
+**QED6.1 ✓**: Riesz-member availability — R_{-2s}^± exists for all s.
+  Entire family (BGP normalization removes poles of γ^{(α-4)/2}).
+  Imported from riesz_analytic_geometry_paper.kleis.
+  At negative α: derivative distributions, not propagators.
+
+**QED6.2 ✓**: Exact static image — Π_stat(R_{-2s}^±) = R_{-2s}^stat.
+  Consistent with QED3 identification (-t²)^s = (-1)^s t^{2s}.
+  Imported from riesz_causal_lift.kleis + pot_gravity_lorentzian_riesz.kleis.
+
+**QED6.3 REVISED** (corpus audit + provenance correction):
+  H_μ is a representation map (radial Fourier/Hankel), not automatically
+  a physical sector operator. The bridge file classifies:
+    δ = μ - ν = 0: exact Riesz (P_{νν} = I, no sector factor)
+    δ ≠ 0: spectral-index deformation (sector content = P_{νμ} = H_ν^{-1}H_μ)
+
+  **QED6.3a**: Establish H_μ = representation map (corpus-supported).
+
+  **QED6.3b — Audit of the claimed physical QED index shift**:
+    OLD CORPUS CANDIDATE: interacting QED ⟹ δ ≠ 0.
+    INDEPENDENT DERIVATION: **δ = 0 IS THE BASELINE.**
+
+    Three Z3-verified theorems (6.3b-1/2/3) establish:
+
+    6.3b-1 ✓: K_ν = H_ν⁻¹ M_{Π(k²)} H_ν commutes with B_ν.
+      (Ward reduction → scalar multiplier; multiplication commutes;
+       same-order intertwining follows by spectral calculus.)
+
+    6.3b-2 ✓: Nontrivial Π(k²) ≠ 0 does NOT imply ν_out ≠ ν_in.
+      (Running spectral weight ≠ shift of Bessel order.)
+
+    6.3b-3 ✓: Same-H_ν spectral multiplier cannot intertwine with
+      a different B_μ where B_μ(K(x)) ≠ B_ν(K(x)).
+      (Uses 6.3b-1 commutation + B_μ ≠ B_ν on range of K → contradiction.)
+
+  **QED6.3c — Bessel-order rigidity on nondegenerate range**:
+    UPGRADE from "baseline" to "uniquely forced":
+
+    6.3c ✓: If K B_ν = B_ν K AND K B_ν = B_μ K, then
+      B_μ(Kf) = B_ν(Kf) for all f (Z3-verified).
+      Classical Bessel structure: (B_μ - B_ν)g = ((μ-ν)/y)g'.
+      If (Kf)'(y₀) ≠ 0 for any f, y₀ > 0 → μ = ν exactly.
+      Nondegeneracy is satisfied by any nontrivial spectral
+      multiplier M_{Π(k²)}, so interacting QED always qualifies.
+
+    CONCLUSION: δ = 0 is not merely the natural baseline; it is
+    UNIQUELY FORCED for Ward-reduced QED with nonconstant range.
+    The old corpus claim δ ≠ 0 is excluded, not just burden-reversed.
+
+    BURDEN REVERSED: the old corpus claim (§9.3–9.4: running coupling
+    = Bessel index shift) is not derived from standard QED. Possible
+    source of conflation: dimensional regularization d = 4 - 2ε gives
+    ν(d) = d/2 - 1, but that is a regulator shift, not an interaction shift.
+
+    CONSEQUENCE: at δ = 0 the troublesome P_{νμ} disappears.
+    The QED Lorentzian-lift problem simplifies to the already-
+    characterized causal-lift: R_{-2s}^stat ← R_{-2s}^±.
+
+  Also revised:
+    - QED3.4 example renamed: "Hankel transform is algebraic right factor"
+    - QED3 summary: physical sector = I for δ=0, P_{νμ} for δ≠0
+
+  Revised architectural table:
+                       sector structure         Riesz structure
+    Maxwell:           d  (local)               R₂±  (Lorentzian causal)
+    Pure ITCM weight:  I                        R_{-2s}^stat
+    Ward-reduced QED:  A_{Π,s}                  R_{-2s}^stat
+    QED (δ≠0):         P_{νμ} = H_ν^{-1}H_μ    R_{-2s,μ}^stat
+    Note: δ≠0 row must defeat rigidity theorem (6.3c).
+          A_{Π,s} = H_ν⁻¹ M_{Π(k²)/k^{2s}} H_ν (same-sector spectral dressing).
+
+  **QED6.4 — Same-Order Spectral Factorization (93/93)**:
+
+    KEY DISTINCTION: δ = 0 kills the index-shift factor P_{νμ} but does
+    NOT force A_stat = I. The pure ITCM power weight T_s = R_{-2s}^stat
+    collapses, but the Ward-reduced QED multiplier M_{Π(k²)} generally
+    differs from M_{k^{2s}}.
+
+    6.4a ✓: If M_Π = M_R ∘ M_A (spectral factorization), then
+      K_red = R_stat ∘ A_stat (Hankel-dressed factorization inherits).
+      Middle cancellation: H_ν H_ν⁻¹ = I between the two factors.
+
+    6.4b ✓: δ = 0 does NOT imply A_stat = I (countermodel exists).
+      A nontrivial same-order spectral quotient is consistent.
+
+    6.4c ✓: Pure-Riesz collapse K_red = R_stat requires explicitly A_stat = I.
+      Identifies the exact extra premise for the pure causal-lift case.
+
+    CONSEQUENCE: the old "at δ=0, problem collapses to pure Riesz lift"
+    was premature. It holds only for pure power-weight, not general QED.
+
+  **QED6.5 — Admissibility of the Spectral Quotient (98/98)**:
+
+    Three distinct questions hidden inside "admissibility":
+    IR regularity, representative dependence, and R₀ endpoint collapse.
+
+    6.5a ✓: On-shell representative (Π_R(0)=0) gives admissible quotient.
+      F_QED(ρ) = ∫x(1-x)ln[1+ρx(1-x)]dx, F'(0) = 1/30.
+      Therefore Π_R(k²) = C·k² + O(k⁴), so a_s ~ C·k^{2-2s}.
+      For s < 1 (including dim-reg s = ε/2 → 0): no IR obstruction.
+
+    6.5b ✓: Quotient bounded near physical s→0 specialization.
+      Existence of well-defined factorization K_Π = R_stat ∘ A_stat
+      with nonzero quotient confirmed.
+
+    6.5c ✓: Representative-dependence OBSTRUCTION.
+      Π → Π + C₀ adds singular C₀·k^{-2s} for Re(s) > 0.
+      Quotient admissibility is NOT Q-class invariant.
+      Clean quotient requires canonical on-shell Π_R(0) = 0.
+
+    6.5d ✓: R₀ ENDPOINT COLLAPSE. s → 0 ⟹ R_{-2s}^stat → I.
+      K_Π = I ∘ A_{Π,0} = A_{Π,0}. Factorization becomes trivially
+      true but nontrivially empty — no staging separation survives.
+      This is the RF6 warning made concrete for QED.
+
+    6.5e ✓: TANGENT-FAMILY nontriviality.
+      ∂/∂s k^{2s}|_{s=0} = 2 ln k ≠ 0. Physical one-loop QED retains
+      the tangent of the Riesz family at R₀, not a member R_α.
+      Bridge formula: [1-(1+ρu)^{-ε}]/ε → ln(1+ρu) is precisely this.
+
+    TWO RIESZ APPEARANCES IN QED:
+      R_{-2s}^stat : regularization/analytic-continuation family (→ I at s=0)
+      R₂           : physical photon causal propagation (D_dressed ~ R₂ ∘ A_Π)
+      These are structurally different and should not be conflated.
+
+  **QED6.6 — Lorentzian Lift and Physical Causal Riesz Staging (108/108)**:
+
+    CRITICAL CORRECTION: standard QED photon propagator is Feynman, not R₂±.
+    D₀^F(q) = -ig_μν/(q²+iε). The Riesz causal dictionary identifies R₂±
+    with retarded/advanced Green functions. Writing D_dressed^F = R₂± ∘ A_Π
+    without proof would repeat the causal-semantic mistake just corrected.
+
+    Branch (a): Regulator-family Lorentzian lift
+      6.6a-1 ✓: Finite-s lift is conditional on compatible sections.
+        QED5.4 specialized — not a new existence proof.
+      6.6a-2 ✓: R₀⁺ = R₀⁻ = δ₀. Both causal orientations coincide
+        at α=0. No causal distinction survives at the regulator endpoint.
+      VERDICT: R_{-2s} branch is analytic continuation, not physical
+        propagation. May admit finite-s lift, but moot at s=0.
+
+    Branch (b): Physical dressed photon factorization
+      6.6b-1 ✓: D_eff^F = D₀^F ∘ A_Π^F (Dyson/transverse).
+        Standard QED, uses Feynman propagator.
+      6.6b-2 ✓: D₀^F ≠ R₂⁺ and D₀^F ≠ R₂⁻.
+        Feynman is NOT a single causal Riesz member.
+      6.6b-3 ✓: D_eff± = R₂± ∘ A_Π± (conditional on retarded/advanced).
+        THIS is the actual candidate for causal Riesz staging.
+      6.6b-4 ✓: If supp(A f) ⊆ J⁺(supp f), then supp(R₂± ∘ A f) ⊆ J⁺(supp f).
+        Uses Sub for ⊆ (not equality), J⁺ monotonicity + transitivity.
+        Passed adversarial support-typing audit.
+
+    Branch (c): POSITIVE CLOSURE — causal dressing from QED microcausality
+      6.6c-1 ✓: Retarded polarization from microcausality.
+        Π_R = -iθ(x⁰)⟨[j^μ(x),j^ν(0)]⟩, spacelike commutativity
+        → supp(Π_R f) ⊆ J⁺(supp f). Imported QFT, verified consequences.
+        Uses Sub for ⊆ throughout. Passed adversarial audit.
+      6.6c-2 ✓: Causal Dyson dressing.
+        D_R = D₀R + D₀R ∘ Π_R ∘ D_R = D₀R ∘ A_Π^R
+        where A_Π^R = I + Π_R ∘ D_R.
+      6.6c-3 ✓: A_Π^R IS RETARDED (DERIVED, not assumed).
+        supp(I(f)) ⊆ J⁺(supp f)         [I local, J⁺ closure]
+        supp(Π_R(D_R(f))) ⊆ J⁺(supp f)  [composition chain]
+        support-of-sum rule closes. Uses Sub throughout.
+        (Repaired from earlier equality-based version that was tautological.)
+      6.6c-4 ✓: PHYSICAL CAUSAL RIESZ FACTORIZATION (retarded).
+        D_R = R₂⁺ ∘ A_Π^R (in transverse massless sector).
+      6.6c-3A ✓: Advanced dressing is advanced (DERIVED).
+        supp(A_Π^A f) ⊆ J⁻(supp f). Same structure as 6.6c-3 with J⁻.
+        Uses Sub throughout.
+      6.6c-4A ✓: PHYSICAL CAUSAL RIESZ FACTORIZATION (advanced).
+        D_A = R₂⁻ ∘ A_Π^A (in transverse massless sector).
+
+    *** QED LORENTZIAN CAUSAL RIESZ FACTORIZATION: DERIVED ***
+    Both ± branches explicitly verified, not "by analogy."
+
+    Provenance (four-line chain):
+      microcausality        → Π_R retarded, Π_A advanced    (imported QFT)
+      standard causal QED   → D_R, D_A satisfy Dyson        (imported)
+      support algebra       → A_Π^R retarded, A_Π^A advanced (Kleis/Z3)
+      D₀R=R₂⁺, D₀A=R₂⁻    → D_R=R₂⁺∘A_Π^R, D_A=R₂⁻∘A_Π^A (Kleis/Z3)
+    NOT claimed: nonperturbative existence of exact D_R, D_A.
+
+    SIX RIESZ ROLES IN QED:
+      R_{-2s}^stat     : analytic-regulator family
+      ∂_s R_{-2s}|₀    : logarithmic one-loop tangent
+      R₂⁺              : retarded photon propagation (Riesz staging)
+      R₂⁻              : advanced photon propagation (Riesz staging)
+      A_Π^R             : retarded interaction dressing
+      A_Π^A             : advanced interaction dressing
+
+    FINAL STATUS (110/110, QED6 FROZEN):
+      Maxwell Lorentzian causal Riesz factorization   : ✓ (R₂± ∘ d)
+      QED static/reduced Riesz factorization          : ✓ (QED3)
+      QED same-order rigidity (δ=0)                   : ✓ (QED6.3b/c)
+      QED regulator R₀ collapse                       : ✓ (QED6.5d)
+      QED Feynman ≠ causal Riesz                      : ✓ (QED6.6b-2)
+      QED LORENTZIAN CAUSAL RIESZ FACTORIZATION (+)   : ✓ (QED6.6c-4)
+      QED LORENTZIAN CAUSAL RIESZ FACTORIZATION (−)   : ✓ (QED6.6c-4A)
+
+**Total: 110/110 Z3-verified examples (RF1-RF5, RF4F, MX1-MX7, QED1-QED6.6c-4A).**
+**QED6: FROZEN. Both ± branches verified. Support uses Sub (adversarial audit passed).**
+
+**PREPRINT CORRECTION (2026-09-08):**
+  docs/papers/revised/pot_renormalization_paper.kleis — four surgical edits:
+  1. Table: "Running of coupling constants with energy scale" →
+     "General unequal-order ITCM transmutation; QED running enters
+     through the scale-dependent weight w(k, μ_R), not through a
+     Bessel-order shift"
+  2. §running paragraph: removed "this is an index shift" claim,
+     replaced with [K_ν, B_ν] = 0 and μ = ν for Ward-reduced QED;
+     added dimensional-regularization remark (ν(d) = d/2 - 1 is
+     regulator effect, not interaction content)
+  3. α running paragraph: "is the ITCM index shift in action" →
+     "is encoded in the scale dependence of the QED spectral multiplier"
+  4. Formalization summary: "intertwining index shift" → "general
+     intertwining structure" + note citing QED6 (110 examples)
+  5. Conclusion: added sentence citing 110 Riesz factorization examples
+
+**The session's most important result**: RF1.4's abstract distinction
+(set-theoretic ≠ admissible factorability) has become the central
+theorem-generating mechanism. The Riesz algebra says R₃ = R₂∘R₁;
+the ontology does not automatically say R₃∘A ≡ R₂∘(R₁∘A) admissibly.
 
 Conceptual payoff: persistent identity has led directly to the
 unresolved dynamical-selection problem of POT itself. The objecthood
@@ -5812,10 +6461,12 @@ No conjectures.  All claims are literature theorems or verifiable combinations.
 Fused `simplify_deep`: post-order walk, expand non-opaque, decompose
 ∨∧∀∃, egg only on arithmetic leaves. Implemented in theory MCP.
 
-### ADR-039: BitVector Type System — PROPOSED
+### ADR-039: BitVector Type System — PARTIALLY IMPLEMENTED
 
-Hybrid width inference for `BitVec(n)`. Phases: `bvconst` rule → width
-propagation → quantifier parsing → LSP. Not yet implemented.
+As inspected on 2026-12-11, `bvconst` width inference, width propagation and
+parametric Z3 quantifier types are implemented in the working tree. Strict
+mismatch rejection remains unfinished; complete LSP/diagnostic acceptance is not
+established. The original proposal is retained in ADR-039.
 
 ### Egg Simplify
 

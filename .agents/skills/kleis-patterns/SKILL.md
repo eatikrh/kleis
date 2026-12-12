@@ -2,40 +2,57 @@
 name: kleis-patterns
 description: >-
   Kleis Z3 theory-building patterns for avoiding solver blowup, structuring
-  axioms, and handling conflicting hypotheses. Use when writing or debugging
-  .kleis theory files, especially when Z3 returns Unknown, times out, or
-  crashes with memory errors.
+  axioms, handling conflicting hypotheses, and organizing multi-file theory
+  programs. Use when writing or debugging .kleis theory files, especially
+  when Z3 returns Unknown, times out, or crashes with memory errors. Also
+  covers MCP tool usage, type mapping, implication parsing, and
+  theory-program architecture idioms discovered through the POT research
+  program.
+allowed-tools:
+  - Grep
+  - Read
+  - Shell
+  - CallMcpTool (project-0-kleis-kleis-theory)
 ---
 
 # Kleis Patterns
 
 Patterns for writing .kleis theories that verify cleanly with Z3.
-Each pattern includes the problem it solves, the solution, and a
-reference example in the codebase.
+Each pattern includes the problem, solution, and codebase reference.
+
+## Learning Kleis
+
+Before writing theory files, learn the language from the Kleis manual:
+
+- **Local copy:** `~/git/cee/kleis/docs/manual/` (authoritative source)
+- **Online:** https://kleis.io/docs/manual/book/
+
+Key chapters for theory-building:
+- [Bit-Vectors](https://kleis.io/docs/manual/book/chapters/16-bit-vectors) —
+  `BitVec` types, Z3-native operations, and operations that are declared
+  but **not yet translated** in the Z3 backend (e.g., `ite` on bitvectors
+  is uninterpreted; `bvugt`/`bvuge` are planned but not yet native).
+  Always check the manual's Z3 Status column before using an operation
+  in a proof obligation.
+
+For Z3 debugging procedures, CLI reference, and env vars, see
+[references/z3-debugging.md](references/z3-debugging.md).
 
 ---
 
 ## Pattern 1: Example-Local Premises
 
-**Problem:** A theorem requires extra hypotheses (e.g. injectivity,
-faithfulness) that, when added as structure axioms alongside existing
-bidirectional `iff` predicates, cause Z3 existential fanout and
-memory explosion.
+**Problem:** Extra hypotheses as structure axioms cause Z3 fanout.
 
-**Solution:** Put the hypotheses inside the example's `assert` as
-premises of an implication — not in a structure.  Z3 reasons
-conditionally rather than asserting them globally.
+**Solution:** Put hypotheses inside `assert` as implication premises.
 
 ```kleis
-// ❌ BAD — global axioms cause fanout with iff predicates
+// ❌ BAD — global axiom causes fanout
 structure InjectiveProjection {
     axiom inj : ∀(x : ℤ, y : ℤ). project(x) = project(y) → x = y
 }
-example "theorem" {
-    assert(∀(U : Fib). observable_trivial(U) → U = fib_id)
-}
 
-// ✅ GOOD — hypothesis is a local premise in the implication
+// ✅ GOOD — hypothesis is a local premise
 example "theorem" {
     assert(
         (∀(x : ℤ, y : ℤ). project(x) = project(y) → x = y)
@@ -44,529 +61,640 @@ example "theorem" {
 }
 ```
 
-**Reference:** `examples/cantor/pot_bridge.kleis` — "MAIN THEOREM"
-uses `(hypothesis₁ ∧ hypothesis₂) → conclusion` inside assert.
-
 ---
 
 ## Pattern 2: Doctrine Parameterization
 
-**Problem:** Two sets of axioms conflict (e.g. "CH holds" vs "CH fails",
-or "strict doctrine" vs "anticipatory doctrine") and cannot coexist as
-simultaneously-loaded structures.
+**Problem:** Conflicting axiom sets cannot coexist as structures.
 
-**Solution:** Introduce a discriminant data type and parameterize the
-conflicting operations by it. Each axiom is pinned to its tag value.
+**Solution:** Discriminant data type; axioms pinned to tag values.
 
 ```kleis
 data Doctrine = Strict | Anticipatory
-
 operation lawful : Doctrine × Act → Bool
 
 structure StrictRules {
     axiom req : ∀(a : Act).
         lawful(Strict, a) → armed_attack(target(a), attacker(a))
 }
-
-structure AnticipatoryRules {
-    axiom req : ∀(a : Act).
-        lawful(Anticipatory, a) →
-            (armed_attack(target(a), attacker(a))
-             ∨ imminent_attack(target(a), attacker(a)))
-}
 ```
-
-Both structures load, but their axioms never interfere because they
-are scoped to different `Doctrine` values.
-
-**Reference:** `examples/authorization/un_charter_article51.kleis`
 
 ---
 
-## Pattern 3: Element-Driven Lazy Loading
+## Pattern 3: Structure Loading Rules (Empirically Verified 2026-09-07)
 
-**Problem:** A file has many structures, but loading all their axioms
-for every example wastes solver time or causes conflicts.
+**The rule is binary:**
 
-**Solution:** Kleis loads a structure lazily — only when an example
-references one of its **elements**. Operations declared at file scope
-are always available, but a structure's axioms only enter the solver
-when its elements are used.
+| Structure type | Z3 loading behavior |
+|----------------|---------------------|
+| **Non-parameterized** | **Always auto-loads** — all axioms immediately available to Z3. No selectivity: every non-parameterized structure in the file loads, regardless of whether its operations or elements are referenced. |
+| **Parameterized** (`structure S(T)`) | **Never auto-loads** — skipped with "load on demand" message. Currently there is no mechanism to trigger loading: not `element` references, not `implements S(ℤ)`, not operation usage. Axioms in parameterized structures are invisible to Z3 verification. |
 
-Design principle:
-- Put shared operations at file scope (outside any structure)
-- Put axiom groups in separate structures, each with its own elements
-- Examples that reference `model_A` load `NonInjectiveProjection`;
-  examples that reference `model_C` load `FiberStructure`; etc.
+**Consequences for axiom isolation:**
+
+1. Moving operations to file scope does NOT prevent non-parameterized
+   structure loading. The structure loads because it exists, not because
+   its operations are referenced.
+
+2. Splitting one non-parameterized structure into multiple smaller
+   non-parameterized structures does NOT help — all of them auto-load.
+   (Useful only if each is small enough to avoid E-matching cascades.)
+
+3. To **prevent** axioms from loading, you must either:
+   - Make the structure parameterized (axioms become invisible), OR
+   - Put the axioms in a separate `.kleis` file that is not imported.
+
+4. When axioms must be selectively available, use **local premises**
+   (Pattern 26): state needed axioms as implication premises inside
+   `assert(...)`. Combined with a parameterized structure (so nothing
+   auto-loads), this gives each theorem exactly its dependency cone.
+
+**The dependency-cone architecture:**
 
 ```kleis
-// File-scope operations (always available)
-operation project : OntTag → ObsTag
-operation ont_eq : OntTag → OntTag → Bool
+// Operations at file scope — available everywhere
+operation f : ℤ -> ℤ
+operation g : ℤ -> ℤ
 
-// Structure A — loads only when model_A or model_B is referenced
-structure NonInjectiveProjection {
-    element model_A : OntTag
-    element model_B : OntTag
-    axiom distinct : ¬ont_eq(model_A, model_B)
-    axiom same_obs : obs_eq(project(model_A), project(model_B))
+// Axioms in parameterized structure — NEVER auto-loads
+structure Axioms(T) {
+    axiom ax_f : ∀(x : ℤ). f(x) = x + 1
+    axiom ax_g : ∀(x : ℤ). g(x) = x * 2
 }
 
-// Structure B — loads only when model_C etc. is referenced
-structure FiberStructure {
-    element model_C : OntTag
-    element model_D : OntTag
-    axiom fiber_C : obs_eq(project(model_C), project(model_A))
-    // ...
+// Each example carries exactly its needed premises
+example "theorem using only ax_f" {
+    assert(
+        (∀(x : ℤ). f(x) = x + 1)      // local premise
+        → f(2) = 3)                      // goal
+}
+
+example "theorem using both" {
+    assert(
+        (∀(x : ℤ). f(x) = x + 1)      // premise 1
+        → (∀(x : ℤ). g(x) = x * 2)    // premise 2
+        → f(2) + g(3) = 9)              // goal
 }
 ```
 
-**Reference:** `examples/cantor/pot_bridge.kleis` — 9 structures,
-only the relevant subset loads per example.
+This yields a dependency ledger: each theorem's premises are its
+complete axiom manifest. No solver pollution from unrelated axioms.
+
+**Origin:** `theories/pot_virtual_work_stability.kleis` — APOT-3
+(global symplectic non-degeneracy) was trivial (11 instances, 105ms)
+with 4 local premises, but timed out (278K instances) when 13
+structure axioms auto-loaded and cascaded via E-matching.
 
 ---
 
 ## Pattern 4: Never Use `iff` — Use Separate → Axioms
 
-**Problem:** `iff(P, Q)` in Kleis is translated by the Z3 backend
-(`src/solvers/z3/backend.rs`) to **Z3 boolean equality** `P == Q`,
-NOT to `(P → Q) ∧ (Q → P)`.
-
-Z3's `(= P Q)` creates a **definitional equality** — the solver can
-freely substitute one side for the other in both directions via
-E-matching. When P is a boolean function and Q is a quantified formula,
-this creates a bidirectional rewriting system that amplifies
-instantiation chains into matching loops → memory explosion.
-
-**Solution:** Always use separate forward and backward `→` axioms.
-Each direction gets its own independent trigger pattern. The backward
-direction's trigger (`∀x. P(U,x)` as antecedent) is harder for Z3
-to activate, keeping instantiation controlled.
+`iff(P, Q)` translates to Z3 `P == Q` (boolean equality), NOT
+`(P → Q) ∧ (Q → P)`. Creates bidirectional rewriting loops → OOM.
+Always use separate `_fwd` / `_bwd` → axioms.
 
 ```kleis
-// ❌ iff → Z3 `==` → bidirectional rewriting loop → OOM
-axiom def : ∀(U : Fib).
-    iff(observable_trivial(U),
-        ∀(x : ℤ). project(fib_act(U, x)) = project(x))
+// ❌ iff → Z3 == → bidirectional loop → OOM
+axiom def : ∀(U : Fib). iff(observable_trivial(U), ∀(x : ℤ). ...)
 
-// ✅ Separate → axioms → independent Z3 trigger patterns
-axiom def_fwd : ∀(U : Fib).
-    observable_trivial(U) →
-        ∀(x : ℤ). project(fib_act(U, x)) = project(x)
-axiom def_bwd : ∀(U : Fib).
-    (∀(x : ℤ). project(fib_act(U, x)) = project(x)) →
-        observable_trivial(U)
+// ✅ Separate triggers — no matching loops
+axiom def_fwd : ∀(U : Fib). observable_trivial(U) → ...
+axiom def_bwd : ∀(U : Fib). (∀(x : ℤ). ...) → observable_trivial(U)
 ```
-
-This is NOT just "half the instantiation load" — it is a
-fundamentally different Z3 encoding that avoids matching loops.
-Even with BOTH directions as separate axioms, it works.
-
-Similarly, in example asserts, replace `iff(A, B)` with
-`and(A → B, B → A)`.
-
-**Reference:** `theories/pot_projection_kernel_gauge_bridge.kleis`
-— PredicateDefinitions uses fwd/bwd pattern for all 4 predicates.
-
-**Root cause in Rust (DO NOT CHANGE without asking):**
-`src/solvers/z3/backend.rs` line ~2926: `a._eq(&b)` for iff.
 
 ---
 
 ## Pattern 5: ℤ Encoding for Performance
 
-**Problem:** Custom `data` types with constructors (e.g.
-`data State = St(ℤ)`) create ADT overhead in Z3 — constructor/
-destructor axioms, injectivity lemmas, datatype recognizers.
-
-**Solution:** Use bare `ℤ` for state/observable encodings when the
-structure is uninterpreted. The operations carry the semantics.
-
-```kleis
-// ❌ ADT overhead
-data State = St(ℤ)
-data Obs = Ob(ℤ)
-operation project : State → Obs
-
-// ✅ Lightweight — Z3 treats as plain integers
-operation fib_act : Fib → ℤ → ℤ
-operation project : ℤ → ℤ
-```
-
-**When to use `data` types:** When you need pattern matching on
-constructors (e.g. `data Doctrine = Strict | Anticipatory`).
+`data State = St(ℤ)` creates ADT overhead. Use bare `ℤ` for
+uninterpreted state/observable encodings. But see Pattern 22 for
+when ADT wrappers are needed for sort separation.
 
 ---
 
 ## Pattern 6: Closed-World Guards
 
-**Problem:** Z3 can invent witnesses for existential quantifiers,
-satisfying predicates you intended to be false in your scenario.
-
-**Solution:** Add a "no evidence" structure that universally negates
-the existential source.
-
-```kleis
-// Without guard: Z3 freely invents Intel(k) for any k
-// and sets credible(Intel(k)) = true
-
-// ✅ Closed-world guard prevents phantom witnesses
-structure NoEvidence {
-    axiom no_ev : ∀(e : ThreatEvidence). ¬evidence(Iran, US, e)
-}
-```
-
-**Reference:** `examples/authorization/un_charter_article51.kleis`
-— `NoEvidence` structure.
+Z3 invents witnesses for existentials. Add universal negation:
+`axiom no_ev : ∀(e : T). ¬evidence(Iran, US, e)` to prevent
+phantom witnesses.
 
 ---
 
-## Pattern 7: Bare-Variable Equality in Function Arguments
+## Pattern 7: Bare-Variable Equality in implies()
 
-**Problem:** Inside `implies(...)` function arguments, `x = y` where
-both sides are bare variables is parsed as a record literal, not an
-equality expression.
+**Problem:** `x = y` inside `implies(...)` where both sides are bare
+variables is parsed as a record literal, not equality.
 
-**Solutions (in order of preference):**
-1. Use `→` infix in structure axioms: `f(x) = f(y) → x = y`
-2. Use `equals(a, b)` function inside `implies()` calls
-3. Parenthesize: `implies(..., (x = y))` — works but less readable
+**Solution:** Use `→` infix in axioms, or `equals(a, b)` in implies().
 
 ```kleis
-// ❌ Parser treats x = y as record literal inside implies()
+// ❌ Parsed as record literal
 axiom inj : ∀(x : ℤ, y : ℤ). implies(project(x) = project(y), x = y)
 
-// ✅ Use → in structure axioms
+// ✅ Use → infix
 axiom inj : ∀(x : ℤ, y : ℤ). project(x) = project(y) → x = y
-
-// ✅ Use equals() inside implies() function calls
-assert(∀(a : ℤ, b : ℤ). implies(f(a) = f(b), equals(a, b)))
 ```
-
-Note: `f(x) = f(y)` works fine (function calls, not bare variables).
-Only `x = y` where BOTH sides are plain variables triggers the issue.
 
 ---
 
 ## Pattern 8: Skip Consistency Check for Group-Theoretic Axioms
 
-**Problem:** Kleis runs a consistency check (Phase 1: E-matching,
-Phase 2: MBQI) before the first example to verify all loaded axioms
-are mutually satisfiable. For group-theoretic axioms (`assoc`,
-`act_compose`, identity, inverses), the consistency check must build
-a model of an infinite group — which requires unbounded quantifier
-instantiation. The check blows up (100K+ instantiations, OOM) even
-though every actual proof is trivial (~100ms).
-
-**Diagnosis:** With `KLEIS_Z3_DEBUG=1`, you see:
-```
-[Z3 DEBUG] check_consistency Phase 1: solver.check()...
-[quantifier_instances] assoc : 75000 : ...
-[quantifier_instances] act_compose : 45000 : ...
-[Z3 DEBUG] Phase 1 done in 8085ms: Unknown canceled
-[Z3 DEBUG] Phase 2: MBQI...
-⚠️  Z3 memory watchdog: 2189MB used > 2048MB limit
-```
-
-Meanwhile subsequent examples (which skip the cached consistency
-check) all verify in ~105ms.
-
-**Solution:** Skip the consistency check entirely:
-
-```bash
-KLEIS_Z3_SKIP_CONSISTENCY=1 kleis test file.kleis
-```
-
-**When to use:** When the axiom set defines standard algebraic
-structures (groups, rings, modules) whose consistency is known
-a priori — the axioms are textbook definitions, not conjectures.
-
-**When NOT to use:** When axioms are novel or machine-generated
-and you genuinely need Z3 to check they aren't contradictory.
-
-**How it works (Rust):**
-`src/axiom_verifier.rs` line ~642: `KLEIS_Z3_SKIP_CONSISTENCY`
-bypasses the `self.backend.check_consistency()` call. The
-`consistency_checked` flag is set true so it's never retried.
-
-**Reference:** `theories/pot_projection_kernel_gauge_bridge.kleis`
-— run header documents this pattern.
-
----
-
-## Diagnosing Z3 Failures
-
-When Z3 returns Unknown, crashes, or times out, follow this procedure:
-
-### Step 1: Enable Z3 debug logging
-
-```bash
-KLEIS_Z3_DEBUG=1 kleis test file.kleis 2>&1
-```
-
-This enables:
-- Per-axiom timing during structure loading
-- Quantifier instantiation profiling (`[quantifier_instances]` lines)
-- MBQI trace (`(smt.mbqi ...)` lines)
-- Solver statistics after each check
-
-### Step 2: Read the quantifier profile
-
-Look for `[quantifier_instances]` lines in the output:
-
-```
-[quantifier_instances] act_compose : 100000 :   0 : 2207 :   1 : 1
-[quantifier_instances] obs_triv_fwd :     4 :   0 :    0 :   1 : 1
-```
-
-Format: `axiom_name : total_instances : ... : unique_terms : ...`
-
-The **runaway axiom** is the one with 10,000+ instances. Common
-culprits:
-- `act_compose` — 3-variable axiom over uninterpreted functions
-- `assoc` — 3-variable associativity
-- Any axiom with nested `∀` quantifiers
-
-### Step 3: Check Phase 1 vs Phase 2
-
-Kleis's consistency check has two phases:
-- **Phase 1 (E-matching):** 5s timeout. Trigger-based, incomplete
-  for universally quantified axioms. Uses patterns to instantiate.
-- **Phase 2 (MBQI):** 15s timeout. Model-based, systematically
-  explores candidate models. More complete but heavier.
-
-Both try to prove SAT (axioms are consistent). For group axioms,
-neither can build an infinite model in bounded time.
-
-```
-[Z3 DEBUG] check_consistency Phase 1: solver.check()...
-→ (runs for 8 seconds, 100K instantiations, Unknown canceled)
-
-[Z3 DEBUG] check_consistency Phase 2: MBQI with 15000ms timeout...
-→ (assoc: 196K instances, memory watchdog kills at 2189MB)
-
-[Z3 DEBUG] verify_axiom: calling solver.check()...
-→ Unsat in 101ms  ← the actual proof is trivial
-```
-
-If Phase 1+2 (consistency check) is the bottleneck but verification
-is fast, use `KLEIS_Z3_SKIP_CONSISTENCY=1` (Pattern 8).
-
-If verification itself is slow, the axiom set is too large for the
-proof. Split the file so each example loads fewer axioms.
-
-### Step 4: Check z3.log
-
-```bash
-# ALWAYS truncate before a fresh test run
-: > z3.log
-
-# Run the test
-KLEIS_Z3_SKIP_CONSISTENCY=1 KLEIS_Z3_DEBUG=1 kleis test file.kleis 2>&1
-
-# Check what Z3 wrote
-ls -lh z3.log && wc -l z3.log
-```
-
-**IMPORTANT:** z3.log accumulates across evaluations. Always truncate
-before a new test so you get a clean trace. A stale 143MB log mixed
-with a new query makes diagnosis impossible.
-
-Z3 writes its internal trace here. The file contains `[push]`/`[pop]`
-scoping markers, `[assert]` lines, and `[check-sat]` markers.
-
-**What the log tells you:**
-
-| Pattern | Meaning |
-|---------|---------|
-| `[begin-check]` present, no `[end-check]` | Z3 crashed mid-solve |
-| `[begin-check]` absent | Crash before Z3 invoked (Kleis expansion) |
-| `[end-check] sat` / `unsat` | Z3 completed — check result interpretation |
-| Empty (0 lines) | Z3 never invoked — crash in Kleis front-end |
-| Truncated mid-expression | OOM during formula construction |
-| File > 100MB | BV expansion blowup — kill and test subcomponents |
-
-**If the log is empty despite `KLEIS_Z3_DEBUG=1`:** Kleis's debug
-output goes to **stderr**, not z3.log. The `[quantifier_instances]`
-lines and timing info appear in the terminal output. z3.log only
-contains Z3's internal SMT2 trace, not Kleis's debug wrapper output.
-
-Read the **stderr output** from the command (Step 1) for the
-quantifier profile. Read z3.log only when you need the raw SMT2
-assertions Z3 received.
-
-### Step 5: Use env vars to constrain the search
-
-```bash
-KLEIS_Z3_MEMORY_MB=4096 kleis test file.kleis    # Raise memory
-KLEIS_Z3_TIMEOUT_MS=5000 kleis test file.kleis    # 5s hard timeout
-KLEIS_Z3_RLIMIT=5000000 kleis test file.kleis     # Deterministic limit
-```
-
----
-
-## Kleis CLI Reference
-
-### Commands
-
-| Command | Purpose |
-|---------|---------|
-| `kleis test <file>` | Run example blocks as tests |
-| `kleis test -e <name> <file>` | Run only examples matching name |
-| `kleis test -v <file>` | Verbose output per example |
-| `kleis test --raw-output <file>` | Raw output (for piping to typst) |
-| `kleis eval <expr>` | Evaluate an expression |
-| `kleis eval -f <file>` | Evaluate a file |
-| `kleis check <file>` | Parse + type check only |
-| `kleis repl` | Interactive REPL |
-| `kleis repl -l <file>` | REPL with file preloaded |
-| `kleis server` | LSP + DAP for IDE integration |
-| `kleis mcp -p <policy>` | Policy enforcement MCP server |
-| `kleis theory-mcp` | Theory-building MCP server |
-| `kleis review -p <policy> <files>` | CLI/CI code review |
-| `kleis review -f -p <policy> <files>` | Show failures only |
-| `kleis review -a -p <policy> <files>` | With LLM advisory |
-| `kleis review -B main -p <policy> <files>` | Diff-aware review |
-
-### Z3 Environment Variables
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `KLEIS_Z3_DEBUG=1` | off | Full diagnostics: axiom timing, QI profile |
-| `KLEIS_Z3_SKIP_CONSISTENCY=1` | off | Skip axiom consistency check (Pattern 8) |
-| `KLEIS_Z3_TIMEOUT_MS=N` | 0 (none) | Hard timeout (can crash Z3 mid-solve) |
-| `KLEIS_Z3_RLIMIT=N` | 0 (none) | Deterministic work-unit limit (reproducible) |
-| `KLEIS_Z3_MEMORY_MB=N` | 2048 | Memory limit; 0 = unlimited |
-| `KLEIS_Z3_TACTIC=name` | auto | Solving tactic (`ufbv`, `nlsat`, `qfbv`, etc.) |
-
-Compose tactics with `+`: `KLEIS_Z3_TACTIC=elim-small-bv+ufbv`
-
-### Build
-
-Always build with `./scripts/build-kleis.sh`, never raw `cargo build`.
+`KLEIS_Z3_SKIP_CONSISTENCY=1 kleis test file.kleis` — use when
+axioms are textbook definitions (groups, rings, modules) whose
+consistency check causes 100K+ instantiations. Do NOT use when
+axioms are novel or machine-generated.
 
 ---
 
 ## Pattern 9: SAT/UNSAT Interpretation for Existentials
 
-**Problem:** An `assert(∃(g : Fib). P(g))` returns "Assertion disproved"
-(UNSAT). This may look like a Z3 failure but can be a legitimate
-mathematical result — the axioms genuinely prevent the existential
-from being satisfied.
-
-**Diagnosis with `KLEIS_Z3_DEBUG=1`:**
-```
-[Z3 DEBUG] verify_existential: calling solver.check() (7000ms watchdog)...
-(smt.mbqi "started")
-(smt.mbqi :failed orbit_fwd)
-...
-[Z3 DEBUG] verify_existential: solver.check() returned Unsat in 104ms
-```
-
-When MBQI returns **Unsat quickly** (not Unknown/timeout), and the
-quantifier instance count is low (<100), the result is reliable: Z3
-has proved no such witness exists under the loaded axioms.
-
-**When this is a genuine mathematical result:**
-Existentials used as "SAT witnesses" to show a property is achievable
-may be disproved when the axioms are stronger than expected. Example:
-orbit-quotient axioms with Skolemized witnesses can force
-`G_{Q_H} = H` without the free-action hypothesis, because the
-backward witness `orbit_witness(x, gx)` constrains `g` to be in `H`
-via the group action axioms.
-
-**When this is a Z3 artifact:**
-If MBQI returns Unknown (timeout/canceled) rather than Unsat, and
-quantifier instances are 10K+, Z3 failed to build a model — the
-existential might still be satisfiable. Check the MBQI `:failed`
-lines and instance counts.
-
-**Reference:** `theories/pot_projection_gauge_realizability.kleis`
-— G-REAL-4 SAT witness returns Unsat because the orbit axioms are
-  stronger than freeness alone.
+`assert(∃(g). P(g))` returning UNSAT may be a genuine mathematical
+result. Low instances + fast UNSAT = reliable. High instances +
+Unknown = Z3 failed to build model, existential may still hold.
 
 ---
 
-## Pattern 10: Associativity Blowup on Composition Proofs
+## Pattern 10: Associativity Blowup
 
-**Problem:** Proofs that require composing group elements (e.g.,
-`fib_compose(fib_inv(h), g)`) trigger runaway `assoc` instantiation
-(300K+ instances) because Z3 explores all associativity rewritings
-of nested `fib_compose` terms.
-
-**Symptoms (from `KLEIS_Z3_DEBUG=1`):**
-```
-[quantifier_instances] assoc : 305919 : 0 : 81143 : 1 : 1
-[Z3 DEBUG] verify_axiom: solver.check() returned Unknown in 7016ms
-```
-
-**Solutions:**
-1. If the proof is trivial (one composition step), try dropping
-   `assoc` — put it in a structure with an `element` so it only
-   loads when referenced. Many proofs don't actually need associativity.
-2. Split the proof into steps: prove intermediate lemmas in
-   separate examples that each require fewer composition chains.
-3. For equivalence-relation proofs (reflexivity, symmetry,
-   transitivity of orbit equivalence), orbit_fwd + H_inv + H_compose
-   suffice — associativity of the ambient group is often unnecessary.
-
-**Reference:** `theories/pot_projection_gauge_realizability.kleis`
-— G-REAL-5b orbit symmetry hits 305K assoc instances.
+`assoc` triggers 300K+ instances. Drop from loaded structures
+(use element-driven loading), split into intermediate lemmas, or
+use simpler axioms that don't require full associativity.
 
 ---
 
-## Anti-Patterns
+## Pattern 11: Implication Is Right-Associative
 
-### ❌ Using `iff` in predicate definitions
-`iff(P,Q)` → Z3 `P == Q` → bidirectional rewriting loops.
-Always use separate `→` axioms (see Pattern 4).
+**CRITICAL (parser fix 2026-09-04):** `A → B → C` parses as
+`A → (B → C)`, NOT `(A → B) → C`. Guard chains like
+`P(x) → Q(x) → R(x)` are logically equivalent to `P ∧ Q → R`.
+Before the fix, left-associativity corrupted axioms like subgroup
+closure. Fix: `src/kleis_parser.rs` `parse_implication`.
 
-### ❌ Putting conditional hypotheses in structures
-If a hypothesis is only needed for one theorem, it should be an
-example-local premise, not a structure axiom that loads globally.
+---
 
-### ❌ Too many axioms in one file
-Structures without `element` declarations load for EVERY example.
-If examples need different axiom subsets, split into separate files.
-The consistency check (Phase 1) scales with total axiom count.
+## Pattern 12: Quantifier Instantiation Loops
 
-### ❌ Using `data` types for uninterpreted sorts
-`data State = St(ℤ)` adds ADT machinery Z3 must reason about.
-Use bare `ℤ` or uninterpreted sorts via operations.
+Interacting quantified axioms create feedback loops. Example:
+`H_compose` + `act_compose` → 518K+ instantiations (each new
+`fib_compose` term triggers both axioms). Solutions: intermediate
+lemmas, hand-proved / solver-incomplete, or — if the axiom is
+**generative** — replace it with a derived terminal consequence
+(Pattern 27). Note: local premises (Pattern 1/26) do NOT fix
+generative axioms (see Pattern 27 for why).
+Diagnostic: `KLEIS_Z3_DEBUG=1` shows `[quantifier_instances]` counts.
 
-### ❌ Retrying the same Z3 call hoping for different results
-If Z3 crashes or returns Unknown, run with `KLEIS_Z3_DEBUG=1` first.
-Read the quantifier profile. Restructure axioms, don't retry blindly.
+---
 
-### ❌ Treating UNSAT existentials as failures
-When `assert(∃(...). P)` returns "Assertion disproved" (Unsat), this
-may be a genuine mathematical result — the axioms prevent any witness.
-Check the instance count: low instances + fast Unsat = reliable proof
-that no witness exists. See Pattern 9.
+## Pattern 13: Three-Column Status Tracking
 
-### ❌ Interpreting `assert` syntax without parentheses
-In Kleis, `assert(∀(...)...)` requires the outer parentheses:
+Track three columns per theorem: **Mathematical** (proved /
+conditional / hand-verified / external), **Encoding** (faithful /
+known caveat), **Solver** (pass / timeout / crash / skipped).
+"2/8 Z3 pass" does NOT mean 6 theorems failed mathematically.
+
+---
+
+## Pattern 14: Use `Bool` Not `𝔹` for Z3 Boolean Sort
+
+**Problem:** `𝔹` (Unicode U+1D539) is NOT in the Z3 type mapping.
+Operations typed as `ℤ → 𝔹` are declared as `Int → Int` in Z3,
+causing `implies requires Bool arguments` errors.
+
+**Solution:** Always use `Bool` or `Boolean` in operation signatures.
+
 ```kleis
-// ❌ Parse error
-assert ∀(x : ℤ). P(x)
+// ❌ 𝔹 maps to uninterpreted sort (Int) — implies() will fail
+operation p : ℤ → 𝔹
 
-// ✅ Correct
-assert(∀(x : ℤ). P(x))
-```
-Every `assert` must have parentheses around its argument.
-
-### ❌ Using `= true` for Bool predicates
-Kleis sorts `Bool` as a first-class type. Comparing `pred(x) = true`
-creates a `Bool vs Int` sort mismatch because `true` may be resolved
-as an integer constant.
-```kleis
-// ❌ Sort mismatch: Bool vs Int
-axiom H_id : in_H(fib_id) = true
-
-// ✅ Bare predicate
-axiom H_id : in_H(fib_id)
+// ✅ Bool maps to Z3 Bool sort
+operation p : ℤ → Bool
 ```
 
-### ❌ Assuming `iff(P, Q)` means `(P → Q) ∧ (Q → P)` in Z3
-It doesn't. Kleis translates `iff` to Z3 boolean equality `P == Q`.
-See Pattern 4 for the correct alternative.
+Note: `ℤ`, `ℝ`, `ℚ`, `ℕ`, `ℂ` all have correct Z3 mappings.
+Only `𝔹` is missing.
+
+---
+
+## Pattern 15: `element` Required for Z3-Visible Constants
+
+**Problem:** Bare `zero : R` in a structure is a data field. Z3
+cannot see it as a distinguished constant.
+
+**Solution:** Use `element` keyword for Z3-visible constants.
+
+```kleis
+// ❌ Just a field — invisible to Z3 axiom reasoning
+structure Monoid(M) {
+    zero : M
+}
+
+// ✅ Z3-visible distinguished constant
+structure Monoid(M) {
+    element zero : M
+    axiom identity : ∀(x : M). mul(zero, x) = x
+}
+```
+
+---
+
+## Pattern 16: assert Two-Path Routing
+
+`assert` routes: top-level `Quantifier` → Z3 directly; everything
+else → concrete eval first, Z3 fallback. A top-level
+`implies(∀(...), ∀(...))` goes through the fallback path — works
+but may hit Z3 capacity limits. Wrap in a quantifier when possible.
+
+---
+
+## Pattern 17: Axiomatize Definitions, Not Derived Properties
+
+Axiomatize only the **definition** (intro/elim). Z3 derives
+reflexivity, symmetry, transitivity automatically. Adding redundant
+derived axioms creates extra E-matching triggers for no benefit.
+
+---
+
+## Pattern 18: `lift` Is Uninterpreted in Z3
+
+Mixing ℤ and ℝ in axioms silently introduces `lift` as an
+uninterpreted function. Z3 doesn't know `lift(3) = 3.0`. Be
+explicit about types; don't mix without adding lift axioms.
+
+---
+
+## Pattern 19: Shared-Sort Audit Rule
+
+When types share Int sort, Z3 gains cross-sort information. Test
+each theorem with AND without key hypotheses. If Z3 proves without
+a required hypothesis, the result is encoding-dependent. See
+Pattern 21 for the companion-file approach and `theories/padm_audit.kleis`.
+
+---
+
+---
+
+# Theory-Program Architecture (Patterns 20–26)
+
+*These idioms were discovered through the POT research program
+(129 theory files, ~59 paper sources). They address multi-file theory
+organization, encoding fidelity, and the gap between what Z3 proves
+and what mathematically holds.*
+
+---
+
+## Pattern 20: Hostile Witness / Adversarial Sieve
+
+**Problem:** A candidate admissibility condition might have no
+selecting power — it allows every subgroup to be realized.
+
+**Solution:** Before claiming a condition selects, construct the
+**adversarial witness** (regular action V=G, ρ=left-mult, Q=Q_H)
+and verify Z3 confirms the witness satisfies the condition.
+
+```kleis
+// For each candidate condition P_i, the sieve asks:
+//   Does the regular-action witness still work?
+example "P-ADM-N: condition P_i has no selecting power" {
+    assert(
+        (∀(g : Fib, x : ℤ). fib_act(g, x) = x → g = fib_id)  // free
+        →
+        ∀(g : Fib). bundle_ot(g) → in_H(g))                    // G_Q = H
+    // If Z3 verifies: P_i cannot prevent this witness → no selection.
+}
+```
+
+**Origin:** `theories/pot_projection_gauge_realizability.kleis` (G-REAL),
+`theories/pot_projection_admissibility.kleis` (P-ADM sieve).
+
+---
+
+## Pattern 21: Permanent Audit Companion File
+
+**Problem:** Z3 can prove theorems stronger than intended due to
+encoding artifacts (e.g., shared sorts). A passing test does not
+guarantee the mathematics is right.
+
+**Solution:** Create a **permanent companion file** that reproduces
+the same axiom set but tests encoding robustness. Classify every
+result as ROBUST or ENCODING-DEPENDENT.
+
+```
+pot_projection_admissibility.kleis  ←→  padm_audit.kleis
+pot_projection_sector_compatibility.kleis  ←→  psec_audit.kleis
+```
+
+Each audit example tests whether a theorem survives **without** a
+mathematically required hypothesis. If Z3 still proves it, the
+result is encoding-dependent — document why.
+
+**Origin:** `theories/padm_audit.kleis` after G-REAL-4 revealed
+shared-sort overproof.
+
+---
+
+## Pattern 22: ADT Sort-Separation Firewall
+
+**Problem:** Undeclared types (e.g., `Fib`, `Cov`) collapse to
+Int in Z3, sharing a sort with ℤ. This lets Z3 use cross-sort
+information that doesn't exist in the intended mathematics.
+
+**Solution:** Wrap semantically distinct types in `data` ADTs
+**specifically for sort separation**, even if you never pattern-match.
+
+```kleis
+// ❌ Cov, EndS, Lor all collapse to Int — cross-sort leakage
+operation A_map : Cov → EndS
+operation lor_apply : Lor → Cov → Cov
+
+// ✅ ADT wrappers force Z3 to treat as distinct sorts
+data Cov = Cov(ℤ)
+data EndS = EndS(ℤ)
+data Lor = Lor(ℤ)
+```
+
+**Trade-off:** ADT overhead (Pattern 5) vs sort-safety.
+Use ADTs when the theory involves **multiple interacting sorts**.
+Use bare ℤ when there's only one uninterpreted carrier.
+
+**Origin:** `theories/pot_projection_sector_compatibility.kleis`
+after shared-sort audit.
+
+---
+
+## Pattern 23: Decoupling Meta-Theorem via Uninterpreted Predicates
+
+**Problem:** You want to prove that an **entire class** of conditions
+has no effect — not just one specific condition.
+
+**Solution:** Represent the generic condition as **uninterpreted
+operations** with representative axioms, then verify the main
+theorem is unchanged.
+
+```kleis
+// Generic base-only condition (uninterpreted)
+operation base_condition : ℤ → Bool
+operation base_relation : ℤ → ℤ → Bool
+
+structure GenericBaseCondition {
+    axiom gbc_reflexive : ∀(x : ℤ). base_condition(x) → base_relation(x, x)
+    axiom gbc_closure : ∀(x : ℤ, y : ℤ). base_relation(x, y) → base_condition(x)
+}
+
+example "DECOUPLING: generic base condition doesn't affect fiber" {
+    // Z3 proves the fiber stabilizer chain is UNCHANGED
+    // because base axioms share no operation symbols with fiber axioms.
+    assert(∀(g : Fib). in_H(g) → bundle_ot(g))
+}
+```
+
+Z3 verifies a **structural independence property**: the generic
+axioms are provably inert because they share no terms with the
+proof chain. This turns an empirical observation into a theorem.
+
+**Origin:** `theories/pot_projection_admissibility.kleis`
+(Fiber-Decoupling No-Selection Lemma).
+
+---
+
+## Pattern 24: Hand-Skolemization of Existentials
+
+**Problem:** An existential `∃h ∈ H. h·x = y` as a single axiom
+is a complex quantified trigger. Z3 must synthesize the witness
+internally, which can cause instantiation blowup.
+
+**Solution:** Declare an explicit **Skolem function** and split the
+existential into two simpler axioms (membership + action).
+
+```kleis
+// ❌ Single complex existential (Z3 must synthesize witness)
+axiom orbit_bwd : ∀(x : ℤ, y : ℤ).
+    orbit_equiv(x, y) → ∃(h : Fib). in_H(h) ∧ fib_act(h, x) = y
+
+// ✅ Hand-Skolemized: two simpler triggers
+operation orbit_witness : ℤ → ℤ → Fib
+
+axiom orbit_bwd_mem : ∀(x : ℤ, y : ℤ).
+    orbit_equiv(x, y) → in_H(orbit_witness(x, y))
+
+axiom orbit_bwd_act : ∀(x : ℤ, y : ℤ).
+    orbit_equiv(x, y) → fib_act(orbit_witness(x, y), x) = y
+```
+
+Two simple triggers instead of one compound trigger. Z3 gets the
+witness as a function it can use directly.
+
+**Origin:** `theories/pot_projection_gauge_realizability.kleis`
+(OrbitEquivalence structure).
+
+---
+
+## Pattern 25: MATH / ENCODING / Z3 Documentation Discipline
+
+**Problem:** A Z3 pass can mean the mathematics is right, or it can
+mean the encoding is too strong. A Z3 failure can mean the theorem
+is wrong, or it can mean the axioms overwhelm the solver.
+
+**Solution:** Document every theorem at three levels:
+
+```kleis
+// MATH:     Intended mathematical statement (human-readable proof sketch)
+// ENCODING: Kleis axiomatization notes (sort-sharing caveats, etc.)
+// Z3:       Verification result and instance count
+
+example "P-ADM-1d: fiberwise + orbit + free → bundle_ot iff in_H" {
+    // MATH:     chain: bundle_ot → fiber_ot → obs_trivial_H → (free →) in_H
+    // ENCODING: Freeness is example-local premise. Shared-sort caveat on
+    //           reverse direction (AUDIT-2). Z3 proves without freeness
+    //           but the mathematical theorem requires it (S₃/A₃).
+    // Z3:       ✅ with freeness premise; ✅ without (encoding artifact).
+    assert(
+        (∀(g : Fib, x : ℤ). fib_act(g, x) = x → g = fib_id)
+        →
+        ∀(g : Fib). bundle_ot(g) → in_H(g))
+}
+```
+
+This prevents confusing solver results with mathematical results.
+
+**Origin:** `theories/pot_projection_admissibility.kleis` (entire file).
+
+---
+
+## Pattern 26: Dangerous Axiom as Implication Premise
+
+**Problem:** A 3-variable axiom (e.g., `conj_compose`, `lor_compose_apply`)
+causes E-matching blowup when loaded globally, but a specific proof
+needs exactly that axiom.
+
+**Solution:** State the dangerous axiom as the **premise** of the
+implication inside the assertion. Z3 receives it scoped to this proof only.
+
+```kleis
+// ❌ conj_compose as global axiom → E-matching blowup
+structure ConjugationAction {
+    axiom conj_compose : ∀(U V : Fib, M : EndS).
+        end_conj(fib_compose(U, V), M) = end_conj(U, end_conj(V, M))
+}
+
+// ✅ conj_compose as LOCAL premise — loaded only for this proof
+example "P-SEC-2c: strict inverse closure" {
+    assert(
+        (∀(U : Fib, V : Fib, M : EndS).
+            end_conj(fib_compose(U, V), M) = end_conj(U, end_conj(V, M)))
+        →
+        ∀(U : Fib). strict_compat(U) → strict_compat(fib_inv(U)))
+}
+```
+
+This is Pattern 1 (example-local premises) applied specifically to
+axioms that are **known to be dangerous** when loaded globally.
+The axiom is mathematically necessary but operationally lethal as
+a permanent E-matching trigger.
+
+**Caveat:** Local premises fix axioms that are dangerous due to
+**interaction count** (many axioms loaded simultaneously). They do
+NOT fix **generative** axioms — see Pattern 27. When Z3 negates the
+outer `∀` for unsatisfiability checking, local premises become
+effectively global assertions in the negated context. A generative
+axiom will cascade regardless of scoping.
+
+**Origin:** `theories/pot_projection_sector_compatibility.kleis`
+(P-SEC-2c, P-SEC-5c, P-SEC-5d).
+
+---
+
+## Pattern 27: Generative vs Terminal Axiom Replacement
+
+**Problem:** A **generative** axiom creates new terms that match
+other axioms, which create more terms, cascading to 26K+
+instantiations. Making it a local premise (Pattern 26) does NOT
+help — Z3 negates `∀(g). premise → goal` by assuming `premise`
+as a global assertion, so the generative axiom fires just as hard.
+
+**Key distinction:**
+
+| Type | Behavior | Example |
+|------|----------|---------|
+| **Generative** | Each match creates new matchable terms | `act_compose`: `fib_act(compose(U,V), x) = fib_act(U, fib_act(V, x))` — every `fib_act` begets two more |
+| **Terminal** | Consumes terms without creating new ones | `cancellation`: `fib_act(a,v) = fib_act(b,v) → a = b` — equates atoms, no new `fib_act` |
+
+**Solution:** Replace the generative axiom with a **derived terminal
+consequence** that is sufficient for the proof.
+
+```kleis
+// ❌ act_compose as global axiom: 26,710 instantiations, 7s timeout
+structure GroupAction {
+    axiom act_compose : ∀(U V : Fib, x : ℤ).
+        fib_act(fib_compose(U, V), x) = fib_act(U, fib_act(V, x))
+}
+
+// ❌ act_compose as local premise: STILL 26,876 instantiations
+//    (Z3 negation makes it effectively global)
+assert(∀(g : Fib).
+    (∀(U V : Fib, x : ℤ). fib_act(fib_compose(U,V),x) = fib_act(U,fib_act(V,x)))
+    → (bundle_ot(g) → in_H(g)))
+
+// ✅ Derived terminal lemma: 71 instantiations, 101ms
+//    Left-cancellation is a THEOREM of act_compose + freeness + group laws.
+//    Proved separately in pot_sm_cancellation_lemma.kleis.
+assert(∀(g : Fib).
+    (∀(a : Fib, b : Fib, v : ℤ). fib_act(a,v) = fib_act(b,v) → a = b)
+    → (bundle_ot(g) → in_H(g)))
+```
+
+**Why it works:** The terminal lemma is logically **weaker** than
+the generative axiom (it's a consequence, not an equivalent). But it
+is **sufficient** for the proof, and it cannot create new `fib_act`
+terms. The E-matching cascade is structurally impossible.
+
+**The principle:** `solver shortcut ≠ extra hypothesis`. You are
+shortening Z3's proof path, not strengthening the theorem. The
+generative axiom remains mathematically true — it is just not the
+form Z3 should receive.
+
+**Diagnostic:** In `KLEIS_Z3_DEBUG=1` output, look for one axiom
+label with 10K+ instances while others have <100. That axiom is
+likely generative. Check whether its RHS contains the same function
+symbol as its trigger pattern.
+
+**Origin:** `theories/pot_projection_admissibility.kleis` (P-ADM-1d),
+where `act_compose` (26,710 instances) was replaced by the
+left-cancellation lemma (71 instances). The lemma was proved in
+`theories/pot_sm_cancellation_lemma.kleis` (CANCEL-1..3) and
+`theories/pot_sm_group_inverse_lemma.kleis` (CANCEL-4/4b).
+
+---
+
+## Pattern 28: Uppercase Names Are Data Constructors
+
+**Problem:** A user-defined function named with an initial capital
+letter (e.g., `C_var`, `B_linear`, `J3_computed`) is silently treated
+as a **data constructor** by the evaluator. It is never called — its
+arguments are evaluated but the "function" returns an unevaluated
+constructor application. When this value ends up inside an Expression
+ADT tree (Cons cells), `simplify_children` fails with
+"Non-exhaustive match" because the constructor name doesn't match
+`ENumber | EVariable | EOperation`.
+
+**Root cause:** `src/evaluator/builtins.rs` line ~3505:
+```rust
+pub(crate) fn is_constructor_name(&self, name: &str) -> bool {
+    name.chars().next().map(|c| c.is_uppercase()).unwrap_or(false)
+}
+```
+Any name starting with an uppercase letter is treated as a data
+constructor, even if `define` was used.
+
+**Solution:** Always use **lowercase initial letters** for function
+names. Reserve uppercase for actual data constructors (`ENumber`,
+`Cons`, `Some`, `True`, etc.).
+
+```kleis
+// ❌ Treated as data constructor — never called
+define C_var(mu, nu) = if mu = nu then num(0) else var(...)
+define B_linear(mu, rho) = e_mul(...)
+define J3_computed(lam, rho, mu) = sub_zero(...)
+
+// ✅ Lowercase — evaluated as functions
+define curv(mu, nu) = if mu = nu then num(0) else var(...)
+define b_linear(mu, rho) = e_mul(...)
+define j3(lam, rho, mu) = sub_zero(...)
+```
+
+**Symptom:** `out()` prints the function call literally (e.g.,
+`C_var(0, 0)`) instead of its computed value. `simplify()` crashes
+with "Non-exhaustive match" when the unevaluated call appears inside
+an Expression tree.
+
+**Origin:** `theories/riesz_fock_schwinger_jets.kleis` — all
+functions named `C_var`, `DC_var`, `B_linear`, `B_quad`, `D2W_expr`,
+`J1_computed`, etc. were silently treated as constructors.
+
+---
+
+## Anti-Patterns (Quick Reference)
+
+| Don't | Why |
+|-------|-----|
+| `iff(P, Q)` in axioms | Z3 `==` → rewriting loops (Pattern 4) |
+| Conditional hypotheses in structures | Loads globally (Pattern 1) |
+| `data State = St(ℤ)` for uninterpreted sorts | ADT overhead (Pattern 5) |
+| Retry same Z3 call blindly | Read QI profile first |
+| `= true` for Bool predicates | Sort mismatch: Bool vs Int |
+| `𝔹` in operation types | Not in Z3 mapping (Pattern 14) |
+| Bare field instead of `element` | Invisible to Z3 (Pattern 15) |
+| Redundant derived axioms | Extra triggers (Pattern 17) |
+| Mixed ℤ/ℝ without lift axioms | Uninterpreted lift (Pattern 18) |
+| Trust shared-sort results without audit | Encoding artifacts (Pattern 19) |
+| `assert ∀(x). P(x)` without parens | Parse error — use `assert(∀(x). P(x))` |
+| Large formulas to `evaluate` directly | OOM — use egg-simplified version |
+| Treating Z3 pass as mathematical proof | Encoding artifacts (Pattern 21/25) |
+| Undeclared types sharing Int sort | Cross-sort leakage (Pattern 22) |
+| Single compound existential axiom | Instantiation blowup (Pattern 24) |
+| 3-variable axiom as global structure | E-matching cascade (Pattern 26) |
+| Local-premise fix for generative axiom | Still cascades under negation (Pattern 27) |
+| Claiming selection without hostile test | May be vacuous (Pattern 20) |
+| Uppercase function names (`C_var`, `B_mu`) | Treated as data constructors, never called (Pattern 28) |
+| Assuming non-param structure loading is selective | ALL non-param structures auto-load (Pattern 3) |
+| Expecting parameterized structure axioms in Z3 | Parameterized structures never auto-load (Pattern 3) |
+| Splitting non-param structures to reduce axiom load | All pieces still auto-load — use local premises (Pattern 3) |

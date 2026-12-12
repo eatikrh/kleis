@@ -1,5 +1,8 @@
 # Kleis Documentation
 
+**Current software snapshot:** [Working-tree status](development/CURRENT_STATUS.md)
+(2026-12-11), including implemented features, incomplete work and validation limits.
+
 Comprehensive documentation for the Kleis symbolic language and computational framework.
 
 ---
@@ -9,7 +12,7 @@ Comprehensive documentation for the Kleis symbolic language and computational fr
 | Document | Description |
 |----------|-------------|
 | [NEXT_SESSION.md](NEXT_SESSION.md) | **Start here** - Current priorities and context |
-| [adr/README.md](adr/README.md) | Architecture Decision Records (22 ADRs) |
+| [adr/README.md](adr/README.md) | Architecture Decision Records (including ADR-038 and ADR-039) |
 | [grammar/kleis_grammar_v100.ebnf](grammar/kleis_grammar_v100.ebnf) | Current grammar specification (v1.00 — converged) |
 | [../README.md](../README.md) | Project overview |
 
@@ -19,7 +22,7 @@ Comprehensive documentation for the Kleis symbolic language and computational fr
 
 **Directory:** [`adr/`](adr/README.md)
 
-**22 ADRs** documenting key design choices:
+Architecture records documenting key design choices:
 
 | Key ADRs | Description |
 |----------|-------------|
@@ -38,7 +41,7 @@ docs/
 ├── NEXT_SESSION.md          # ⭐ Current priorities and context
 ├── QUALITY_GATES.md         # Quality standards
 │
-├── adr/                     # Architecture Decision Records (22 ADRs)
+├── adr/                     # Architecture Decision Records (including ADR-038 and ADR-039)
 ├── grammar/                 # Grammar specs (v03-v08, EBNF, ANTLR4)
 ├── guides/                  # Implementation guides
 ├── type-system/             # Type inference documentation

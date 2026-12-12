@@ -317,11 +317,20 @@ structure BitManipulation {
 | **Bitwise** | `bvand`, `bvor`, `bvxor`, `bvnot` | Native Z3 |
 | **Arithmetic** | `bvadd`, `bvsub`, `bvmul`, `bvneg`, `bvudiv`, `bvsdiv`, `bvurem` | Native Z3 |
 | **Shift** | `bvshl`, `bvlshr`, `bvashr` | Native Z3 |
-| **Unsigned compare** | `bvult`, `bvule` | Native Z3 |
-| **Signed compare** | `bvslt`, `bvsle` | Native Z3 |
-| **Construction** | `bvzero`, `bvones`, `bvone`, `extract`, `zext`, `sext` | Declared in stdlib; type inference supported |
+| **Unsigned compare** | `bvult`, `bvule`, `bvugt`, `bvuge` | Native Z3 |
+| **Signed compare** | `bvslt`, `bvsle`, `bvsgt`, `bvsge` | Native Z3 |
+| **Construction** | `bvzero`, `bvones`, `bvone` | Declared in stdlib; no dedicated native backend dispatch |
+| **Extraction/extension** | `extract`, `zext`, `sext` | Native Z3 for supported concrete index/width arguments |
+| **Composition** | `bvconcat`, `bvmux` | Native Z3 for bit-vector operands |
 
-> **Implementation note:** `bvugt`, `bvuge`, `bvsgt`, `bvsge` are declared in the type system but not yet translated in the Z3 backend — use negated `bvule`/`bvsle` instead. Construction operations (`bvzero`, `bvones`, `bvone`) and extraction/extension (`extract`, `zext`, `sext`) are recognized by the type checker but not yet natively translated to Z3's bitvector sort.
+> **Working-tree status (2026-12-11):** greater-than/greater-or-equal comparisons,
+> extraction, extensions, concatenation and multiplexing have native translations.
+> Unsupported operand shapes can fall back to uninterpreted functions; native
+> support does not mean every symbolic-width call has native semantics.
+>
+> Width inference is partially implemented: concrete mismatches can warn and
+> propagate a width instead of raising a type error. Use explicit matching widths;
+> do not treat backend extension as static width-safety validation.
 
 See `stdlib/bitvector.kleis` for the complete axiom set.
 

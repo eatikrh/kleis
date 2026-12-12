@@ -1,5 +1,12 @@
 # Creating Documents with Kleis
 
+## Trade-book support in the working tree
+
+`stdlib/templates/kdp_trade_book.kleis` adds a 6×9 KDP print layout and a digital
+layout, with front matter, chapters and shared typography. The arXiv template
+also respects unnumbered headings. These additions were inspected on 2026-12-11;
+this documentation review did not regenerate or visually validate their PDFs.
+
 Kleis provides a complete document generation system for creating publication-quality theses, dissertations, and papers. Unlike traditional approaches where documents are separate from code, in Kleis **your document IS a program**.
 
 ## The Philosophy: Document = Program

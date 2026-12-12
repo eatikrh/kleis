@@ -178,6 +178,39 @@ We do not claim that POT requires an empirical constitutive or response law impo
 
 The theorem separates kernel-family coherence from dynamical response. Whether response follows from admissibility conditions on $Q compose K$, from the coherent-projection structure (the Zeroth Postulate: nothing falls off the universe), or from an independent principle, remains open. In particular, if $Q$ is not arbitrary information destruction but a coherent projection of ontological structure, then demanding that the entire kernel action survive projection consistently may impose relations that become dynamical laws in the projected description.
 
+#text(weight: \"bold\")[4.5. Reconciliation: three notions of coherence.]
+
+Several results in the POT literature use the word _coherence_ at different logical levels. The present theorem forces a careful disambiguation:
+
+#align(center)[#table(
+  columns: (auto, auto),
+  inset: 8pt,
+  align: (left, left),
+  [*Notion*], [*Content*],
+  [Kernel/operator coherence], [$K = P^(-1)$ or Hadamard/Riesz data determine the physical operator $P$],
+  [Projection/adjoint coherence], [$P^dagger = P$ $arrow.r.double$ stationary action $S$],
+  [Riesz-family recursion coherence], [$square R_(alpha+2) = R_alpha$ transported by $W$],
+)]
+
+The first can carry dynamics: the Green kernel of Maxwell theory satisfies $P G = delta$, so $G = P^(-1)$, and the kernel encodes the dynamical operator through its inverse relation. The second can force a variational formulation of those dynamics: earlier POT work [Atik2025b] proves that, for a real scalar field extracted from an admissible Lorentzian Riesz kernel, the physical operator $P$ is formally self-adjoint ($P^dagger = P$), yielding a quadratic action, reciprocity, and conservation laws. The third is what the present theorem proves to be kinematical.
+
+The logical structure is therefore:
+
+$ K &arrow.l.r.double P quad &&arrow.r.double quad P^dagger = P quad &&arrow.r.double quad S = integral phi P phi \
+  & quad\"(kernel/operator)\" && quad\"(projection/adjoint)\" && quad\"(action)\" $
+
+while separately:
+
+$ \"Riesz family recursion\" + \"arbitrary local transporter\" arrow.r.double.not \"Yang--Mills dynamics.\" $
+
+The present theorem does not imply that Riesz-derived operators lack dynamics. The action-from-projection result [Atik2025b] provides the counterexample to any such overbroad reading: kernel geometry determines the physical normally hyperbolic operator, and formal self-adjointness yields a stationary-action representation. The present result is narrower: the transported _free Riesz recursion itself_ supplies no additional gauge-connection equation.
+
+This separation clarifies the conceptual architecture:
+
+$ bold(\"operator selection\") eq.not bold(\"family-recursion consistency.\") $
+
+Dynamics may live in the former (how the kernel determines or constrains $P$), while the latter is pure kinematics. The taxonomy was absent from the earlier corpus; the negative result supplies it.
+
 The research question produced by this negative result:
 
 #align(center)[_Can a representation-independent condition on $Q compose K$ descend, after projection, to the familiar laws of response?_]")
@@ -197,7 +230,7 @@ The correct method is to retain the full Riesz-channel state under all covariant
 
 The Kleis-mechanized $pi_1$ and $pi_2$ computations (51 passing examples across two theory files) serve as independent regression tests of the abstract theorem. They confirm the zeroth-order property at $n = 1, 2, 3$ by brute force: 368 raw AST terms across DDC and ordered-$C^2$ sectors, involving 10 DDC variables and 4 ordered fiber words ($C_rho^mu compose C_(nu mu)$ in both orientations), all canceling after algebraic collection.
 
-The non-Abelian fiber-product algebra ($\"fiber\\_prod\"$) was essential for $pi_2$: it preserved the ordering of curvature products that ordinary scalar multiplication would have collapsed. The bilinear normalization $(a A) compose (b B) = a b (A compose B)$ and sector-splitting functions ($\"cc\\_sector\"$, $\"ddc\\_sector\"$) were needed to classify terms before collection.
+The non-Abelian fiber-product algebra ($op(\"fiber_prod\")$) was essential for $pi_2$: it preserved the ordering of curvature products that ordinary scalar multiplication would have collapsed. The bilinear normalization $(a A) compose (b B) = a b (A compose B)$ and sector-splitting functions ($op(\"cc_sector\")$, $op(\"ddc_sector\")$) were needed to classify terms before collection.
 
 #text(weight: \"bold\")[5.3. Adversarial auditing.]
 
@@ -213,6 +246,8 @@ define ref2 = ArxivReference("Riesz1949", "M. Riesz, _L'intégrale de Riemann-Li
 
 define ref3 = ArxivReference("DeWitt1965", "B. S. DeWitt, _Dynamical Theory of Groups and Fields_, Gordon and Breach (1965).")
 
+define ref4 = ArxivReference("Atik2025b", "E. Atik, _Action from Projection: Self-Adjointness, Stationary Action, and Reciprocity from Riesz-Kernel Geometry_, Kleis Research (2025). Available at https://kleis.io/docs/papers/pot_action_from_projection_paper.pdf")
+
 // =============================================================================
 // Assembly and Compilation
 // =============================================================================
@@ -225,7 +260,8 @@ define paper_elements = [
     sec_methods,
     ref1,
     ref2,
-    ref3
+    ref3,
+    ref4
 ]
 
 define paper = arxiv_paper(

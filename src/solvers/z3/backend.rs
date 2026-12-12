@@ -44,6 +44,34 @@ pub fn z3_memory_limit_bytes() -> u64 {
     Z3_MEMORY_LIMIT_BYTES.load(Ordering::Relaxed)
 }
 
+/// Read `KLEIS_Z3_TIMEOUT_MS` from the environment, returning `default` if unset.
+/// Parses as u64 first to avoid silent overflow (u32::MAX ≈ 49 days), then caps.
+fn z3_timeout_ms(default: u32) -> u32 {
+    std::env::var("KLEIS_Z3_TIMEOUT_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .map(|v| v.min(u32::MAX as u64) as u32)
+        .unwrap_or(default)
+}
+
+/// Build a Z3 tactic from `KLEIS_Z3_TACTIC` env var.
+/// Supports `+` for composition: `elim-small-bv+ufbv` chains two tactics.
+/// Returns `None` when the env var is unset or empty.
+fn tactic_from_env() -> Option<z3::Tactic> {
+    let spec = std::env::var("KLEIS_Z3_TACTIC").ok()?;
+    let spec = spec.trim();
+    if spec.is_empty() {
+        return None;
+    }
+    let names: Vec<&str> = spec.split('+').collect();
+    let mut tactic = z3::Tactic::new(names[0].trim());
+    for name in &names[1..] {
+        let next = z3::Tactic::new(name.trim());
+        tactic = tactic.and_then(&next);
+    }
+    Some(tactic)
+}
+
 /// Run `solver.check()` with a hard wall-clock watchdog and memory monitor.
 ///
 /// Z3's internal timeout can fail to trigger during complex quantifier
@@ -293,6 +321,52 @@ impl<'r> Z3Backend<'r> {
         }
     }
 
+    /// Coerce a pair of Dynamic args to BV, auto-converting Int literals to BV
+    /// when the other argument is already a BV (infers width from BV peer).
+    /// Width mismatches trigger a warning — if this fires, the type system missed
+    /// a constraint.
+    fn coerce_bv_pair(a: &Dynamic, b: &Dynamic) -> Option<(z3::ast::BV, z3::ast::BV)> {
+        let bv_a = Self::dynamic_to_bv(a);
+        let bv_b = Self::dynamic_to_bv(b);
+
+        match (bv_a, bv_b) {
+            (Some(av), Some(bv)) => {
+                let wa = av.get_size();
+                let wb = bv.get_size();
+                if wa == wb {
+                    Some((av, bv))
+                } else {
+                    eprintln!(
+                        "[ADR-039] BV width mismatch in coerce_bv_pair: {} vs {}",
+                        wa, wb
+                    );
+                    debug_assert_eq!(
+                        wa, wb,
+                        "BV width mismatch should be caught by type inference"
+                    );
+                    if wa < wb {
+                        Some((av.zero_ext(wb - wa), bv))
+                    } else {
+                        Some((av, bv.zero_ext(wa - wb)))
+                    }
+                }
+            }
+            (Some(av), None) => {
+                let width = av.get_size();
+                b.as_int()
+                    .and_then(|i| i.as_i64())
+                    .map(|int_val| (av, z3::ast::BV::from_i64(int_val, width)))
+            }
+            (None, Some(bv)) => {
+                let width = bv.get_size();
+                a.as_int()
+                    .and_then(|i| i.as_i64())
+                    .map(|int_val| (z3::ast::BV::from_i64(int_val, width), bv))
+            }
+            (None, None) => None,
+        }
+    }
+
     /// Helper function to convert a Dynamic to a Regexp.
     /// Z3's Regexp sort is used for regular expression AST nodes.
     /// We check the sort kind to ensure the Dynamic actually wraps a regex.
@@ -360,14 +434,15 @@ impl<'r> Z3Backend<'r> {
     pub fn new(registry: &'r StructureRegistry) -> Result<Self, String> {
         let z3_debug = std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1";
 
+        if !z3_debug {
+            z3::set_global_param("verbose", "0");
+        }
+
         // Read timeout from env (default 0 = no timeout).
         // Z3 can crash (internal assertion violation in smt_context.cpp)
         // when a global timeout fires mid-processing of complex quantifiers.
         // Only set for debugging divergence; the watchdog is the safe timeout.
-        let timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(0);
+        let timeout_ms: u32 = z3_timeout_ms(0);
 
         // Read resource limit from env (default 0 = unlimited; set to e.g. 5000000
         // to cap Z3 work units deterministically when debugging divergence)
@@ -903,6 +978,43 @@ impl<'r> Z3Backend<'r> {
         if !self.warnings.contains(&msg) {
             self.warnings.push(msg);
         }
+    }
+
+    /// Parse bitvector width from type annotation strings like "BitVec(5)", "BV(32)",
+    /// "BitVec5", "BV32", or common aliases (Byte, U8, U16, U32, U64, Word, etc.)
+    /// Returns None if not a BV type pattern.
+    fn parse_bitvec_width(type_name: &str) -> Option<u32> {
+        // Common aliases
+        match type_name {
+            "Byte" | "U8" | "I8" => return Some(8),
+            "U16" | "I16" => return Some(16),
+            "U32" | "I32" | "Word" => return Some(32),
+            "U64" | "I64" => return Some(64),
+            _ => {}
+        }
+        // "BitVec(N)" or "BV(N)" form
+        if let Some(rest) = type_name
+            .strip_prefix("BitVec(")
+            .or_else(|| type_name.strip_prefix("BV("))
+            && let Some(num_str) = rest.strip_suffix(')')
+        {
+            return num_str.trim().parse::<u32>().ok();
+        }
+        // "BitVecN" form (no parens, digits directly after prefix)
+        if let Some(rest) = type_name.strip_prefix("BitVec")
+            && !rest.is_empty()
+            && rest.chars().all(|c| c.is_ascii_digit())
+        {
+            return rest.parse::<u32>().ok();
+        }
+        // "BVN" form
+        if let Some(rest) = type_name.strip_prefix("BV")
+            && !rest.is_empty()
+            && rest.chars().all(|c| c.is_ascii_digit())
+        {
+            return rest.parse::<u32>().ok();
+        }
+        None
     }
 
     /// Get all collected warnings
@@ -1744,6 +1856,12 @@ impl<'r> Z3Backend<'r> {
     fn type_expr_to_accessor(&self, type_expr: &crate::kleis_ast::TypeExpr) -> DatatypeAccessor {
         use crate::kleis_ast::TypeExpr;
 
+        // Preserve concrete widths in parametric datatype fields (BitVec(8)).
+        // Falling back to the base name would silently declare an Int field.
+        if let Some(width) = Self::parse_bitvec_width(&type_expr.to_string()) {
+            return DatatypeAccessor::sort(Sort::bitvector(width));
+        }
+
         match type_expr {
             TypeExpr::Named(name) => self.type_name_to_accessor(name),
             TypeExpr::Parametric(base_name, _) => {
@@ -1808,13 +1926,6 @@ impl<'r> Z3Backend<'r> {
                 }
             }
 
-            // Bitvector types - common widths
-            // Note: For parametric BitVec(n), we'd need to extract n from the type
-            "BitVec8" | "Byte" | "U8" | "I8" => DatatypeAccessor::sort(Sort::bitvector(8)),
-            "BitVec16" | "U16" | "I16" => DatatypeAccessor::sort(Sort::bitvector(16)),
-            "BitVec32" | "U32" | "I32" | "Word" => DatatypeAccessor::sort(Sort::bitvector(32)),
-            "BitVec64" | "U64" | "I64" => DatatypeAccessor::sort(Sort::bitvector(64)),
-
             // Set types - Z3 sets are arrays from element type to Bool
             // For generic Set, we use Set(Int) as default
             "Set" | "IntSet" => DatatypeAccessor::sort(Sort::set(&Sort::int())),
@@ -1829,7 +1940,9 @@ impl<'r> Z3Backend<'r> {
 
             // Check if it's a declared data type
             type_name => {
-                if let Some(dt_sort) = self.declared_data_types.get(type_name) {
+                if let Some(width) = Self::parse_bitvec_width(type_name) {
+                    DatatypeAccessor::sort(Sort::bitvector(width))
+                } else if let Some(dt_sort) = self.declared_data_types.get(type_name) {
                     // Already declared - use its Sort directly
                     // This is the correct approach for non-mutually-recursive types
                     DatatypeAccessor::sort(dt_sort.sort.clone())
@@ -2130,8 +2243,13 @@ impl<'r> Z3Backend<'r> {
         } = expr
         {
             let t0 = std::time::Instant::now();
-            let z3_axiom =
-                self.translate_quantifier_as_forall(quantifier, variables, where_clause, body, name)?;
+            let z3_axiom = self.translate_quantifier_as_forall(
+                quantifier,
+                variables,
+                where_clause,
+                body,
+                name,
+            )?;
             let translate_ms = t0.elapsed().as_millis();
 
             let t1 = std::time::Instant::now();
@@ -2210,24 +2328,9 @@ impl<'r> Z3Backend<'r> {
                         .fresh_complex_const(&var.name)
                         .unwrap_or_else(|| Int::fresh_const(&var.name).into()),
 
-                    // Bitvector types - common widths
-                    "BitVec8" | "Byte" | "U8" | "I8" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(8))
-                    }
-                    "BitVec16" | "U16" | "I16" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(16))
-                    }
-                    "BitVec32" | "U32" | "I32" | "Word" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(32))
-                    }
-                    "BitVec64" | "U64" | "I64" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(64))
-                    }
-
                     // Set types (bare and parameterized)
-                    "Set" | "IntSet" | "Set(ℤ)" | "Set(Int)" | "Set(ℕ)" | "Set(Nat)" | "Set(Z)" | "Set(N)" => {
-                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int()))
-                    }
+                    "Set" | "IntSet" | "Set(ℤ)" | "Set(Int)" | "Set(ℕ)" | "Set(Nat)" | "Set(Z)"
+                    | "Set(N)" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int())),
                     "RealSet" | "Set(ℝ)" | "Set(Real)" | "Set(R)" | "Set(Scalar)" => {
                         Dynamic::fresh_const(&var.name, &Sort::set(&Sort::real()))
                     }
@@ -2239,8 +2342,12 @@ impl<'r> Z3Backend<'r> {
                     "String" | "Str" => z3::ast::String::fresh_const(&var.name).into(),
 
                     type_name => {
+                        // BitVec(N) / BV(N) — parse width generically
+                        if let Some(width) = Self::parse_bitvec_width(type_name) {
+                            Dynamic::fresh_const(&var.name, &Sort::bitvector(width))
+                        }
                         // Check if it's a declared data type (exact match)
-                        if let Some(dt_sort) = self.declared_data_types.get(type_name) {
+                        else if let Some(dt_sort) = self.declared_data_types.get(type_name) {
                             Dynamic::fresh_const(&var.name, &dt_sort.sort)
                         }
                         // Parameterized types: "List(T)" → base "List"
@@ -2290,16 +2397,8 @@ impl<'r> Z3Backend<'r> {
         let bound_refs: Vec<&dyn Ast> = bound_vars.iter().map(|v| v as &dyn Ast).collect();
 
         let is_forall = matches!(quantifier, QuantifierKind::ForAll);
-        let result = z3::ast::quantifier_const(
-            is_forall,
-            0,
-            qid,
-            qid,
-            &bound_refs,
-            &[],
-            &[],
-            &formula,
-        );
+        let result =
+            z3::ast::quantifier_const(is_forall, 0, qid, qid, &bound_refs, &[], &[], &formula);
 
         Ok(result)
     }
@@ -2457,6 +2556,13 @@ impl<'r> Z3Backend<'r> {
                     return Ok(i_value);
                 }
 
+                // 4.5. Nullary defined functions — expand body inline
+                if let Some(func_def) = self.registry.get_function(name).cloned()
+                    && func_def.params.is_empty()
+                {
+                    return self.kleis_to_z3(&func_def.body, vars);
+                }
+
                 // 5. Check already-created free variables
                 if let Some(free_var) = self.free_variables.get(name) {
                     return Ok(free_var.clone());
@@ -2469,9 +2575,22 @@ impl<'r> Z3Backend<'r> {
                     let (_args, ret) = self.extract_signature_types(&sig);
                     self.type_expr_to_sort(&ret)
                 } else {
+                    if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+                        eprintln!(
+                            "[KLEIS_TO_Z3] Object '{}' not found in registry (not a function, not a var) → defaulting to Sort::int()",
+                            name
+                        );
+                    }
                     Sort::int()
                 };
                 let dynamic = Dynamic::fresh_const(name, &sort);
+                if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+                    eprintln!(
+                        "[KLEIS_TO_Z3] Created free variable '{}' with sort {:?}",
+                        name,
+                        dynamic.sort_kind()
+                    );
+                }
                 self.free_variables.insert(name.clone(), dynamic.clone());
                 Ok(dynamic)
             }
@@ -2507,6 +2626,13 @@ impl<'r> Z3Backend<'r> {
                 if let Some(func_def) = self.registry.get_function(name)
                     && func_def.params.len() == args.len()
                 {
+                    if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+                        eprintln!(
+                            "[KLEIS_TO_Z3] Expanding define '{}' ({} params)",
+                            name,
+                            func_def.params.len()
+                        );
+                    }
                     // Create substitution map: param -> arg
                     let subst: HashMap<String, Expression> = func_def
                         .params
@@ -2684,20 +2810,6 @@ impl<'r> Z3Backend<'r> {
                                 .fresh_complex_const(&param.name)
                                 .unwrap_or_else(|| Int::fresh_const(&param.name).into()),
 
-                            // Bitvector types
-                            "BitVec8" | "Byte" | "U8" | "I8" => {
-                                Dynamic::fresh_const(&param.name, &Sort::bitvector(8))
-                            }
-                            "BitVec16" | "U16" | "I16" => {
-                                Dynamic::fresh_const(&param.name, &Sort::bitvector(16))
-                            }
-                            "BitVec32" | "U32" | "I32" | "Word" => {
-                                Dynamic::fresh_const(&param.name, &Sort::bitvector(32))
-                            }
-                            "BitVec64" | "U64" | "I64" => {
-                                Dynamic::fresh_const(&param.name, &Sort::bitvector(64))
-                            }
-
                             // Set types
                             "Set" | "IntSet" => {
                                 Dynamic::fresh_const(&param.name, &Sort::set(&Sort::int()))
@@ -2712,7 +2824,13 @@ impl<'r> Z3Backend<'r> {
                             // String type
                             "String" | "Str" => z3::ast::String::fresh_const(&param.name).into(),
 
-                            _ => Int::fresh_const(&param.name).into(),
+                            type_name => {
+                                if let Some(width) = Self::parse_bitvec_width(type_name) {
+                                    Dynamic::fresh_const(&param.name, &Sort::bitvector(width))
+                                } else {
+                                    Int::fresh_const(&param.name).into()
+                                }
+                            }
                         }
                     } else {
                         Int::fresh_const(&param.name).into()
@@ -2734,6 +2852,30 @@ impl<'r> Z3Backend<'r> {
 
     /// Translate operation using modular translators
     fn translate_operation(&mut self, name: &str, args: &[Dynamic]) -> Result<Dynamic, String> {
+        // Registered constructors must produce datatype values, not Int-valued
+        // uninterpreted functions. Match accessors and recognizers depend on this.
+        if let Some((type_name, index)) = self.get_data_constructor_info(name) {
+            let datatype = &self.declared_data_types[type_name];
+            let variant = &datatype.variants[index];
+            if args.len() != variant.accessors.len() {
+                return Err(format!("Constructor arity mismatch: {name}"));
+            }
+            let sort_probe = Dynamic::fresh_const("constructor_sort", &datatype.sort);
+            let mut fields = Vec::with_capacity(args.len());
+            for (argument, accessor) in args.iter().zip(&variant.accessors) {
+                let expected = accessor.apply(&[&sort_probe]).get_sort();
+                if argument.get_sort() == expected {
+                    fields.push(argument.clone());
+                } else if expected == Sort::real() && argument.as_int().is_some() {
+                    fields.push(argument.as_int().unwrap().to_real().into());
+                } else {
+                    return Err(format!("Constructor field sort mismatch: {name}"));
+                }
+            }
+            let arguments: Vec<&dyn Ast> = fields.iter().map(|a| a as &dyn Ast).collect();
+            return Ok(variant.constructor.apply(&arguments));
+        }
+
         match name {
             // Equality
             "equals" | "eq" => {
@@ -4245,14 +4387,27 @@ impl<'r> Z3Backend<'r> {
             // BIT-VECTOR OPERATIONS (native Z3 BitVec theory)
             // ============================================
 
+            // Bit-vector constant constructor: bvconst(value, width) → BV literal
+            "bvconst" => {
+                if args.len() != 2 {
+                    return Err("bvconst requires 2 arguments (value, width)".to_string());
+                }
+                let val = args[0]
+                    .as_int()
+                    .and_then(|i| i.as_i64())
+                    .ok_or_else(|| "bvconst: first arg must be an integer literal".to_string())?;
+                let width = args[1].as_int().and_then(|i| i.as_i64()).ok_or_else(|| {
+                    "bvconst: second arg must be an integer literal (width)".to_string()
+                })?;
+                Ok(z3::ast::BV::from_i64(val, width as u32).into())
+            }
+
             // Bitwise AND
             "bvand" => {
                 if args.len() != 2 {
                     return Err("bvand requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvand(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvand", 2);
@@ -4266,9 +4421,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvor requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvor(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvor", 2);
@@ -4282,9 +4435,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvxor requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvxor(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvxor", 2);
@@ -4312,9 +4463,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvadd requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvadd(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvadd", 2);
@@ -4328,9 +4477,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvsub requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvsub(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvsub", 2);
@@ -4344,9 +4491,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvmul requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvmul(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvmul", 2);
@@ -4374,9 +4519,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvudiv requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvudiv(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvudiv", 2);
@@ -4390,9 +4533,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvsdiv requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvsdiv(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvsdiv", 2);
@@ -4406,9 +4547,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvurem requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvurem(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvurem", 2);
@@ -4422,9 +4561,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvshl requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvshl(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvshl", 2);
@@ -4438,9 +4575,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvlshr requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvlshr(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvlshr", 2);
@@ -4454,9 +4589,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvashr requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvashr(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvashr", 2);
@@ -4470,14 +4603,10 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvult requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvult(&b).into())
                 } else {
-                    let func_decl = self.declare_uninterpreted("bvult", 2);
-                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
-                    Ok(func_decl.apply(&ast_args))
+                    Err("bvult: BV sort mismatch (args have incompatible sorts)".to_string())
                 }
             }
 
@@ -4486,14 +4615,10 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvule requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvule(&b).into())
                 } else {
-                    let func_decl = self.declare_uninterpreted("bvule", 2);
-                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
-                    Ok(func_decl.apply(&ast_args))
+                    Err("bvule: BV sort mismatch (args have incompatible sorts)".to_string())
                 }
             }
 
@@ -4502,9 +4627,7 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvslt requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvslt(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvslt", 2);
@@ -4518,12 +4641,155 @@ impl<'r> Z3Backend<'r> {
                 if args.len() != 2 {
                     return Err("bvsle requires 2 arguments".to_string());
                 }
-                if let (Some(a), Some(b)) =
-                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
-                {
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
                     Ok(a.bvsle(&b).into())
                 } else {
                     let func_decl = self.declare_uninterpreted("bvsle", 2);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            "bvuge" => {
+                if args.len() != 2 {
+                    return Err("bvuge requires 2 arguments".to_string());
+                }
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
+                    Ok(b.bvule(&a).into())
+                } else {
+                    Err("bvuge: BV sort mismatch (args have incompatible sorts)".to_string())
+                }
+            }
+
+            "bvugt" => {
+                if args.len() != 2 {
+                    return Err("bvugt requires 2 arguments".to_string());
+                }
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
+                    Ok(b.bvult(&a).into())
+                } else {
+                    Err("bvugt: BV sort mismatch (args have incompatible sorts)".to_string())
+                }
+            }
+
+            "bvsge" => {
+                if args.len() != 2 {
+                    return Err("bvsge requires 2 arguments".to_string());
+                }
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
+                    Ok(b.bvsle(&a).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("bvsge", 2);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            "bvsgt" => {
+                if args.len() != 2 {
+                    return Err("bvsgt requires 2 arguments".to_string());
+                }
+                if let Some((a, b)) = Self::coerce_bv_pair(&args[0], &args[1]) {
+                    Ok(b.bvslt(&a).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("bvsgt", 2);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            // Zero extension: zext(target_width, x) → x.zero_ext(target_width - x.width)
+            // Stdlib: BitVectorExtract.zext_preserves_value
+            "zext" => {
+                if args.len() != 2 {
+                    return Err("zext requires 2 arguments (target_width, x)".to_string());
+                }
+                let target_width = args[0].as_int().and_then(|i| i.as_i64()).ok_or_else(|| {
+                    "zext: first arg must be an integer literal (target width)".to_string()
+                })?;
+                if let Some(bv) = Self::dynamic_to_bv(&args[1]) {
+                    let current_width = bv.get_size();
+                    let ext_bits = (target_width as u32).saturating_sub(current_width);
+                    Ok(bv.zero_ext(ext_bits).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("zext", 2);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            // Sign extension: sext(target_width, x) → x.sign_ext(target_width - x.width)
+            // Stdlib: BitVectorExtract.sext_preserves_sign
+            "sext" => {
+                if args.len() != 2 {
+                    return Err("sext requires 2 arguments (target_width, x)".to_string());
+                }
+                let target_width = args[0].as_int().and_then(|i| i.as_i64()).ok_or_else(|| {
+                    "sext: first arg must be an integer literal (target width)".to_string()
+                })?;
+                if let Some(bv) = Self::dynamic_to_bv(&args[1]) {
+                    let current_width = bv.get_size();
+                    let ext_bits = (target_width as u32).saturating_sub(current_width);
+                    Ok(bv.sign_ext(ext_bits).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("sext", 2);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            // Bit extraction: extract(high, low, x) → x.extract(high, low)
+            // Stdlib: BitVectorExtract.extract_width
+            "extract" => {
+                if args.len() != 3 {
+                    return Err("extract requires 3 arguments (high, low, x)".to_string());
+                }
+                let high = args[0].as_int().and_then(|i| i.as_i64()).ok_or_else(|| {
+                    "extract: first arg must be an integer literal (high bit)".to_string()
+                })?;
+                let low = args[1].as_int().and_then(|i| i.as_i64()).ok_or_else(|| {
+                    "extract: second arg must be an integer literal (low bit)".to_string()
+                })?;
+                if let Some(bv) = Self::dynamic_to_bv(&args[2]) {
+                    Ok(bv.extract(high as u32, low as u32).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("extract", 3);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            // Concatenation: bvconcat(x, y) → x.concat(y) (x=high bits, y=low bits)
+            // Stdlib: BitVectorConstruction.concat_length
+            "bvconcat" => {
+                if args.len() != 2 {
+                    return Err("bvconcat requires 2 arguments".to_string());
+                }
+                if let (Some(a), Some(b)) =
+                    (Self::dynamic_to_bv(&args[0]), Self::dynamic_to_bv(&args[1]))
+                {
+                    Ok(a.concat(&b).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("bvconcat", 2);
+                    let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
+                    Ok(func_decl.apply(&ast_args))
+                }
+            }
+
+            // Bitwise mux: bvmux(mask, x, y) → (mask & x) | (~mask & y)
+            // Stdlib: BitVectorMux.mux_definition
+            "bvmux" => {
+                if args.len() != 3 {
+                    return Err("bvmux requires 3 arguments (mask, x, y)".to_string());
+                }
+                if let (Some(m), Some(x), Some(y)) = (
+                    Self::dynamic_to_bv(&args[0]),
+                    Self::dynamic_to_bv(&args[1]),
+                    Self::dynamic_to_bv(&args[2]),
+                ) {
+                    Ok(m.bvand(&x).bvor(m.bvnot().bvand(&y)).into())
+                } else {
+                    let func_decl = self.declare_uninterpreted("bvmux", 3);
                     let ast_args: Vec<&dyn Ast> = args.iter().map(|d| d as &dyn Ast).collect();
                     Ok(func_decl.apply(&ast_args))
                 }
@@ -4536,6 +4802,14 @@ impl<'r> Z3Backend<'r> {
             // KleisList) that have no registry signature, we infer domain
             // sorts from the actual arguments on first declaration only.
             _ => {
+                if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+                    eprintln!(
+                        "[KLEIS_TO_Z3] Operation '{}' ({} args) → UNINTERPRETED FUNCTION (registry has_function={})",
+                        name,
+                        args.len(),
+                        self.registry.has_function(name),
+                    );
+                }
                 let func_decl = if !self.declared_ops.contains_key(name)
                     && self.registry.get_operation_signature(name).is_none()
                 {
@@ -4768,20 +5042,19 @@ impl<'r> Z3Backend<'r> {
             // String → String sort (Z3 Seq)
             "String" | "Str" => Sort::string(),
 
-            // Bitvector types - common widths
-            "BitVec8" | "Byte" | "U8" | "I8" => Sort::bitvector(8),
-            "BitVec16" | "U16" | "I16" => Sort::bitvector(16),
-            "BitVec32" | "U32" | "I32" | "Word" => Sort::bitvector(32),
-            "BitVec64" | "U64" | "I64" => Sort::bitvector(64),
-
             // Set types - Z3 sets are arrays from element type to Bool
             "Set" | "IntSet" => Sort::set(&Sort::int()),
             "RealSet" => Sort::set(&Sort::real()),
             "BoolSet" => Sort::set(&Sort::bool()),
 
-            // 4. Everything else (type variables like S, M, G, R, T, and abstract types) → Int
-            // Type variables must all map to the same sort for consistency
-            _ => Sort::int(),
+            // Bitvector types + everything else
+            type_name => {
+                if let Some(width) = Self::parse_bitvec_width(type_name) {
+                    Sort::bitvector(width)
+                } else {
+                    Sort::int()
+                }
+            }
         }
     }
 
@@ -4827,24 +5100,9 @@ impl<'r> Z3Backend<'r> {
                         .fresh_complex_const(&var.name)
                         .unwrap_or_else(|| Int::fresh_const(&var.name).into()),
 
-                    // Bitvector types - common widths
-                    "BitVec8" | "Byte" | "U8" | "I8" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(8))
-                    }
-                    "BitVec16" | "U16" | "I16" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(16))
-                    }
-                    "BitVec32" | "U32" | "I32" | "Word" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(32))
-                    }
-                    "BitVec64" | "U64" | "I64" => {
-                        Dynamic::fresh_const(&var.name, &Sort::bitvector(64))
-                    }
-
                     // Set types (bare and parameterized)
-                    "Set" | "IntSet" | "Set(ℤ)" | "Set(Int)" | "Set(ℕ)" | "Set(Nat)" | "Set(Z)" | "Set(N)" => {
-                        Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int()))
-                    }
+                    "Set" | "IntSet" | "Set(ℤ)" | "Set(Int)" | "Set(ℕ)" | "Set(Nat)" | "Set(Z)"
+                    | "Set(N)" => Dynamic::fresh_const(&var.name, &Sort::set(&Sort::int())),
                     "RealSet" | "Set(ℝ)" | "Set(Real)" | "Set(R)" | "Set(Scalar)" => {
                         Dynamic::fresh_const(&var.name, &Sort::set(&Sort::real()))
                     }
@@ -4856,8 +5114,12 @@ impl<'r> Z3Backend<'r> {
                     "String" | "Str" => z3::ast::String::fresh_const(&var.name).into(),
 
                     type_name => {
+                        // BitVec(N) / BV(N) — parse width generically
+                        if let Some(width) = Self::parse_bitvec_width(type_name) {
+                            Dynamic::fresh_const(&var.name, &Sort::bitvector(width))
+                        }
                         // Check if it's a declared data type (exact match)
-                        if let Some(dt_sort) = self.declared_data_types.get(type_name) {
+                        else if let Some(dt_sort) = self.declared_data_types.get(type_name) {
                             Dynamic::fresh_const(&var.name, &dt_sort.sort)
                         }
                         // Parameterized types: "List(T)" → base "List"
@@ -4926,7 +5188,7 @@ impl<'r> Z3Backend<'r> {
         // at positive polarity, return the body directly (variables are already
         // free constants in the model). At negative polarity (under ¬), keep
         // proper Z3 bound variables to preserve ¬(∃x.P) ≡ ∀x.¬P semantics.
-        if saved_skolemize && !is_forall && self.negation_depth % 2 == 0 {
+        if saved_skolemize && !is_forall && self.negation_depth.is_multiple_of(2) {
             return Ok(body_z3);
         }
 
@@ -5002,7 +5264,7 @@ impl<'r> Z3Backend<'r> {
     /// Translate a single match case
     fn translate_match_case(
         &mut self,
-        _scrutinee_z3: &Dynamic,
+        scrutinee_z3: &Dynamic,
         scrutinee_expr: &Expression,
         pattern: &crate::ast::Pattern,
         body: &Expression,
@@ -5010,10 +5272,75 @@ impl<'r> Z3Backend<'r> {
     ) -> Result<Dynamic, String> {
         // Extend vars with pattern bindings
         let mut extended_vars = vars.clone();
-        self.bind_pattern_vars(&mut extended_vars, scrutinee_expr, pattern)?;
+        if scrutinee_z3.as_datatype().is_some() {
+            self.match_datatype_pattern(scrutinee_z3, pattern, &mut extended_vars)?;
+        } else {
+            self.bind_pattern_vars(&mut extended_vars, scrutinee_expr, pattern)?;
+        }
 
         // Translate body with extended bindings
         self.kleis_to_z3(body, &extended_vars)
+    }
+
+    /// Match an already translated datatype value. Field bindings must come from
+    /// Z3 accessors, not the syntax of a helper call producing the value.
+    /// The same traversal supplies recognizers for branch selection.
+    fn match_datatype_pattern(
+        &self,
+        value: &Dynamic,
+        pattern: &Pattern,
+        bindings: &mut HashMap<String, Dynamic>,
+    ) -> Result<Bool, String> {
+        match pattern {
+            Pattern::Wildcard => Ok(Bool::from_bool(true)),
+            Pattern::Variable(name) => {
+                bindings.insert(name.clone(), value.clone());
+                Ok(Bool::from_bool(true))
+            }
+            Pattern::As { pattern, binding } => {
+                bindings.insert(binding.clone(), value.clone());
+                self.match_datatype_pattern(value, pattern, bindings)
+            }
+            Pattern::Constant(literal) => {
+                if let Some(integer) = value.as_int()
+                    && let Ok(number) = literal.parse::<i64>()
+                {
+                    return Ok(integer.eq(Int::from_i64(number)));
+                }
+                if let Some(bits) = value.as_bv()
+                    && let Ok(number) = literal.parse::<u64>()
+                {
+                    return Ok(bits.eq(z3::ast::BV::from_u64(number, bits.get_size())));
+                }
+                Err(format!(
+                    "Unsupported datatype field constant pattern: {literal}"
+                ))
+            }
+            Pattern::Constructor { name, args } => {
+                let (type_name, index) = self
+                    .get_data_constructor_info(name)
+                    .ok_or_else(|| format!("Unknown datatype constructor in pattern: {name}"))?;
+                let datatype = &self.declared_data_types[type_name];
+                if value.get_sort() != datatype.sort {
+                    return Err(format!("Datatype sort mismatch in pattern: {name}"));
+                }
+                let variant = &datatype.variants[index];
+                if args.len() != variant.accessors.len() {
+                    return Err(format!("Constructor pattern arity mismatch: {name}"));
+                }
+                let mut condition = variant
+                    .tester
+                    .apply(&[value])
+                    .as_bool()
+                    .ok_or_else(|| format!("Non-Boolean constructor recognizer: {name}"))?;
+                for (pattern, accessor) in args.iter().zip(&variant.accessors) {
+                    let field = accessor.apply(&[value]);
+                    let nested = self.match_datatype_pattern(&field, pattern, bindings)?;
+                    condition = Bool::and(&[&condition, &nested]);
+                }
+                Ok(condition)
+            }
+        }
     }
 
     /// Bind pattern variables to corresponding parts of scrutinee
@@ -5156,6 +5483,12 @@ impl<'r> Z3Backend<'r> {
         vars: &HashMap<String, Dynamic>,
     ) -> Result<Option<Bool>, String> {
         use crate::ast::Pattern;
+
+        if scrutinee_z3.as_datatype().is_some() {
+            return self
+                .match_datatype_pattern(scrutinee_z3, pattern, &mut vars.clone())
+                .map(Some);
+        }
 
         match pattern {
             Pattern::Wildcard => Ok(None),    // Always matches
@@ -5377,6 +5710,16 @@ impl<'r> Z3Backend<'r> {
             innermost_body = inner_body;
         }
 
+        if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+            eprintln!(
+                "[VERIFY_EXISTENTIAL] Flattened {} existential variables:",
+                all_vars.len()
+            );
+            for v in &all_vars {
+                eprintln!("  {} : {:?}", v.name, v.type_annotation);
+            }
+        }
+
         // Create free variables (NOT bound by exists_const) so they appear in the model
         let mut var_map: HashMap<String, Dynamic> = HashMap::new();
         for var in &all_vars {
@@ -5390,7 +5733,10 @@ impl<'r> Z3Backend<'r> {
                     }
                     "String" | "Str" => z3::ast::String::fresh_const(&var.name).into(),
                     type_name => {
-                        if let Some(dt_sort) = self.declared_data_types.get(type_name) {
+                        // BitVec(N) / BV(N) — parse width generically
+                        if let Some(width) = Self::parse_bitvec_width(type_name) {
+                            Dynamic::fresh_const(&var.name, &Sort::bitvector(width))
+                        } else if let Some(dt_sort) = self.declared_data_types.get(type_name) {
                             Dynamic::fresh_const(&var.name, &dt_sort.sort)
                         } else {
                             Int::fresh_const(&var.name).into()
@@ -5411,7 +5757,25 @@ impl<'r> Z3Backend<'r> {
         // free constants rather than Z3 bound variables — required for witness extraction.
         let saved_skolemize = self.skolemize_exists;
         self.skolemize_exists = true;
-        let body_z3 = self.kleis_to_z3(innermost_body, &var_map)?;
+        let t_translate = std::time::Instant::now();
+        let body_z3 = match self.kleis_to_z3(innermost_body, &var_map) {
+            Ok(v) => v,
+            Err(e) => {
+                if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+                    eprintln!("[VERIFY_EXISTENTIAL] kleis_to_z3 FAILED: {}", e);
+                }
+                self.skolemize_exists = saved_skolemize;
+                self.solver.pop(1);
+                return Err(e);
+            }
+        };
+        let translate_ms = t_translate.elapsed().as_millis();
+        if std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1" {
+            eprintln!(
+                "   [Z3 DEBUG] verify_existential: kleis_to_z3 took {}ms",
+                translate_ms
+            );
+        }
         let body_bool = body_z3
             .as_bool()
             .ok_or_else(|| "Existential body must be boolean".to_string())?;
@@ -5430,23 +5794,78 @@ impl<'r> Z3Backend<'r> {
         let conjunct_refs: Vec<&Bool> = conjuncts.iter().collect();
         let formula = Bool::and(&conjunct_refs);
 
+        let formula = if std::env::var("KLEIS_Z3_PRE_SIMPLIFY").unwrap_or_default() == "1" {
+            let z3_debug_pre = std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1";
+            if z3_debug_pre {
+                eprintln!("   [Z3 DEBUG] verify_existential: applying pre-simplify...");
+            }
+            formula.simplify()
+        } else {
+            formula
+        };
+
         // Assert directly (NOT negated) — we want to find a satisfying assignment
         self.solver.assert(&formula);
 
         let z3_debug = std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1";
-        let timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(5000);
+        let timeout_ms: u32 = z3_timeout_ms(5000);
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
 
-        let use_mbqi = std::env::var("KLEIS_Z3_MBQI").unwrap_or_default() == "1";
-        if use_mbqi {
+        if let Some(tactic) = tactic_from_env() {
+            if z3_debug {
+                eprintln!("   [Z3 DEBUG] verify_existential: using KLEIS_Z3_TACTIC");
+            }
+            let tactic_solver = tactic.solver();
             let mut params = z3::Params::new();
-            params.set_bool("mbqi", true);
             params.set_u32("timeout", timeout_ms);
-            self.solver.set_params(&params);
+            tactic_solver.set_params(&params);
+            tactic_solver.assert(&formula);
+
+            let t0 = std::time::Instant::now();
+            let check_result = solver_check_with_watchdog(&tactic_solver, wall_timeout);
+            if z3_debug {
+                eprintln!(
+                    "   [Z3 DEBUG] verify_existential (tactic): solver.check() returned {:?} in {}ms",
+                    check_result,
+                    t0.elapsed().as_millis()
+                );
+            }
+
+            let result = match check_result {
+                SatResult::Sat => {
+                    let witness = if let Some(model) = tactic_solver.get_model() {
+                        super::witness::model_to_witness(
+                            &model,
+                            &self.quantifier_vars,
+                            &self.converter,
+                            &self.declared_data_types,
+                        )
+                    } else {
+                        Witness::from_raw("Satisfiable (no model details)".to_string())
+                    };
+                    VerificationResult::ValidWithWitness { witness }
+                }
+                SatResult::Unsat => VerificationResult::Invalid {
+                    witness: Witness::from_raw(
+                        "No satisfying assignment exists for the existential".to_string(),
+                    ),
+                },
+                SatResult::Unknown => {
+                    let reason = tactic_solver
+                        .get_reason_unknown()
+                        .unwrap_or_else(|| "no reason".to_string());
+                    if z3_debug {
+                        eprintln!(
+                            "   [Z3 DEBUG] verify_existential (tactic): Unknown reason: {}",
+                            reason
+                        );
+                    }
+                    VerificationResult::Unknown
+                }
+            };
+            self.solver.pop(1);
+            return Ok(result);
         }
 
         if z3_debug {
@@ -5558,23 +5977,21 @@ impl<'r> SolverBackend for Z3Backend<'r> {
             .as_bool()
             .ok_or_else(|| "Axiom must be a boolean expression".to_string())?;
 
+        let z3_bool = if std::env::var("KLEIS_Z3_PRE_SIMPLIFY").unwrap_or_default() == "1" {
+            if z3_debug {
+                eprintln!("   [Z3 DEBUG] verify_axiom: applying pre-simplify...");
+            }
+            z3_bool.simplify()
+        } else {
+            z3_bool
+        };
+
         // Assert negation: if ¬φ is Unsat, then φ is Valid
         self.solver.assert(z3_bool.not());
 
-        let timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(5000);
+        let timeout_ms: u32 = z3_timeout_ms(5000);
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
-
-        let use_mbqi = std::env::var("KLEIS_Z3_MBQI").unwrap_or_default() == "1";
-        if use_mbqi {
-            let mut params = z3::Params::new();
-            params.set_bool("mbqi", true);
-            params.set_u32("timeout", timeout_ms);
-            self.solver.set_params(&params);
-        }
 
         if z3_debug {
             eprintln!(
@@ -5582,6 +5999,59 @@ impl<'r> SolverBackend for Z3Backend<'r> {
                 wall_timeout.as_millis()
             );
         }
+
+        if let Some(tactic) = tactic_from_env() {
+            if z3_debug {
+                eprintln!("   [Z3 DEBUG] verify_axiom: using KLEIS_Z3_TACTIC");
+            }
+            let tactic_solver = tactic.solver();
+            let mut params = z3::Params::new();
+            params.set_u32("timeout", timeout_ms);
+            tactic_solver.set_params(&params);
+            tactic_solver.assert(z3_bool.not());
+
+            let t0 = std::time::Instant::now();
+            let check_result = solver_check_with_watchdog(&tactic_solver, wall_timeout);
+            if z3_debug {
+                eprintln!(
+                    "   [Z3 DEBUG] verify_axiom (tactic): solver.check() returned {:?} in {}ms",
+                    check_result,
+                    t0.elapsed().as_millis()
+                );
+            }
+
+            let result = match check_result {
+                SatResult::Unsat => VerificationResult::Valid,
+                SatResult::Sat => {
+                    let witness = if let Some(model) = tactic_solver.get_model() {
+                        super::witness::model_to_witness(
+                            &model,
+                            &self.quantifier_vars,
+                            &self.converter,
+                            &self.declared_data_types,
+                        )
+                    } else {
+                        Witness::from_raw("No model available".to_string())
+                    };
+                    VerificationResult::Invalid { witness }
+                }
+                SatResult::Unknown => {
+                    let reason = tactic_solver
+                        .get_reason_unknown()
+                        .unwrap_or_else(|| "no reason".to_string());
+                    if z3_debug {
+                        eprintln!(
+                            "   [Z3 DEBUG] verify_axiom (tactic): Unknown reason: {}",
+                            reason
+                        );
+                    }
+                    VerificationResult::Unknown
+                }
+            };
+            self.solver.pop(1);
+            return Ok(result);
+        }
+
         let t0 = std::time::Instant::now();
         let check_result = solver_check_with_watchdog(&self.solver, wall_timeout);
         if z3_debug {
@@ -5668,20 +6138,9 @@ impl<'r> SolverBackend for Z3Backend<'r> {
 
         // Assert the expression directly (not negated)
         self.solver.assert(&z3_bool);
-        let timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(5000);
+        let timeout_ms: u32 = z3_timeout_ms(5000);
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
-
-        let use_mbqi = std::env::var("KLEIS_Z3_MBQI").unwrap_or_default() == "1";
-        if use_mbqi {
-            let mut params = z3::Params::new();
-            params.set_bool("mbqi", true);
-            params.set_u32("timeout", timeout_ms);
-            self.solver.set_params(&params);
-        }
 
         if z3_debug {
             eprintln!(
@@ -5689,6 +6148,53 @@ impl<'r> SolverBackend for Z3Backend<'r> {
                 wall_timeout.as_millis()
             );
         }
+
+        if let Some(tactic) = tactic_from_env() {
+            if z3_debug {
+                eprintln!("   [Z3 DEBUG] check_satisfiability: using KLEIS_Z3_TACTIC");
+            }
+            let tactic_solver = tactic.solver();
+            let mut params = z3::Params::new();
+            params.set_u32("timeout", timeout_ms);
+            tactic_solver.set_params(&params);
+            tactic_solver.assert(&z3_bool);
+
+            let result = match solver_check_with_watchdog(&tactic_solver, wall_timeout) {
+                SatResult::Sat => {
+                    let witness = if let Some(model) = tactic_solver.get_model() {
+                        let mut all_vars = self.quantifier_vars.clone();
+                        for (name, z3_var) in &self.free_variables {
+                            all_vars.push((name.clone(), z3_var.clone()));
+                        }
+                        super::witness::model_to_witness(
+                            &model,
+                            &all_vars,
+                            &self.converter,
+                            &self.declared_data_types,
+                        )
+                    } else {
+                        Witness::from_raw("Satisfiable (no model details)".to_string())
+                    };
+                    SatisfiabilityResult::Satisfiable { witness }
+                }
+                SatResult::Unsat => SatisfiabilityResult::Unsatisfiable,
+                SatResult::Unknown => {
+                    if z3_debug {
+                        let reason = tactic_solver
+                            .get_reason_unknown()
+                            .unwrap_or_else(|| "no reason".to_string());
+                        eprintln!(
+                            "   [Z3 DEBUG] check_satisfiability (tactic): Unknown reason: {}",
+                            reason
+                        );
+                    }
+                    SatisfiabilityResult::Unknown
+                }
+            };
+            self.solver.pop(1);
+            return Ok(result);
+        }
+
         let result = match solver_check_with_watchdog(&self.solver, wall_timeout) {
             SatResult::Sat => {
                 let witness = if let Some(model) = self.solver.get_model() {
@@ -5801,10 +6307,7 @@ impl<'r> SolverBackend for Z3Backend<'r> {
         if let Some(int_expr) = z3_expr.as_int() {
             self.solver.assert(result_var.eq(&int_expr));
 
-            let eval_timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-                .ok()
-                .and_then(|v| v.parse().ok())
-                .unwrap_or(5000);
+            let eval_timeout_ms: u32 = z3_timeout_ms(5000);
             let eval_wall_timeout =
                 std::time::Duration::from_millis((eval_timeout_ms as u64).saturating_add(2000));
             match solver_check_with_watchdog(&self.solver, eval_wall_timeout) {
@@ -5926,10 +6429,7 @@ impl<'r> SolverBackend for Z3Backend<'r> {
 
         self.solver.assert(equality.not());
 
-        let timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(5000);
+        let timeout_ms: u32 = z3_timeout_ms(5000);
         let wall_timeout =
             std::time::Duration::from_millis((timeout_ms as u64).saturating_add(2000));
         let check_result = solver_check_with_watchdog(&self.solver, wall_timeout);
@@ -5985,10 +6485,7 @@ impl<'r> SolverBackend for Z3Backend<'r> {
         }
 
         let z3_debug = std::env::var("KLEIS_Z3_DEBUG").unwrap_or_default() == "1";
-        let timeout_ms: u32 = std::env::var("KLEIS_Z3_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(5000);
+        let timeout_ms: u32 = z3_timeout_ms(5000);
 
         // Phase 1: Quick check with watchdog
         let wall_timeout =

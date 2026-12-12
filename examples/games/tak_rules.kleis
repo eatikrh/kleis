@@ -327,6 +327,112 @@ structure Tak4 {
     operation has_road_ns : ℤ → ℤ   // N-S road exists for player
     operation has_road_ew : ℤ → ℤ   // E-W road exists for player
 
+    // Connectivity-based road axiom (N-S): topological ordering
+    // A connected road from north {0,1,2,3} to south {12,13,14,15} exists
+    // iff there exist 16 binary indicator vars (r_i: cell i in road) and
+    // 16 bounded label vars (l_i: distance from north edge) such that:
+    //   - Some r_i=1 on north edge AND some r_j=1 on south edge
+    //   - Each r_i=1 cell is owned by p (road_cell)
+    //   - North-edge road cells get label 0 (sources)
+    //   - Non-north road cells have an adjacent road cell with smaller label
+    axiom road_ns_connectivity :
+        ∀(p : ℤ). (p = 1 ∨ p = 2) →
+            ((has_road_ns(p) = 1) ⟺
+                ∃(r0 : ℤ). ∃(r1 : ℤ). ∃(r2 : ℤ). ∃(r3 : ℤ).
+                ∃(r4 : ℤ). ∃(r5 : ℤ). ∃(r6 : ℤ). ∃(r7 : ℤ).
+                ∃(r8 : ℤ). ∃(r9 : ℤ). ∃(r10 : ℤ). ∃(r11 : ℤ).
+                ∃(r12 : ℤ). ∃(r13 : ℤ). ∃(r14 : ℤ). ∃(r15 : ℤ).
+                ∃(l0 : ℤ). ∃(l1 : ℤ). ∃(l2 : ℤ). ∃(l3 : ℤ).
+                ∃(l4 : ℤ). ∃(l5 : ℤ). ∃(l6 : ℤ). ∃(l7 : ℤ).
+                ∃(l8 : ℤ). ∃(l9 : ℤ). ∃(l10 : ℤ). ∃(l11 : ℤ).
+                ∃(l12 : ℤ). ∃(l13 : ℤ). ∃(l14 : ℤ). ∃(l15 : ℤ).
+                    r0 ≥ 0 ∧ r0 ≤ 1 ∧ r1 ≥ 0 ∧ r1 ≤ 1 ∧ r2 ≥ 0 ∧ r2 ≤ 1 ∧ r3 ≥ 0 ∧ r3 ≤ 1 ∧
+                    r4 ≥ 0 ∧ r4 ≤ 1 ∧ r5 ≥ 0 ∧ r5 ≤ 1 ∧ r6 ≥ 0 ∧ r6 ≤ 1 ∧ r7 ≥ 0 ∧ r7 ≤ 1 ∧
+                    r8 ≥ 0 ∧ r8 ≤ 1 ∧ r9 ≥ 0 ∧ r9 ≤ 1 ∧ r10 ≥ 0 ∧ r10 ≤ 1 ∧ r11 ≥ 0 ∧ r11 ≤ 1 ∧
+                    r12 ≥ 0 ∧ r12 ≤ 1 ∧ r13 ≥ 0 ∧ r13 ≤ 1 ∧ r14 ≥ 0 ∧ r14 ≤ 1 ∧ r15 ≥ 0 ∧ r15 ≤ 1 ∧
+                    l0 ≥ 0 ∧ l0 ≤ 15 ∧ l1 ≥ 0 ∧ l1 ≤ 15 ∧ l2 ≥ 0 ∧ l2 ≤ 15 ∧ l3 ≥ 0 ∧ l3 ≤ 15 ∧
+                    l4 ≥ 0 ∧ l4 ≤ 15 ∧ l5 ≥ 0 ∧ l5 ≤ 15 ∧ l6 ≥ 0 ∧ l6 ≤ 15 ∧ l7 ≥ 0 ∧ l7 ≤ 15 ∧
+                    l8 ≥ 0 ∧ l8 ≤ 15 ∧ l9 ≥ 0 ∧ l9 ≤ 15 ∧ l10 ≥ 0 ∧ l10 ≤ 15 ∧ l11 ≥ 0 ∧ l11 ≤ 15 ∧
+                    l12 ≥ 0 ∧ l12 ≤ 15 ∧ l13 ≥ 0 ∧ l13 ≤ 15 ∧ l14 ≥ 0 ∧ l14 ≤ 15 ∧ l15 ≥ 0 ∧ l15 ≤ 15 ∧
+                    // Touches north AND south
+                    (r0 = 1 ∨ r1 = 1 ∨ r2 = 1 ∨ r3 = 1) ∧
+                    (r12 = 1 ∨ r13 = 1 ∨ r14 = 1 ∨ r15 = 1) ∧
+                    // Ownership: road cells controlled by p
+                    (r0 = 0 ∨ road_cell(p, 0) = 1) ∧ (r1 = 0 ∨ road_cell(p, 1) = 1) ∧
+                    (r2 = 0 ∨ road_cell(p, 2) = 1) ∧ (r3 = 0 ∨ road_cell(p, 3) = 1) ∧
+                    (r4 = 0 ∨ road_cell(p, 4) = 1) ∧ (r5 = 0 ∨ road_cell(p, 5) = 1) ∧
+                    (r6 = 0 ∨ road_cell(p, 6) = 1) ∧ (r7 = 0 ∨ road_cell(p, 7) = 1) ∧
+                    (r8 = 0 ∨ road_cell(p, 8) = 1) ∧ (r9 = 0 ∨ road_cell(p, 9) = 1) ∧
+                    (r10 = 0 ∨ road_cell(p, 10) = 1) ∧ (r11 = 0 ∨ road_cell(p, 11) = 1) ∧
+                    (r12 = 0 ∨ road_cell(p, 12) = 1) ∧ (r13 = 0 ∨ road_cell(p, 13) = 1) ∧
+                    (r14 = 0 ∨ road_cell(p, 14) = 1) ∧ (r15 = 0 ∨ road_cell(p, 15) = 1) ∧
+                    // Source labels: north edge gets label 0
+                    (r0 = 0 ∨ l0 = 0) ∧ (r1 = 0 ∨ l1 = 0) ∧
+                    (r2 = 0 ∨ l2 = 0) ∧ (r3 = 0 ∨ l3 = 0) ∧
+                    // Connectivity: non-north cells (row-major adjacency)
+                    (r4 = 0 ∨ (l4 > 0 ∧ ((r0 = 1 ∧ l0 < l4) ∨ (r5 = 1 ∧ l5 < l4) ∨ (r8 = 1 ∧ l8 < l4)))) ∧
+                    (r5 = 0 ∨ (l5 > 0 ∧ ((r1 = 1 ∧ l1 < l5) ∨ (r4 = 1 ∧ l4 < l5) ∨ (r6 = 1 ∧ l6 < l5) ∨ (r9 = 1 ∧ l9 < l5)))) ∧
+                    (r6 = 0 ∨ (l6 > 0 ∧ ((r2 = 1 ∧ l2 < l6) ∨ (r5 = 1 ∧ l5 < l6) ∨ (r7 = 1 ∧ l7 < l6) ∨ (r10 = 1 ∧ l10 < l6)))) ∧
+                    (r7 = 0 ∨ (l7 > 0 ∧ ((r3 = 1 ∧ l3 < l7) ∨ (r6 = 1 ∧ l6 < l7) ∨ (r11 = 1 ∧ l11 < l7)))) ∧
+                    (r8 = 0 ∨ (l8 > 0 ∧ ((r4 = 1 ∧ l4 < l8) ∨ (r9 = 1 ∧ l9 < l8) ∨ (r12 = 1 ∧ l12 < l8)))) ∧
+                    (r9 = 0 ∨ (l9 > 0 ∧ ((r5 = 1 ∧ l5 < l9) ∨ (r8 = 1 ∧ l8 < l9) ∨ (r10 = 1 ∧ l10 < l9) ∨ (r13 = 1 ∧ l13 < l9)))) ∧
+                    (r10 = 0 ∨ (l10 > 0 ∧ ((r6 = 1 ∧ l6 < l10) ∨ (r9 = 1 ∧ l9 < l10) ∨ (r11 = 1 ∧ l11 < l10) ∨ (r14 = 1 ∧ l14 < l10)))) ∧
+                    (r11 = 0 ∨ (l11 > 0 ∧ ((r7 = 1 ∧ l7 < l11) ∨ (r10 = 1 ∧ l10 < l11) ∨ (r15 = 1 ∧ l15 < l11)))) ∧
+                    (r12 = 0 ∨ (l12 > 0 ∧ ((r8 = 1 ∧ l8 < l12) ∨ (r13 = 1 ∧ l13 < l12)))) ∧
+                    (r13 = 0 ∨ (l13 > 0 ∧ ((r9 = 1 ∧ l9 < l13) ∨ (r12 = 1 ∧ l12 < l13) ∨ (r14 = 1 ∧ l14 < l13)))) ∧
+                    (r14 = 0 ∨ (l14 > 0 ∧ ((r10 = 1 ∧ l10 < l14) ∨ (r13 = 1 ∧ l13 < l14) ∨ (r15 = 1 ∧ l15 < l14)))) ∧
+                    (r15 = 0 ∨ (l15 > 0 ∧ ((r11 = 1 ∧ l11 < l15) ∨ (r14 = 1 ∧ l14 < l15)))))
+
+    // Connectivity-based road axiom (E-W): topological ordering
+    // Source = west {0,4,8,12}, target = east {3,7,11,15}
+    axiom road_ew_connectivity :
+        ∀(p : ℤ). (p = 1 ∨ p = 2) →
+            ((has_road_ew(p) = 1) ⟺
+                ∃(r0 : ℤ). ∃(r1 : ℤ). ∃(r2 : ℤ). ∃(r3 : ℤ).
+                ∃(r4 : ℤ). ∃(r5 : ℤ). ∃(r6 : ℤ). ∃(r7 : ℤ).
+                ∃(r8 : ℤ). ∃(r9 : ℤ). ∃(r10 : ℤ). ∃(r11 : ℤ).
+                ∃(r12 : ℤ). ∃(r13 : ℤ). ∃(r14 : ℤ). ∃(r15 : ℤ).
+                ∃(l0 : ℤ). ∃(l1 : ℤ). ∃(l2 : ℤ). ∃(l3 : ℤ).
+                ∃(l4 : ℤ). ∃(l5 : ℤ). ∃(l6 : ℤ). ∃(l7 : ℤ).
+                ∃(l8 : ℤ). ∃(l9 : ℤ). ∃(l10 : ℤ). ∃(l11 : ℤ).
+                ∃(l12 : ℤ). ∃(l13 : ℤ). ∃(l14 : ℤ). ∃(l15 : ℤ).
+                    r0 ≥ 0 ∧ r0 ≤ 1 ∧ r1 ≥ 0 ∧ r1 ≤ 1 ∧ r2 ≥ 0 ∧ r2 ≤ 1 ∧ r3 ≥ 0 ∧ r3 ≤ 1 ∧
+                    r4 ≥ 0 ∧ r4 ≤ 1 ∧ r5 ≥ 0 ∧ r5 ≤ 1 ∧ r6 ≥ 0 ∧ r6 ≤ 1 ∧ r7 ≥ 0 ∧ r7 ≤ 1 ∧
+                    r8 ≥ 0 ∧ r8 ≤ 1 ∧ r9 ≥ 0 ∧ r9 ≤ 1 ∧ r10 ≥ 0 ∧ r10 ≤ 1 ∧ r11 ≥ 0 ∧ r11 ≤ 1 ∧
+                    r12 ≥ 0 ∧ r12 ≤ 1 ∧ r13 ≥ 0 ∧ r13 ≤ 1 ∧ r14 ≥ 0 ∧ r14 ≤ 1 ∧ r15 ≥ 0 ∧ r15 ≤ 1 ∧
+                    l0 ≥ 0 ∧ l0 ≤ 15 ∧ l1 ≥ 0 ∧ l1 ≤ 15 ∧ l2 ≥ 0 ∧ l2 ≤ 15 ∧ l3 ≥ 0 ∧ l3 ≤ 15 ∧
+                    l4 ≥ 0 ∧ l4 ≤ 15 ∧ l5 ≥ 0 ∧ l5 ≤ 15 ∧ l6 ≥ 0 ∧ l6 ≤ 15 ∧ l7 ≥ 0 ∧ l7 ≤ 15 ∧
+                    l8 ≥ 0 ∧ l8 ≤ 15 ∧ l9 ≥ 0 ∧ l9 ≤ 15 ∧ l10 ≥ 0 ∧ l10 ≤ 15 ∧ l11 ≥ 0 ∧ l11 ≤ 15 ∧
+                    l12 ≥ 0 ∧ l12 ≤ 15 ∧ l13 ≥ 0 ∧ l13 ≤ 15 ∧ l14 ≥ 0 ∧ l14 ≤ 15 ∧ l15 ≥ 0 ∧ l15 ≤ 15 ∧
+                    // Touches west AND east
+                    (r0 = 1 ∨ r4 = 1 ∨ r8 = 1 ∨ r12 = 1) ∧
+                    (r3 = 1 ∨ r7 = 1 ∨ r11 = 1 ∨ r15 = 1) ∧
+                    // Ownership
+                    (r0 = 0 ∨ road_cell(p, 0) = 1) ∧ (r1 = 0 ∨ road_cell(p, 1) = 1) ∧
+                    (r2 = 0 ∨ road_cell(p, 2) = 1) ∧ (r3 = 0 ∨ road_cell(p, 3) = 1) ∧
+                    (r4 = 0 ∨ road_cell(p, 4) = 1) ∧ (r5 = 0 ∨ road_cell(p, 5) = 1) ∧
+                    (r6 = 0 ∨ road_cell(p, 6) = 1) ∧ (r7 = 0 ∨ road_cell(p, 7) = 1) ∧
+                    (r8 = 0 ∨ road_cell(p, 8) = 1) ∧ (r9 = 0 ∨ road_cell(p, 9) = 1) ∧
+                    (r10 = 0 ∨ road_cell(p, 10) = 1) ∧ (r11 = 0 ∨ road_cell(p, 11) = 1) ∧
+                    (r12 = 0 ∨ road_cell(p, 12) = 1) ∧ (r13 = 0 ∨ road_cell(p, 13) = 1) ∧
+                    (r14 = 0 ∨ road_cell(p, 14) = 1) ∧ (r15 = 0 ∨ road_cell(p, 15) = 1) ∧
+                    // Source labels: west edge gets label 0
+                    (r0 = 0 ∨ l0 = 0) ∧ (r4 = 0 ∨ l4 = 0) ∧
+                    (r8 = 0 ∨ l8 = 0) ∧ (r12 = 0 ∨ l12 = 0) ∧
+                    // Connectivity: non-west cells (row-major adjacency)
+                    (r1 = 0 ∨ (l1 > 0 ∧ ((r0 = 1 ∧ l0 < l1) ∨ (r2 = 1 ∧ l2 < l1) ∨ (r5 = 1 ∧ l5 < l1)))) ∧
+                    (r2 = 0 ∨ (l2 > 0 ∧ ((r1 = 1 ∧ l1 < l2) ∨ (r3 = 1 ∧ l3 < l2) ∨ (r6 = 1 ∧ l6 < l2)))) ∧
+                    (r3 = 0 ∨ (l3 > 0 ∧ ((r2 = 1 ∧ l2 < l3) ∨ (r7 = 1 ∧ l7 < l3)))) ∧
+                    (r5 = 0 ∨ (l5 > 0 ∧ ((r1 = 1 ∧ l1 < l5) ∨ (r4 = 1 ∧ l4 < l5) ∨ (r6 = 1 ∧ l6 < l5) ∨ (r9 = 1 ∧ l9 < l5)))) ∧
+                    (r6 = 0 ∨ (l6 > 0 ∧ ((r2 = 1 ∧ l2 < l6) ∨ (r5 = 1 ∧ l5 < l6) ∨ (r7 = 1 ∧ l7 < l6) ∨ (r10 = 1 ∧ l10 < l6)))) ∧
+                    (r7 = 0 ∨ (l7 > 0 ∧ ((r3 = 1 ∧ l3 < l7) ∨ (r6 = 1 ∧ l6 < l7) ∨ (r11 = 1 ∧ l11 < l7)))) ∧
+                    (r9 = 0 ∨ (l9 > 0 ∧ ((r5 = 1 ∧ l5 < l9) ∨ (r8 = 1 ∧ l8 < l9) ∨ (r10 = 1 ∧ l10 < l9) ∨ (r13 = 1 ∧ l13 < l9)))) ∧
+                    (r10 = 0 ∨ (l10 > 0 ∧ ((r6 = 1 ∧ l6 < l10) ∨ (r9 = 1 ∧ l9 < l10) ∨ (r11 = 1 ∧ l11 < l10) ∨ (r14 = 1 ∧ l14 < l10)))) ∧
+                    (r11 = 0 ∨ (l11 > 0 ∧ ((r7 = 1 ∧ l7 < l11) ∨ (r10 = 1 ∧ l10 < l11) ∨ (r15 = 1 ∧ l15 < l11)))) ∧
+                    (r13 = 0 ∨ (l13 > 0 ∧ ((r9 = 1 ∧ l9 < l13) ∨ (r12 = 1 ∧ l12 < l13) ∨ (r14 = 1 ∧ l14 < l13)))) ∧
+                    (r14 = 0 ∨ (l14 > 0 ∧ ((r10 = 1 ∧ l10 < l14) ∨ (r13 = 1 ∧ l13 < l14) ∨ (r15 = 1 ∧ l15 < l14)))) ∧
+                    (r15 = 0 ∨ (l15 > 0 ∧ ((r11 = 1 ∧ l11 < l15) ∨ (r14 = 1 ∧ l14 < l15)))))
+
     // A player has won if they have any road (N-S or E-W)
     operation has_won : ℤ → ℤ
 

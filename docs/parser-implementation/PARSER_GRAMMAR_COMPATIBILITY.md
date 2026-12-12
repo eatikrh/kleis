@@ -1,5 +1,8 @@
 # Kleis Parser vs Formal Grammar Compatibility
 
+> **Working-tree status — 2026-12-11:** The December 2025 compatibility snapshot below is historical. Current parser code includes right-associative implication and iterative else-if parsing; the current grammar reference is v1.00.
+> See [current implementation and validation status](../development/CURRENT_STATUS.md).
+
 **Date:** January 1, 2026 (updated Feb 26, 2026)  
 **Formal Grammar:** Kleis v0.99 (mature)  
 **Parser Implementation:** `src/kleis_parser.rs`  
